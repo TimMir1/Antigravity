@@ -71,6 +71,6 @@ jobs:
       - name: Upload APK to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.0.${{ github.run_number }}
-          name: SolarSystem 3D AR Quest 2 v2.0.${{ github.run_number }}
+          tag_name: v3.0.${{ github.run_number }}
+          name: SolarSystem 3D AR Ultimate v3.0.${{ github.run_number }}
           files: build_out/SolarSystemAR-Quest2.apk
