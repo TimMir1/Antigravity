@@ -59,10 +59,9 @@ struct Body {
   const char* title;
   const char* data;
   float radius, orbit, year, day, tilt, ecc, phase;
-  V p{}, omega{};
+  V p{}, offset{};
   Q rot = id;
-  float size = 1;
-  bool detached = false, hot = false, back = false;
+  bool hot = false;
 };
 Body b[] = {
     {"sun", "Солнце", "Звезда  •  1 392 700 км", .134, 0, 1, 25, 7, 0, 0},
@@ -86,14 +85,8 @@ V orbit(Body& a, double days) {
   for (int k = 0; k < 6; k++) u = m + a.ecc * sinf(u);
   return ellipse(a, u);
 }
-float resized(float base, float size, float ratio) {
-  return clamp(base * size * ratio, .025f, 2.50f) / base;
-}
-V outside(V p, V eye, float radius, V forward) {
-  V v = p - eye;
-  float safe = radius + .22f;
-  return len(v) < safe ? eye + (len(v) < .001f ? forward : norm(v)) * safe : p;
-}
+#include "navigation.h"
+#include "stars.h"
 #ifndef TEST
 JNIEnv* env;
 jobject activity;
@@ -120,15 +113,16 @@ XrPath path(const char* s) {
 XrActionSet actions;
 struct Hand {
   XrPath user;
-  XrSpace aim;
+  XrSpace aim, palmSpace;
+  Grip grip;
   XrHandTrackerEXT tracker;
-  V p, d, offset;
-  Q q, prev;
+  V p, d, anchor, origin;
+  Q q, prev, initial;
   bool active, down, pressed, secondary, primary, fingers;
-  float stick;
+  float ray = 2.8f;
   int held = -1, hover = -1;
 } hands[2];
-enum { Aim, Grab, Trigger, Stick, Primary, Secondary, Buzz, Count };
+enum { Aim, Grab, Trigger, PalmPose, Primary, Secondary, Buzz, Count };
 XrAction act[Count];
 bool setupInput(bool tracking) {
   XrActionSetCreateInfo ai{XR_TYPE_ACTION_SET_CREATE_INFO};
@@ -136,9 +130,9 @@ bool setupInput(bool tracking) {
   strcpy(ai.localizedActionSetName, "Solar");
   CHECK(xrCreateActionSet(instance, &ai, &actions));
   XrPath users[] = {path("/user/hand/left"), path("/user/hand/right")};
-  const char* names[] = {"aim", "grab", "trigger", "stick", "primary", "secondary", "buzz"};
+  const char* names[] = {"aim", "grab", "trigger", "palm_pose", "primary", "secondary", "buzz"};
   XrActionType types[] = {XR_ACTION_TYPE_POSE_INPUT,      XR_ACTION_TYPE_FLOAT_INPUT,
-                          XR_ACTION_TYPE_FLOAT_INPUT,     XR_ACTION_TYPE_VECTOR2F_INPUT,
+                          XR_ACTION_TYPE_FLOAT_INPUT,     XR_ACTION_TYPE_POSE_INPUT,
                           XR_ACTION_TYPE_BOOLEAN_INPUT,   XR_ACTION_TYPE_BOOLEAN_INPUT,
                           XR_ACTION_TYPE_VIBRATION_OUTPUT};
   XrActionSuggestedBinding binds[2 * Count];
@@ -154,7 +148,7 @@ bool setupInput(bool tracking) {
       const char* suffix[] = {"input/aim/pose",
                               "input/squeeze/value",
                               "input/trigger/value",
-                              "input/thumbstick",
+                              "input/grip/pose",
                               j ? "input/a/click" : "input/x/click",
                               j ? "input/b/click" : "input/y/click",
                               "output/haptic"};
@@ -185,6 +179,8 @@ bool setupInput(bool tracking) {
     info.poseInActionSpace.orientation = id;
     info.subactionPath = h.user;
     CHECK(xrCreateActionSpace(session, &info, &h.aim));
+    info.action = act[PalmPose];
+    CHECK(xrCreateActionSpace(session, &info, &h.palmSpace));
     if (tracking && xrCreateHandTrackerEXTFn && xrLocateHandJointsEXTFn) {
       XrHandTrackerCreateInfoEXT t{XR_TYPE_HAND_TRACKER_CREATE_INFO_EXT};
       t.hand = j ? XR_HAND_RIGHT_EXT : XR_HAND_LEFT_EXT;
@@ -211,10 +207,18 @@ void readHand(Hand& h, XrTime time, V eye) {
   };
   h.primary = click(Primary);
   h.secondary = click(Secondary);
-  g.action = act[Stick];
-  XrActionStateVector2f joy{XR_TYPE_ACTION_STATE_VECTOR2F};
-  xrGetActionStateVector2f(session, &g, &joy);
-  h.stick = fabsf(joy.currentState.y) > .15 ? joy.currentState.y : 0;
+  XrSpaceLocation palmLoc{XR_TYPE_SPACE_LOCATION};
+  g.action = act[PalmPose];
+  XrActionStatePose gripPose{XR_TYPE_ACTION_STATE_POSE};
+  xrGetActionStatePose(session, &g, &gripPose);
+  constexpr XrSpaceLocationFlags tracked =
+      XR_SPACE_LOCATION_ORIENTATION_VALID_BIT | XR_SPACE_LOCATION_POSITION_VALID_BIT |
+      XR_SPACE_LOCATION_POSITION_TRACKED_BIT | XR_SPACE_LOCATION_ORIENTATION_TRACKED_BIT;
+  bool valid = gripPose.isActive &&
+               XR_SUCCEEDED(xrLocateSpace(h.palmSpace, space, time, &palmLoc)) &&
+               (palmLoc.locationFlags & tracked) == tracked;
+  h.grip = {palmLoc.pose.position, palmLoc.pose.orientation,
+            valid && value(Grab) > (h.grip.down ? .35f : .61f)};
   XrSpaceLocation loc{XR_TYPE_SPACE_LOCATION};
   xrLocateSpace(h.aim, space, time, &loc);
   g.action = act[Aim];
@@ -227,7 +231,7 @@ void readHand(Hand& h, XrTime time, V eye) {
     h.p = loc.pose.position;
     h.q = loc.pose.orientation;
     h.d = h.q * front;
-    down = fmaxf(value(Grab), value(Trigger)) > (h.down ? .36f : .64f);
+    down = value(Trigger) > (h.down ? .36f : .64f);
   } else if (h.tracker) {
     XrHandJointLocationEXT joints[XR_HAND_JOINT_COUNT_EXT]{};
     XrHandJointLocationsEXT out{XR_TYPE_HAND_JOINT_LOCATIONS_EXT};
@@ -250,34 +254,48 @@ void readHand(Hand& h, XrTime time, V eye) {
   h.pressed = down && !h.down;
   h.down = down;
 }
-V center, eye, forward, menuPos;
+V eye, forward, menuPos;
 Q facing, menuQ;
+Scene scene;
+Navigation nav;
+Hunt hunt;
 bool ready = false, paused = false, mr = true, labels = true, paths = true, music = false,
      menu = false;
+bool gallery = false, edit = false;
 int selected = -1, speed = 1;
-float zoom = 1, span = 0, clockTime = 0;
+float clockTime = 0, intro = 0, galaxyTime = 0;
 double days = 0;
 float rates[] = {1.f / 86400, .08f, 1, 10, 100};
-const char* buttons[] = {
-    "Пауза  /  Пуск",     "Медленнее", "Быстрее",         "Орбиты",      "Названия",
-    "Комната  /  Космос", "Звук",      "Собрать систему", "Рассмотреть", "Закрыть"};
-float radius(int i) { return b[i].radius * zoom * b[i].size; }
-V home(int i) {
-  return i == 9 ? b[3].p + orbit(b[i], days) * (zoom * b[3].size)
-                : center + orbit(b[i], days) * zoom;
+const char* buttons[] = {"Пауза  /  Пуск",     "Медленнее", "Быстрее", "Орбиты",    "Названия",
+                         "Комната  /  Космос", "Звук",      "В центр", "Галактики", "Найди планету",
+                         "Двигать планеты",    "Закрыть"};
+float radius(int i) { return (gallery ? galaxies[i].size : b[i].radius) * scene.scale; }
+V location(int i) { return gallery ? scene.world(galaxies[i].local) : b[i].p; }
+void layout() {
+  for (int i = 0; i < 10; i++) {
+    V delta = orbit(b[i], days) + b[i].offset;
+    b[i].p = i == 9 ? b[3].p + scene.turn * (delta * scene.scale) : scene.world(delta);
+    b[i].hot = false;
+  }
+}
+void release() {
+  nav.active = false;
+  for (auto& h : hands) {
+    h.held = h.hover = -1;
+    h.ray = 2.8f;
+  }
 }
 void reset() {
-  center = eye + forward * 1.35f - up * .29f;
-  zoom = 1;
+  release();
+  scene = {eye + forward * (gallery ? 1.54f : 1.35f) - up * (gallery ? .10f : .29f),
+           gallery ? facing : id, 1};
   selected = -1;
-  span = 0;
-  for (auto& h : hands) h.held = -1;
+  edit = false;
   for (auto& a : b) {
-    a.detached = a.back = false;
+    a.offset = {};
     a.rot = id;
-    a.omega = {};
-    a.size = 1;
   }
+  layout();
 }
 void command(int i) {
   if (i == 0) paused = !paused;
@@ -287,172 +305,204 @@ void command(int i) {
   if (i == 4) labels = !labels;
   if (i == 5 && layer) mr = !mr;
   if (i == 6) music = !music;
-  if (i == 7) reset();
+  if (i == 7) {
+    reset();
+    hunt = {};
+  }
   if (i == 8) {
-    for (auto& h : hands) h.held = -1;
-    if (selected < 1) selected = 3;
-    Body& a = b[selected];
-    a.detached = true;
-    a.back = false;
-    a.p = eye + forward * .74f - up * .06f;
-    a.size = .236f / (a.radius * zoom);
+    gallery = !gallery;
+    hunt = {};
+    reset();
+    intro = clockTime + 5;
+  }
+  if (i == 9) {
+    bool start = hunt.index < 0 || hunt.index == 8;
+    hunt = {};
+    if (start) {
+      gallery = false;
+      reset();
+      hunt.index = 0;
+    }
+    intro = 0;
+    selected = -1;
+  }
+  if (i == 10) {
+    if (gallery || hunt.index >= 0) {
+      gallery = false;
+      hunt = {};
+      reset();
+    }
+    edit = !edit;
+    selected = -1;
+    intro = 0;
   }
   if (i >= 7) menu = false;
   env->CallIntMethod(activity, prefs, (int)mr + 2 * labels + 4 * paths + 8 * music);
 }
-V buttonPos(int i) { return menuPos + menuQ * V{(i % 2 - .5f) * .265f, (2 - i / 2) * .072f, 0}; }
+V buttonPos(int i) { return menuPos + menuQ * V{(i % 2 - .5f) * .265f, (2.5f - i / 2) * .072f, 0}; }
 int hitButton(Hand& h) {
   if (!menu) return -1;
   V p = inv(menuQ) * (h.p - menuPos), d = inv(menuQ) * h.d;
   if (d.z >= -.03 || p.z < 0) return -1;
   V v = p + d * (-p.z / d.z);
-  for (int i = 0; i < 10; i++) {
+  for (int i = 0; i < 12; i++) {
     V r = v - inv(menuQ) * (buttonPos(i) - menuPos);
     if (fabsf(r.x) < .13 && fabsf(r.y) < .035) return i;
   }
   return -1;
 }
+void pulse(Hand& h, float power = .36f) {
+  if (!h.active || h.fingers) return;
+  XrHapticActionInfo hi{XR_TYPE_HAPTIC_ACTION_INFO};
+  hi.action = act[Buzz];
+  hi.subactionPath = h.user;
+  XrHapticVibration p{XR_TYPE_HAPTIC_VIBRATION};
+  p.duration = power > .6f ? 75000000 : 29000000;
+  p.amplitude = power;
+  xrApplyHapticFeedback(session, &hi, (XrHapticBaseHeader*)&p);
+}
 void update(XrTime time, float dt, Q head, bool focused) {
   clockTime += dt;
-  forward = norm(V{(head * front).x, 0, (head * front).z});
+  V look = head * front;
+  if (len({look.x, 0, look.z}) > .02f)
+    forward = norm({look.x, 0, look.z});
+  else if (!ready)
+    forward = front;
   facing = axis(up, atan2f(-forward.x, -forward.z));
   if (!ready) {
     reset();
     ready = true;
+    intro = clockTime + 10;
   }
-  if (!paused) days += dt * rates[speed];
-  for (int i = 0; i < 10; i++) {
-    Body& a = b[i];
-    a.hot = false;
-    if (!a.detached) a.p = home(i);
-    if (a.back) {
-      float t = 1 - expf(-dt * 6);
-      a.p = a.p + (home(i) - a.p) * t;
-      a.size += (1 - a.size) * t;
-      if (len(a.p - home(i)) < .012 && fabsf(a.size - 1) < .01) {
-        a.detached = a.back = false;
-        a.size = 1;
-        a.rot = id;
-      }
-    }
-    if (!paused && hands[0].held != i && hands[1].held != i && len(a.omega) > .01) {
-      a.rot = axis(norm(a.omega), len(a.omega) * dt) * a.rot;
-      a.omega = a.omega * expf(-dt * 1.25);
-    }
+  if (!paused) {
+    days += dt * rates[speed];
+    galaxyTime += dt * clamp(sqrtf(rates[speed] / .08f), .1f, 4.f);
   }
+  if (hunt.tick(dt)) selected = -1;
   if (!focused) {
     env->CallVoidMethod(activity, sound, 2.f);
+    release();
     for (auto& h : hands) {
-      h.active = false;
-      h.held = -1;
+      h.active = h.grip.down = false;
     }
+    layout();
     return;
   }
   XrActiveActionSet set{actions, XR_NULL_PATH};
   XrActionsSyncInfo sync{XR_TYPE_ACTIONS_SYNC_INFO};
   sync.countActiveActionSets = 1;
   sync.activeActionSets = &set;
-  xrSyncActions(session, &sync);
+  if (xrSyncActions(session, &sync) != XR_SUCCESS) {
+    release();
+    for (auto& h : hands) {
+      h.active = h.grip.down = false;
+    }
+    return;
+  }
   for (auto& h : hands) readHand(h, time, eye);
-  if (hands[1].primary) command(0);
-  if (hands[1].secondary) {
-    if (selected >= 0 && b[selected].detached) {
-      b[selected].back = true;
-      b[selected].omega = {};
-      for (auto& h : hands)
-        if (h.held == selected) h.held = -1;
-      selected = -1;
-    } else
-      reset();
-  }
-  if (hands[0].primary) {
-    if (hands[1].hover > 0) selected = hands[1].hover;
-    command(8);
-  }
   static bool palm = false;
   bool show = hands[0].fingers && hands[0].active && dot(hands[0].q * V{0, -1, 0}, up) > .78;
   if (hands[0].secondary || (show && !palm && !menu)) {
+    release();
     menu = !menu;
     menuQ = facing;
-    menuPos = eye + forward * .68f - up * .10f;
+    menuPos = eye + forward * .73f - up * .07f;
+    intro = 0;
   }
   palm = show;
-  if (hands[0].active && hands[0].held < 0)
-    zoom = clamp(zoom * expf(hands[0].stick * dt), .24, 2.4);
+  if (hands[1].primary) command(0);
+  if (hands[1].secondary) {
+    if (menu)
+      menu = false;
+    else {
+      reset();
+      hunt = {};
+      intro = 0;
+    }
+  } else if (hands[0].primary)
+    command(8);
+  bool gripping = hands[0].grip.down || hands[1].grip.down;
+  if (!menu) {
+    if (nav.step(scene, hands[0].grip, hands[1].grip, dt)) {
+      for (auto& h : hands) pulse(h);
+      intro = 0;
+    }
+  } else
+    nav.active = false;
+  layout();
   for (auto& h : hands) {
-    if (!h.down) h.held = -1;
     h.hover = -1;
+    h.ray = 2.8f;
+    if (!h.active || gripping || !h.down) h.held = -1;
     if (!h.active) continue;
-    int key = hitButton(h);
-    if (key >= 0 && h.held < 0) {
-      if (h.pressed) command(key);
+    if (menu) {
+      int key = hitButton(h);
+      if (key >= 0 && h.pressed) {
+        pulse(h);
+        command(key);
+        break;
+      }
       continue;
     }
-    float best = 10;
-    for (int i = 0; i < 10; i++) {
-      V v = b[i].p - h.p;
-      float d = dot(v, h.d), r = radius(i) + .016f;
-      float s = r * r - dot(v, v) + d * d;
-      float t = len(v) < r + .055 ? len(v) - r - .055f : ((d > 0 && s >= 0) ? d - sqrtf(s) : 11.f);
+    if (gripping) continue;
+    if (h.held >= 0 && edit) {
+      // Explicit edit mode only. Use displacement, never snap to the hand.
+      Body& body = b[h.held];
+      body.offset = h.origin + inv(scene.turn) * (h.p - h.anchor) * (1 / scene.scale);
+      body.rot = inv(scene.turn) * h.q * inv(h.prev) * scene.turn * h.initial;
+      layout();
+      h.hover = h.held;
+      h.ray = .10f;
+      continue;
+    }
+    float best = 32;
+    for (int i = 0; i < (gallery ? 4 : 10); i++) {
+      float r = radius(i);
+      V object = location(i);
+      if (len(object - eye) < r + .04f) continue;
+      float t = rayHit(h.p, h.d, object, r + .012f);
       if (t < best) {
         best = t;
         h.hover = i;
       }
     }
-    if (h.hover >= 0) b[h.hover].hot = true;
-    if (h.pressed && h.hover >= 0) {
-      selected = h.held = h.hover;
-      Body& a = b[selected];
-      a.detached = true;
-      a.back = false;
-      a.omega = {};
-      h.offset = inv(h.q) * (a.p - h.p);
-      h.prev = h.q;
-      if (!h.fingers) {
-        XrHapticActionInfo hi{XR_TYPE_HAPTIC_ACTION_INFO};
-        hi.action = act[Buzz];
-        hi.subactionPath = h.user;
-        XrHapticVibration pulse{XR_TYPE_HAPTIC_VIBRATION};
-        pulse.duration = 35000000;
-        pulse.amplitude = .5;
-        xrApplyHapticFeedback(session, &hi, (XrHapticBaseHeader*)&pulse);
+    if (h.hover >= 0) {
+      b[h.hover].hot = true;
+      h.ray = best;
+    }
+    if (!h.pressed) continue;
+    intro = 0;
+    if (hunt.index >= 0) {
+      if (hunt.index == 8) {
+        hunt = {};
+        selected = -1;
+        continue;
       }
-    }
-  }
-  bool both = hands[0].held >= 0 && hands[0].held == hands[1].held;
-  if (both) {
-    Body& a = b[hands[0].held];
-    float dist = fmaxf(.07, len(hands[0].p - hands[1].p));
-    if (span > 0) a.size = resized(a.radius * zoom, a.size, dist / span);
-    a.p = outside(a.p, eye, a.radius * zoom, forward);
-    span = dist;
-    for (auto& h : hands) {
-      h.offset = inv(h.q) * (a.p - h.p);
-      h.prev = h.q;
-    }
-  } else {
-    span = 0;
-    for (auto& h : hands)
-      if (h.held >= 0) {
-        Body& a = b[h.held];
-        Q delta = h.q * inv(h.prev);
+      if (hunt.feedback > 0 || h.hover < 0) continue;
+      hunt.pick(h.hover);
+      selected = hunt.correct ? h.hover : -1;
+      pulse(h, hunt.correct ? .78f : .18f);
+    } else {
+      selected = h.hover;
+      if (selected < 0) continue;
+      pulse(h);
+      Hand& other = &h == &hands[0] ? hands[1] : hands[0];
+      if (edit && !gallery && selected != 0 && other.held != selected) {
+        h.held = selected;
+        h.anchor = h.p;
+        h.origin = b[selected].offset;
+        h.initial = b[selected].rot;
         h.prev = h.q;
-        a.rot = delta * a.rot;
-        V w = xyz(delta) * ((delta.w < 0 ? -2 : 2) / fmaxf(.005, dt));
-        a.omega = norm(w) * fminf(6, len(w));
-        a.size = clamp(a.size * expf(h.stick * dt * 1.5f), .025f / (a.radius * zoom),
-                       2.5f / (a.radius * zoom));
-        V offset = h.q * h.offset;
-        if (len(offset) > .53f) h.offset = h.offset * fmaxf(.53f / len(offset), expf(-dt * 4));
-        a.p = h.p + offset;
-        a.p = outside(a.p, eye, radius(h.held), forward);
       }
+    }
   }
   static int frame = 0;
   if (++frame % 12 == 0)
-    env->CallVoidMethod(activity, sound, music ? dot(norm(b[0].p - eye), head * right) : 2.f);
+    env->CallVoidMethod(activity, sound, music ? dot(norm(scene.center - eye), head * right) : 2.f);
 }
 const char* vs = R"(#version 300 es
+layout(location=0) in vec3 starPos;
+layout(location=1) in vec4 starTint;
 uniform vec3 eye,pos,scale;
 uniform vec4 view,rot,proj;
 uniform int kind;
@@ -466,7 +516,7 @@ void main(){
  float u=6.2831853*uv.x,v=3.14159265*uv.y;
  vec3 p=vec3(-sin(u)*sin(v),cos(v),-cos(u)*sin(v));
  if(kind==10)p=vec3(cos(u),0.,sin(u))*mix(1.14,2.32,uv.y);
- if(kind==11||kind==14){uv=vec2(i%2,i/2);p=vec3(uv.x-.5,.5-uv.y,0.);}
+ if(kind==11||kind==14||kind==21){uv=vec2(i%2,i/2);p=vec3(uv.x-.5,.5-uv.y,0.);}
  if(kind==12){u=float(i)*.032724923;p=vec3(cos(u)-ecc,0.,-sin(u)*sqrt(1.-ecc*ecc));}
  if(kind==13)p=vec3(float(i));
  if(kind==16){
@@ -478,6 +528,12 @@ void main(){
  normal=turn(rot,p);
  world=pos+turn(rot,p*scale);
  vec3 c=turn(view,world-eye);
+ if(kind>=17&&kind<=20){
+  normal=starTint.rgb;
+  world=pos+turn(rot,starPos*scale);
+  c=turn(view,world-eye);
+  gl_PointSize=clamp(starTint.a*scale.x*4.2/max(.08,-c.z),1.35,53.);
+ }
  gl_Position=vec4(c.xy*proj.xy+c.z*proj.zw,-1.0005*c.z-.04,-c.z);
 })";
 const char* fs = R"(#version 300 es
@@ -491,9 +547,22 @@ uniform int kind;
 uniform float hot,t;
 out vec4 color;
 void main(){
+ if(kind>=17&&kind<=20){
+  vec2 a=gl_PointCoord*2.-1.;
+  float falloff=max(0.,1.-dot(a,a));
+  color=vec4(normal*(1.+.22*hot),.48*falloff*falloff);
+  return;
+ }
+ if(kind==21){
+  vec2 a=(uv-.5)*2.;
+  float arc=max(0.,1.-abs(length(a)-.918)/.042);
+  float dash=smoothstep(.35,.60,abs(a.x*a.y)*2.);
+  color=vec4(mix(vec3(.26,.93,1.),vec3(1.,.73,.24),hot),arc*(.21+.75*dash));return;
+ }
+ if(kind==22){color=vec4(mix(vec3(.31,.94,1.),vec3(1.,.8,.35),hot),1.);return;}
  if(kind==16){color=vec4(.76,.67,.55,.72);return;}
- if(kind==12){color=vec4(.45,.78,1.,.34);return;}
- if(kind==13){color=vec4(.35,.91,1.,.65);return;}
+ if(kind==12){color=mix(vec4(.45,.78,1.,.32),vec4(1.,.74,.29,.95),hot);return;}
+ if(kind==13){color=mix(vec4(.35,.91,1.,.60),vec4(1.,.82,.37,.86),hot);return;}
  if(kind==14){float d=length(uv-.5)*2.;color=vec4(1.,.48,.08,.72*pow(max(0.,1.-d),3.));return;}
  if(kind==11){color=texture(tex,uv);if(color.a<.02)discard;color.rgb+=hot*vec3(.09,.26,.27);return;}
  if(kind==10){color=texture(tex,vec2(uv.y,.5));if(color.a<.03)discard;color.rgb*=1.28;return;}
@@ -511,7 +580,7 @@ void main(){
  }else c*=light;
  color=vec4(c+hot*rim*vec3(.25,.85,1.),1.);
 })";
-GLuint prog, indexBuffer, images[64];
+GLuint prog, indexBuffer, starBuffer, images[80];
 GLint uniform(const char* n) { return glGetUniformLocation(prog, n); }
 void vec(const char* n, V v) { glUniform3f(uniform(n), v.x, v.y, v.z); }
 void quat(const char* n, Q q) { glUniform4f(uniform(n), q.x, q.y, q.z, q.w); }
@@ -564,14 +633,23 @@ bool graphics() {
   glGenBuffers(1, &indexBuffer);
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBuffer);
   glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof indices, indices, GL_STATIC_DRAW);
-  glGenTextures(64, images);
+  glGenBuffers(1, &starBuffer);
+  glBindBuffer(GL_ARRAY_BUFFER, starBuffer);
+  static Star stars[perGalaxy];
+  glBufferData(GL_ARRAY_BUFFER, 4 * sizeof(stars), nullptr, GL_STATIC_DRAW);
+  for (int i = 0; i < 4; i++) {
+    makeStars(stars, i);
+    glBufferSubData(GL_ARRAY_BUFFER, i * sizeof(stars), sizeof(stars), stars);
+  }
+  glBindBuffer(GL_ARRAY_BUFFER, 0);
+  glGenTextures(80, images);
   for (int i = 0; i < 10; i++) {
     char s[400];
     snprintf(s, sizeof s, "%s.jpg", b[i].file);
     load(i, s);
     snprintf(s, sizeof s, "@%s", b[i].title);
     load(16 + i, s);
-    snprintf(s, sizeof s, "@%s|%s", b[i].title, b[i].data);
+    snprintf(s, sizeof s, "@%s|%s|%s", b[i].title, b[i].data, facts[i]);
     load(26 + i, s);
     snprintf(s, sizeof s, "@%s", buttons[i]);
     load(36 + i, s);
@@ -580,9 +658,29 @@ bool graphics() {
   load(11, "earth_clouds.jpg");
   load(12, "earth_nightmap.jpg");
   load(15, "stars_milky_way.jpg");
-  load(46,
-       "@ANTIGRAVITY   /   Захватите планету курком|X   Ближе     •     Y   Меню     •     B   "
-       "Назад");
+  load(46, "@Два боковых захвата   •   Вся система|Курок   Факты      X   Галактики      Y   Меню");
+  load(53, "@Двигать планеты");
+  load(54, "@Закрыть");
+  char label[350];
+  for (int i = 0; i < 4; i++) {
+    const auto& g = galaxies[i];
+    snprintf(label, sizeof label, "@%s", g.name);
+    load(55 + i, label);
+    snprintf(label, sizeof label, "@%s|%s|%s", g.name, g.fact, g.detail);
+    load(59 + i, label);
+  }
+  load(63, "@К планетам");
+  load(64, "@Закончить игру");
+  load(65, "@Только выбор");
+  for (int i = 0; i < 8; i++) {
+    snprintf(label, sizeof label, "@ПОИСК    %d  /  8|%s", i + 1, tasks[i].hint);
+    load(66 + i, label);
+  }
+  load(74, "@Верно!|Планета найдена");
+  load(75, "@Попробуй ещё|Наведи луч и нажми курок");
+  load(76, "@8  /  8    •    Отлично!|Все планеты найдены   •   Курок для выхода");
+  load(77, "@Перемещение   •   B для сброса");
+  load(78, "@Галактики   •   Курок для выбора|X   К планетам      Y   Меню      B   В центр");
   for (int i = 0; i < 5; i++) {
     char s[200];
     snprintf(s, sizeof s, "@%.3g сут/с", rates[i]);
@@ -609,7 +707,9 @@ void draw(int kind, int tex, V p, V scale, Q q = id, bool hot = false) {
   vec("scale", scale);
   quat("rot", q);
   glBindTexture(GL_TEXTURE_2D, images[tex]);
-  if (kind == 11 || kind == 14)
+  if (kind >= 17 && kind <= 20)
+    glDrawArrays(GL_POINTS, (kind - 17) * perGalaxy, perGalaxy);
+  else if (kind == 11 || kind == 14 || kind == 21)
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
   else if (kind == 12)
     glDrawArrays(GL_LINE_LOOP, 0, 192);
@@ -619,6 +719,51 @@ void draw(int kind, int tex, V p, V scale, Q q = id, bool hot = false) {
     glDrawArrays(GL_LINES, 0, 2);
   else
     glDrawElements(GL_TRIANGLES, 96 * 48 * 6, GL_UNSIGNED_SHORT, 0);
+}
+void drawGalaxies() {
+  glDepthMask(GL_FALSE);
+  glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+  glBindBuffer(GL_ARRAY_BUFFER, starBuffer);
+  glEnableVertexAttribArray(0);
+  glEnableVertexAttribArray(1);
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Star), nullptr);
+  glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, sizeof(Star), (void*)sizeof(V));
+  for (int i = 0; i < 4; i++) {
+    auto& g = galaxies[i];
+    float r = radius(i);
+    Q q = scene.turn * axis(front, g.bank) * axis(right, g.tilt) *
+          axis(up, galaxyTime * (.043f + .009f * i));
+    draw(17 + i, 0, location(i), all(r), q, b[i].hot || selected == i);
+  }
+  glDisableVertexAttribArray(0);
+  glDisableVertexAttribArray(1);
+  glBindBuffer(GL_ARRAY_BUFFER, 0);
+  glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+  glDepthMask(GL_TRUE);
+}
+void drawSolar() {
+  Q sat = id;
+  for (int i = 0; i < 10; i++) {
+    Body& a = b[i];
+    Q q = scene.turn * a.rot * axis(front, a.tilt * pi / 180) *
+          axis(up, fmod(days * tau / a.day, tau));
+    if (i == 6) sat = q;
+    draw(i, i, a.p, all(radius(i)), q, a.hot || selected == i);
+  }
+  glDepthMask(GL_FALSE);
+  draw(16, 0, scene.center, all(scene.scale), scene.turn * axis(up, fmod(days * tau / 1650., tau)));
+  draw(10, 10, b[6].p, all(radius(6)), sat);
+  draw(14, 0, b[0].p, all(radius(0) * 5), facing);
+  if (paths)
+    for (int i = 1; i < 10; i++) {
+      glUniform1f(uniform("ecc"), b[i].ecc);
+      draw(12, 0, i == 9 ? b[3].p : scene.center, all(b[i].orbit * scene.scale), scene.turn,
+           selected == i);
+    }
+  glDepthMask(GL_TRUE);
+}
+void panel(int tex, float y, float w, int rows) {
+  draw(11, tex, eye + facing * V{0, y, -1.1f}, {w, w * rows / 6, 1}, facing);
 }
 void render(XrView& v) {
   glClearColor(0, 0, 0, 0);
@@ -631,47 +776,75 @@ void render(XrView& v) {
   glUniform4f(uniform("proj"), 2 / (r - l), 2 / (u - d), (r + l) / (r - l), (u + d) / (u - d));
   glUniform1f(uniform("t"), float(fmod(days, 500.0)));
   if (!mr) draw(15, 15, eye, all(48));
-  Q sat = id;
-  for (int i = 0; i < 10; i++) {
-    Body& a = b[i];
-    Q q = a.rot * axis(front, a.tilt * pi / 180) * axis(up, fmod(days * tau / a.day, tau));
-    if (i == 6) sat = q;
-    draw(i, i, a.p, all(radius(i)), q, a.hot);
-  }
-  glDepthMask(GL_FALSE);
-  draw(16, 0, center, all(zoom), axis(up, fmod(days * tau / 1650., tau)));
-  draw(10, 10, b[6].p, all(radius(6)), sat);
-  draw(14, 0, b[0].p, all(radius(0) * 5), facing);
-  if (paths)
-    for (int i = 1; i < 10; i++) {
-      glUniform1f(uniform("ecc"), b[i].ecc);
-      draw(12, 0, i == 9 ? b[3].p : center, all(b[i].orbit * zoom * (i == 9 ? b[3].size : 1)));
+  if (gallery)
+    drawGalaxies();
+  else
+    drawSolar();
+  for (int i = 0; i < (gallery ? 4 : 10); i++) {
+    V p = location(i);
+    float dist = len(eye - p), rad = radius(i);
+    if (dist < rad + .04f) continue;
+    Q billboard = between(V{0, 0, 1}, norm(eye - p));
+    if ((b[i].hot || selected == i) && !menu) {
+      float size = rad * 2.42f + .013f;
+      glDepthMask(GL_FALSE);
+      draw(21, 0, p, all(size), billboard, selected == i);
+      glDepthMask(GL_TRUE);
     }
-  glDepthMask(GL_TRUE);
-  for (int i = 0; i < 10; i++)
+    if (hunt.index >= 0 && selected != i) continue;
     if ((labels && i != 9) || selected == i || b[i].hot) {
-      float w = clamp(len(eye - b[i].p) * .144, .095, .42);
-      bool card = selected == i;
-      if (card) w *= 2.15;
-      draw((int)11, (card ? 26 : 16) + i, b[i].p + up * (radius(i) + w * (card ? .24 : .16)),
-           {w, w * (card ? .333f : .167f), 1}, facing);
+      float w = clamp(dist * (gallery ? .192f : .143f), .065f, .54f);
+      if (nav.active && selected != i) continue;
+      draw(11, (gallery ? 55 : 16) + i, p + up * (rad * (gallery ? .89f : 1.14f) + w * .15f),
+           {w, w / 6, 1}, billboard, selected == i);
     }
-  if (clockTime < 12 && selected < 0 && !menu)
-    draw(11, 46, center + up * .62, {.66, .22, 1}, facing);
+  }
+  glDisable(GL_DEPTH_TEST);
   if (menu) {
-    glDisable(GL_DEPTH_TEST);
-    for (int i = 0; i < 10; i++)
-      draw(11, 36 + i, buttonPos(i), {.254, .06, 1}, menuQ,
-           (hands[0].active && hitButton(hands[0]) == i) ||
+    for (int i = 0; i < 12; i++) {
+      int tex = i == 8 && gallery                             ? 63
+                : i == 9 && hunt.index >= 0 && hunt.index < 8 ? 64
+                : i == 10 && edit                             ? 65
+                : i < 10                                      ? 36 + i
+                                                              : 53 + i - 10;
+      bool on = (i == 0 && paused) || (i == 3 && paths) || (i == 4 && labels) ||
+                (i == 6 && music) || (i == 10 && edit);
+      draw(11, tex, buttonPos(i), {.254, .06, 1}, menuQ,
+           on || (hands[0].active && hitButton(hands[0]) == i) ||
                (hands[1].active && hitButton(hands[1]) == i));
-    draw(11, paused ? 52 : 47 + speed, menuPos + up * .224, {.23, .055, 1}, menuQ);
+    }
+    draw(11, paused ? 52 : 47 + speed, menuPos + up * .257, {.23, .055, 1}, menuQ);
+  } else if (nav.active) {
+    draw(13, 0, hands[0].grip.p, hands[1].grip.p - hands[0].grip.p, id, true);
+  } else if (hunt.index >= 0) {
+    int tex = hunt.index == 8 ? 76 : hunt.feedback > 0 ? (hunt.correct ? 74 : 75) : 66 + hunt.index;
+    panel(tex, .375f, .54f, 2);
+  } else {
+    if (edit) panel(77, .4f, .47f, 1);
+    if (selected >= 0)
+      panel((gallery ? 59 : 26) + selected, -.47f, .51f, 3);
+    else if (clockTime < intro)
+      panel(gallery ? 78 : 46, .42f, .58f, 2);
+  }
+  glEnable(GL_DEPTH_TEST);
+  for (auto& h : hands) {
+    if (nav.active) {
+      draw(22, 0, h.grip.p, all(.013f));
+      continue;
+    }
+    if (!h.active) continue;
+    float distance = h.ray;
+    if (menu && hitButton(h) >= 0) {
+      V n = menuQ * front;
+      distance = dot(menuPos - h.p, n) / dot(h.d, n);
+      glDisable(GL_DEPTH_TEST);
+    }
+    draw(13, 0, h.p, h.d * distance, id, h.grip.down);
+    draw(22, 0, h.p, all(h.grip.down ? .016f : .009f), id, h.grip.down);
+    if (h.hover >= 0 || (menu && hitButton(h) >= 0))
+      draw(22, 0, h.p + h.d * distance, all(clamp(distance * .004f, .003f, .023f)), id, true);
     glEnable(GL_DEPTH_TEST);
   }
-  for (auto& h : hands)
-    if (h.active) {
-      draw(13, 0, h.p, h.d * (h.held < 0 ? 2.8f : .08f));
-      draw(8, 8, h.p, all(.012), id, true);
-    }
 }
 EGLDisplay display;
 EGLContext context;
@@ -714,7 +887,7 @@ bool setup() {
   ci.enabledExtensionNames = names;
   strcpy(ci.applicationInfo.applicationName, "Antigravity");
   ci.applicationInfo.apiVersion = XR_MAKE_VERSION(1, 0, 0);
-  ci.applicationInfo.applicationVersion = 1;
+  ci.applicationInfo.applicationVersion = 2;
   CHECK(xrCreateInstance(&ci, &instance));
   XrSystemGetInfo gi{XR_TYPE_SYSTEM_GET_INFO};
   gi.formFactor = XR_FORM_FACTOR_HEAD_MOUNTED_DISPLAY;
@@ -822,6 +995,7 @@ bool frame(bool focused) {
                                             {XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW}};
   const XrCompositionLayerBaseHeader* layers[2];
   end.layers = layers;
+  if (!state.shouldRender) release();
   if (state.shouldRender) {
     XrViewLocateInfo li{XR_TYPE_VIEW_LOCATE_INFO};
     li.space = space;
@@ -831,7 +1005,9 @@ bool frame(bool focused) {
     XrViewState vs{XR_TYPE_VIEW_STATE};
     uint32_t count;
     CHECK(xrLocateViews(session, &li, &vs, 2, &count, views));
-    if ((vs.viewStateFlags & 3) == 3 && count == 2) {
+    if ((vs.viewStateFlags & 3) != 3 || count != 2)
+      release();
+    else {
       eye = (views[0].pose.position + views[1].pose.position) * .5;
       static XrTime last = 0;
       update(end.displayTime, clamp((end.displayTime - last) * 1e-9, .001, .05),

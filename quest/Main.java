@@ -75,14 +75,28 @@ public class Main extends Activity {
       b = Bitmap.createBitmap(768, 128 * lines.length, Bitmap.Config.ARGB_8888);
       Canvas c = new Canvas(b);
       Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-      p.setColor(0xe609182b);
-      c.drawRoundRect(2, 2, 766, b.getHeight() - 2, 38, 38, p);
+      float bottom = b.getHeight() - 4;
+      float radius = lines.length == 1 ? 46 : 32;
+      p.setShader(new LinearGradient(0, 0, 768, bottom, 0xfa0d263b, 0xf6070c20, Shader.TileMode.CLAMP));
+      c.drawRoundRect(4, 4, 764, bottom, radius, radius, p);
+      p.setShader(null);
+      p.setColor(0x996fdcfa);
+      p.setStyle(Paint.Style.STROKE);
+      p.setStrokeWidth(3);
+      c.drawRoundRect(4, 4, 764, bottom, radius, radius, p);
+      p.setStyle(Paint.Style.FILL);
+      if (lines.length > 1) {
+        p.setColor(0x635cb7ce);
+        c.drawLine(54, 125, 714, 125, p);
+        p.setColor(0xffefb458);
+        c.drawRoundRect(345, 122, 423, 128, 3, 3, p);
+      }
       p.setTextAlign(Paint.Align.CENTER);
       p.setTypeface(Typeface.create("sans-serif-medium", 0));
       for (int i = 0; i < lines.length; i++) {
         p.setTextSize(69);
         p.setTextSize(Math.min(69, 69 * 700 / Math.max(1, p.measureText(lines[i]))));
-        p.setColor(i == 0 ? 0xff7feaff : 0xfff3f7ff);
+        p.setColor(i == 0 ? 0xff99edff : (i == 2 ? 0xffffd994 : 0xfff3f7ff));
         c.drawText(lines[i], 384, i * 128 + 64 - (p.descent() + p.ascent()) / 2, p);
       }
     } else
