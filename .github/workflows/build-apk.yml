@@ -34,6 +34,7 @@ jobs:
           export PATH="$JAVA_HOME/bin:$ANDROID_HOME/build-tools/35.0.1:$PATH"
           J="$ANDROID_HOME/platforms/android-35/android.jar"
           NDK="$ANDROID_HOME/ndk/25.2.9519653"
+          CC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang"
           CXX="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang++"
           D="$PWD/build_out"
           L="$D/lib/arm64-v8a"
@@ -43,12 +44,14 @@ jobs:
           unzip -qo "$D/xr.zip" -d "$D/loader"
           cp "$D/loader/jni/arm64-v8a/libopenxr_loader.so" "$L/"
 
+          "$CC" -O3 -fPIC -c "$NDK/sources/android/native_app_glue/android_native_app_glue.c" -o "$D/glue.o"
+
           "$CXX" -std=c++17 -O3 -fPIC \
             -DXR_USE_PLATFORM_ANDROID -DXR_USE_GRAPHICS_API_OPENGL_ES \
             -I"$D/loader/prefab/modules/headers/include" \
             -I"$NDK/sources/android/native_app_glue" \
             -Iquest-solar-system/app/src/main/cpp \
-            "$NDK/sources/android/native_app_glue/android_native_app_glue.c" \
+            "$D/glue.o" \
             quest-solar-system/app/src/main/cpp/main.cpp \
             quest-solar-system/app/src/main/cpp/solar_system.cpp \
             -shared -L"$L" -lopenxr_loader -lGLESv3 -lEGL -landroid -llog -lm \
