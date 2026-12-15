@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(solarsystem LANGUAGES C CXX)
 
-find_package(openxr REQUIRED CONFIG)
+find_package(openxr_loader_for_android REQUIRED CONFIG)
 
 add_library(native_app_glue STATIC
     ${ANDROID_NDK}/sources/android/native_app_glue/android_native_app_glue.c
@@ -27,7 +27,7 @@ target_compile_definitions(solarsystem PRIVATE
 
 target_link_libraries(solarsystem
     native_app_glue
-    openxr::openxr_loader
+    openxr_loader_for_android::openxr_loader
     EGL
     GLESv3
     android
