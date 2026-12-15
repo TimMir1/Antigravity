@@ -28,46 +28,49 @@ jobs:
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.1" "ndk;25.2.9519653"
 
-      - name: Build SolarSystemAR APK (fast NDK + aapt2)
+      - name: Build SolarSystemAR 3D APK
         run: |
           set -eu
           export PATH="$JAVA_HOME/bin:$ANDROID_HOME/build-tools/35.0.1:$PATH"
           J="$ANDROID_HOME/platforms/android-35/android.jar"
           NDK="$ANDROID_HOME/ndk/25.2.9519653"
-          CC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang"
           CXX="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang++"
           D="$PWD/build_out"
           L="$D/lib/arm64-v8a"
-          mkdir -p "$L"
+          mkdir -p "$D/classes" "$L"
 
           curl -fsSL https://maven-central.storage-download.googleapis.com/maven2/org/khronos/openxr/openxr_loader_for_android/1.1.49/openxr_loader_for_android-1.1.49.aar -o "$D/xr.zip"
           unzip -qo "$D/xr.zip" -d "$D/loader"
           cp "$D/loader/jni/arm64-v8a/libopenxr_loader.so" "$L/"
 
-          "$CC" -O3 -fPIC -c "$NDK/sources/android/native_app_glue/android_native_app_glue.c" -o "$D/glue.o"
-
-          "$CXX" -std=c++17 -O3 -fPIC \
-            -DXR_USE_PLATFORM_ANDROID -DXR_USE_GRAPHICS_API_OPENGL_ES \
+          "$CXX" -std=c++17 -O3 -fPIC -fno-exceptions -fno-rtti \
             -I"$D/loader/prefab/modules/headers/include" \
-            -I"$NDK/sources/android/native_app_glue" \
-            -Iquest-solar-system/app/src/main/cpp \
-            "$D/glue.o" \
-            quest-solar-system/app/src/main/cpp/main.cpp \
-            quest-solar-system/app/src/main/cpp/solar_system.cpp \
-            -shared -L"$L" -lopenxr_loader -lGLESv3 -lEGL -landroid -llog -lm \
+            quest-solar-system/app/src/main/cpp/solar3d.cpp \
+            -nostdlib++ -Wl,-z,max-page-size=16384 -Wl,--no-undefined \
+            -shared -L"$L" -lopenxr_loader -lGLESv3 -lEGL -llog -lm -lc \
             -o "$L/libsolarsystem.so"
 
-          aapt2 link --manifest quest-solar-system/app/src/main/AndroidManifest.xml -I "$J" -o "$D/raw.apk"
+          javac --release 11 -classpath "$J" -d "$D/classes" \
+            quest-solar-system/app/src/main/java/com/antigravity/solarsystem/MainActivity.java
+          d8 --min-api 29 --lib "$J" --output "$D" \
+            "$D"/classes/com/antigravity/solarsystem/*.class
+
+          aapt2 link --manifest quest-solar-system/app/src/main/AndroidManifest.xml \
+            -I "$J" -A quest/assets -o "$D/raw.apk"
+
           cd "$D"
-          zip -q raw.apk lib/arm64-v8a/*.so
-          zipalign -f 4 raw.apk aligned.apk
-          keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          apksigner sign --ks debug.keystore --ks-pass pass:android --out SolarSystemAR-Quest2.apk aligned.apk
+          zip -q raw.apk classes.dex lib/arm64-v8a/*.so
+          zipalign -f -p 4 raw.apk aligned.apk
+          keytool -genkeypair -v -keystore debug.keystore -storepass android \
+            -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
+            -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          apksigner sign --ks debug.keystore --ks-pass pass:android \
+            --out SolarSystemAR-Quest2.apk aligned.apk
           apksigner verify --verbose SolarSystemAR-Quest2.apk
 
       - name: Upload APK to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.${{ github.run_number }}
-          name: SolarSystemAR Quest 2 v1.1.${{ github.run_number }}
+          tag_name: v2.0.${{ github.run_number }}
+          name: SolarSystem 3D AR Quest 2 v2.0.${{ github.run_number }}
           files: build_out/SolarSystemAR-Quest2.apk
