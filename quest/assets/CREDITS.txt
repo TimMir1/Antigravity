@@ -1,0 +1,7 @@
+Planetary, lunar, solar, ring and Milky Way maps by Solar System Scope
+https://www.solarsystemscope.com/textures/
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Original 2K files renamed. Lighting and animation applied at runtime.
+
+OpenXR Loader 1.1.49, The Khronos Group Inc. See OpenXR-LICENSE.txt.
