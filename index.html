@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Antigravity — Пробная страница</title>
+  <title>Antigravity — Проекты 3D</title>
   <style>
     :root {
       color-scheme: dark;
@@ -11,7 +11,7 @@
       --card: #131a31;
       --text: #eef2ff;
       --muted: #94a3b8;
-      --accent: #6366f1;
+      --accent: #d97706;
     }
     * { box-sizing: border-box; }
     body {
@@ -25,23 +25,16 @@
       padding: 24px;
     }
     .card {
-      max-width: 560px;
+      max-width: 620px;
       width: 100%;
       background: var(--card);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 32px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
-    h1 {
-      margin: 0 0 12px;
-      font-size: 1.75rem;
-    }
-    p {
-      margin: 0 0 20px;
-      line-height: 1.6;
-      color: var(--muted);
-    }
+    h1 { margin: 0 0 10px; font-size: 1.65rem; }
+    p { margin: 0 0 22px; line-height: 1.6; color: var(--muted); }
     .badge {
       display: inline-block;
       padding: 6px 12px;
@@ -50,14 +43,51 @@
       color: #a5b4fc;
       font-size: 0.85rem;
       font-weight: 600;
+      margin-bottom: 14px;
     }
+    .links { display: grid; gap: 12px; }
+    a.btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      padding: 16px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, #d97706, #b45309);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    a.btn.secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+    }
+    a.btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .sub { display: block; font-size: 0.82rem; font-weight: 400; opacity: 0.85; margin-top: 3px; }
   </style>
 </head>
 <body>
   <main class="card">
-    <span class="badge">Antigravity</span>
-    <h1>Пробная страница</h1>
-    <p>Страница успешно создана и опубликована в репозитории <strong>TimMir1/Antigravity</strong>.</p>
+    <span class="badge">TimMir1 / Antigravity</span>
+    <h1>Интерактивные 3D-проекты</h1>
+    <p>Выберите проект для запуска прямо в браузере или скачивания сборки:</p>
+    <div class="links">
+      <a class="btn" href="./zamok-mira-3d/">
+        <span>
+          🏰 Замок для Миры v17 + 3D-Мебель (4 мм)
+          <span class="sub">Интерактивная 3D-сборка (172 детали), ползунки, расстановка мебели и 7 листов ЧПУ DXF</span>
+        </span>
+        <span>→</span>
+      </a>
+      <a class="btn secondary" href="https://github.com/TimMir1/Antigravity">
+        <span>
+          🪐 Космос / SolarSystem 3D AR (Quest 2)
+          <span class="sub">Репозиторий и APK-сборки на GitHub</span>
+        </span>
+        <span>↗</span>
+      </a>
+    </div>
   </main>
 </body>
 </html>
