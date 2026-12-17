@@ -18,13 +18,13 @@
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "SolarSystem3D", __VA_ARGS__)
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "SolarSystem3D", __VA_ARGS__)
 
-#define CHECK_XR(x)                                    \
-  do {                                                 \
-    XrResult r_ = (x);                                 \
-    if (XR_FAILED(r_)) {                               \
-      LOGE("OpenXR error %s -> %d", #x, (int)r_);      \
-      return false;                                    \
-    }                                                  \
+#define CHECK_XR(x)                               \
+  do {                                            \
+    XrResult r_ = (x);                            \
+    if (XR_FAILED(r_)) {                          \
+      LOGE("OpenXR error %s -> %d", #x, (int)r_); \
+      return false;                               \
+    }                                             \
   } while (0)
 
 #ifndef GL_TEXTURE_MAX_ANISOTROPY_EXT
@@ -32,157 +32,19 @@
 #define GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT 0x84FF
 #endif
 
-typedef void (*PFN_glFramebufferTexture2DMultisampleEXT)(
-    GLenum target, GLenum attachment, GLenum textarget, GLuint texture, GLint level, GLsizei samples);
-typedef void (*PFN_glRenderbufferStorageMultisampleEXT)(
-    GLenum target, GLsizei samples, GLenum internalformat, GLsizei width, GLsizei height);
+typedef void (*PFN_glFramebufferTexture2DMultisampleEXT)(GLenum target, GLenum attachment, GLenum textarget,
+                                                         GLuint texture, GLint level, GLsizei samples);
+typedef void (*PFN_glRenderbufferStorageMultisampleEXT)(GLenum target, GLsizei samples, GLenum internalformat,
+                                                        GLsizei width, GLsizei height);
 
 namespace {
 
-constexpr float kPi = 3.14159265359f;
-constexpr float kTau = 6.28318530718f;
-
-float clampf(float x, float a, float b) { return fminf(b, fmaxf(a, x)); }
-
-using V = XrVector3f;
-using Q = XrQuaternionf;
-
-constexpr V kUp{0, 1, 0}, kRight{1, 0, 0}, kFront{0, 0, -1};
-constexpr Q kId{0, 0, 0, 1};
-
-V operator+(V a, V b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
-V operator-(V a, V b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
-V operator*(V a, float b) { return {a.x * b, a.y * b, a.z * b}; }
-float dot(V a, V b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-float len(V a) { return sqrtf(dot(a, a)); }
-V norm(V a) { return a * (1.0f / fmaxf(1e-6f, len(a))); }
-V cross(V a, V b) {
-  return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
-}
-V xyz(Q q) { return {q.x, q.y, q.z}; }
-Q inv(Q q) { return {-q.x, -q.y, -q.z, q.w}; }
-Q axisAngle(V a, float t) {
-  V n = norm(a);
-  V v = n * sinf(t * 0.5f);
-  return {v.x, v.y, v.z, cosf(t * 0.5f)};
-}
-Q operator*(Q a, Q b) {
-  V v = xyz(a) * b.w + xyz(b) * a.w + cross(xyz(a), xyz(b));
-  float w = a.w * b.w - dot(xyz(a), xyz(b));
-  float k = 1.0f / fmaxf(1e-6f, sqrtf(dot(v, v) + w * w));
-  return {v.x * k, v.y * k, v.z * k, w * k};
-}
-V operator*(Q q, V v) { return v + cross(xyz(q), v * q.w + cross(xyz(q), v)) * 2.0f; }
-
-Q between(V a, V b) {
-  float d = clampf(dot(a, b), -1.0f, 1.0f);
-  if (d < -0.9999f) return axisAngle(norm(cross(a, fabsf(a.y) < 0.9f ? kUp : kRight)), kPi);
-  V v = cross(a, b);
-  float k = 1.0f / sqrtf(2.0f + 2.0f * d);
-  return {v.x * k, v.y * k, v.z * k, (1.0f + d) * k};
-}
-
-Q blendQ(Q a, Q b, float t) {
-  float u = (dot(xyz(a), xyz(b)) + a.w * b.w < 0.0f) ? -t : t;
-  V v = xyz(a) * (1.0f - t) + xyz(b) * u;
-  float w = a.w * (1.0f - t) + b.w * u;
-  float k = 1.0f / fmaxf(1e-6f, sqrtf(dot(v, v) + w * w));
-  return {v.x * k, v.y * k, v.z * k, w * k};
-}
-
-float rayHitSphere(V origin, V dir, V pos, float radius) {
-  V offset = pos - origin;
-  float t = dot(offset, dir);
-  float disc = radius * radius - dot(offset, offset) + t * t;
-  if (disc < 0.0f || t + sqrtf(disc) < 0.0f) return 1000.0f;
-  return fmaxf(0.01f, t - sqrtf(disc));
-}
-
-struct Scene {
-  V center{};
-  Q turn = kId;
-  float scale = 1.0f;
-  V world(V p) const { return center + turn * (p * scale); }
-};
-
-struct GripState {
-  V p{};
-  Q q = kId;
-  bool down = false;
-};
-
-struct SystemNav {
-  bool active = false;
-  Scene start;
-  GripState left, right;
-  bool step(Scene& s, GripState a, GripState b, float dt) {
-    V edge = b.p - a.p;
-    float span = len(edge);
-    if (!a.down || !b.down || span < 0.09f) {
-      active = false;
-      return false;
-    }
-    if (!active) {
-      start = s;
-      left = a;
-      right = b;
-      active = true;
-      return true;
-    }
-    V old = right.p - left.p;
-    V dir = norm(edge);
-    Q swing = between(norm(old), dir);
-    Q wrists = blendQ(a.q * inv(left.q), b.q * inv(right.q), 0.5f) * inv(swing);
-    float twist = 2.0f * atan2f(dot(xyz(wrists), dir), wrists.w);
-    Q target = axisAngle(dir, twist) * swing * start.turn;
-    float alpha = 1.0f - expf(-dt * 22.0f);
-    s.turn = blendQ(s.turn, target, alpha);
-    V travel = ((a.p - left.p) + (b.p - right.p)) * 0.5f;
-    V goal = start.center + travel * 1.40f;
-    s.center = s.center + (goal - s.center) * alpha;
-    float ratio = span / fmaxf(0.05f, len(old));
-    ratio = ratio > 1.03f ? ratio / 1.03f : (ratio < 0.97f ? ratio / 0.97f : 1.0f);
-    float wanted = clampf(start.scale * ratio, 0.22f, 4.2f);
-    s.scale += (wanted - s.scale) * alpha;
-    return false;
-  }
-};
-
-// Deep Space runtime positions/rotations so users can grab & spin Galaxies and the Black Hole!
-struct DeepRuntime {
-  V p{};
-  V offset{};
-  Q userRot = kId;
-  V angVel{};
-  float zoom = 1.0f;
-  bool hot = false;
-} gDeepState[kDeepCount];
-
-Q orbitPlaneRot(const CosmicBody& a) {
-  float inc = a.inclDeg * kPi / 180.0f;
-  return axisAngle({cosf(a.phase), 0.0f, sinf(a.phase)}, inc);
-}
-
-V ellipsePoint(const CosmicBody& a, float u) {
-  V flat = V{cosf(u) - a.ecc, 0.0f, -sinf(u) * sqrtf(fmaxf(0.01f, 1.0f - a.ecc * a.ecc))} * a.orbit;
-  return orbitPlaneRot(a) * flat;
-}
-
-V calcNaturalOrbit(CosmicBody& a, double days) {
-  if (a.orbit <= 0.0f) return {0, 0, 0};
-  float m = fmodf((float)(days * kTau / a.yearDays) + a.phase, kTau);
-  if (m < 0.0f) m += kTau;
-  float u = m;
-  for (int k = 0; k < 7; k++) u = m + a.ecc * sinf(u);
-  a.curAngle = u;
-  return ellipsePoint(a, u);
-}
-
+#include "motion.h"
 // OpenXR & JNI globals
 JNIEnv* gEnv = nullptr;
 jobject gActivity = nullptr;
 jmethodID gTexMethod = nullptr, gSoundMethod = nullptr, gPrefsMethod = nullptr;
-jmethodID gSpeakMethod = nullptr, gSfxMethod = nullptr;
+jmethodID gLayoutMethod = nullptr, gSfxMethod = nullptr;
 
 XrInstance gInstance = XR_NULL_HANDLE;
 XrSession gSession = XR_NULL_HANDLE;
@@ -267,7 +129,7 @@ int gTwoHandPlanetIdx = -1;
 
 // View modes: 0 = 3D Orbits, 1 = Side-by-side True Scale Parade, 2 = Black Hole & 3D Galaxies
 int gViewMode = 0;
-int gInspectedIdx = -1; // Planet summoned close-up right in front of user ("Крупно ко мне")
+int gInspectedIdx = -1;  // Planet summoned close-up right in front of user ("Крупно ко мне")
 
 V gEye{}, gForward{0, 0, -1}, gDockPos{};
 Q gFacing = kId, gDockRot = kId;
@@ -283,10 +145,10 @@ bool gShowLabels = true;
 bool gShowOrbits = true;
 bool gAutoReturn = true;
 bool gSoundOn = true;
-bool gVoiceOn = true;
+
 bool gPrevPalmGesture = false;
 
-int gSelected = 3; // Default highlight Earth so info & quick-summon work immediately!
+int gSelected = 3;  // Default highlight Earth so info & quick-summon work immediately!
 int gSpeedIdx = 2;
 float gClock = 0.0f;
 float gIntroUntil = 0.0f;
@@ -295,45 +157,28 @@ float gGalaxyTime = 0.0f;
 double gSimDays = 0.0;
 
 const float kSpeedRates[5] = {1.0f / 86400.0f, 0.22f, 1.5f, 12.0f, 80.0f};
-const char* kSpeedNames[5] = {
-    "@Реальное время (1x)",
-    "@Плавно  •  0,22 сут/с",
-    "@Наглядно  •  1,5 сут/с",
-    "@Быстро  •  12 сут/с",
-    "@Космо-турбо  •  80 сут/с"
-};
+const char* kSpeedNames[5] = {"@Реальное время (1x)", "@Плавно  •  0,22 сут/с", "@Наглядно  •  1,5 сут/с",
+                              "@Быстро  •  12 сут/с", "@Космо-турбо  •  80 сут/с"};
 
 // 14 Ergonomic Console Buttons
 constexpr int kConsoleBtnCount = 14;
 const char* kConsoleBtnLabels[kConsoleBtnCount] = {
-    "Орбиты 3D",
-    "Парад размеров",
-    "Чёрная дыра и Галактики",
-    "◀  Пред. мир",
-    "Крупно ко мне",
-    "След. мир  ▶",
-    "Голос-гид",
-    "Пауза / Пуск",
-    "Медленнее",
-    "Быстрее",
-    "Комната AR / Космос",
-    "Авто-возврат",
-    "Орбиты и метки",
-    "Сброс перед собой"
-};
+    "Орбиты 3D",      "Парад размеров",      "Чёрная дыра и Галактики",
+    "◀  Пред. мир",   "Крупно ко мне",       "След. мир  ▶",
+    "Режимы",         "Пауза / Пуск",        "Медленнее",
+    "Быстрее",        "Комната AR / Космос", "Авто-возврат",
+    "Орбиты и метки", "Сброс перед собой"};
 
 void playSfx(int kind) {
-  if (gSfxMethod) gEnv->CallVoidMethod(gActivity, gSfxMethod, kind);
+  if (gSoundOn && gSfxMethod) gEnv->CallVoidMethod(gActivity, gSfxMethod, kind);
 }
 
-void speakRussian(const char* txt) {
-  if (!gSpeakMethod || !gVoiceOn || !txt) return;
-  jstring jstr = gEnv->NewStringUTF(txt);
-  gEnv->CallVoidMethod(gActivity, gSpeakMethod, jstr);
-  gEnv->DeleteLocalRef(jstr);
-}
-
+#include "gravity.h"
+GravityLab lab;
+V flightGoal{};
+float flightRemaining = 0;
 int activeItemCount() {
+  if (gViewMode == 3) return lab.count;
   return (gViewMode == 2) ? kDeepCount : kBodyCount;
 }
 
@@ -345,15 +190,14 @@ float itemRadius(int i) {
   return base * gBodies[i].zoom * gScene.scale;
 }
 
-V itemPos(int i) {
-  return (gViewMode == 2) ? gDeepState[i].p : gBodies[i].p;
-}
+V itemPos(int i) { return (gViewMode == 2) ? gDeepState[i].p : gBodies[i].p; }
 
 V paradeLocalPos(int i) {
   // Clean ergonomic curved arc right in front of the user showing true relative proportions!
   const int order[kBodyCount] = {0, 1, 2, 3, 11, 4, 5, 6, 7, 8, 9, 10, 12};
   int rank = 0;
-  for (int k = 0; k < kBodyCount; k++) if (order[k] == i) rank = k;
+  for (int k = 0; k < kBodyCount; k++)
+    if (order[k] == i) rank = k;
   float x = -0.92f + rank * 0.158f;
   if (i == 0) x = -1.16f;
   if (i == 6) x += 0.04f;
@@ -370,6 +214,14 @@ void placeDockInFront() {
 }
 
 void updateAllPositions() {
+  if (gViewMode == 3) {
+    for (int i = 0; i < lab.count; i++) {
+      auto& b = gBodies[i];
+      b.p = gScene.world(b.offset);
+      b.hot = false;
+    }
+    return;
+  }
   if (gViewMode == 2) {
     for (int i = 0; i < kDeepCount; i++) {
       V local = gDeepObjs[i].baseLocal + gDeepState[i].offset;
@@ -422,35 +274,37 @@ void resetScene() {
   updateAllPositions();
 }
 
+#include "universe.h"
 void summonSelectedCloseUp(bool toggleIfSame) {
+  if (gViewMode == 3) return;
   int cnt = activeItemCount();
   if (gSelected < 0 || gSelected >= cnt) gSelected = (gViewMode == 2) ? 0 : 3;
 
   if (toggleIfSame && gInspectedIdx == gSelected) {
+    if (!gAutoReturn) {
+      if (gViewMode == 2) {
+        gDeepState[gSelected].offset = {};
+        gDeepState[gSelected].zoom = 1;
+      } else {
+        gBodies[gSelected].offset = {};
+        gBodies[gSelected].zoom = 1;
+      }
+    }
     gInspectedIdx = -1;
     playSfx(2);
     return;
   }
   gInspectedIdx = gSelected;
   playSfx(1);
-  if (gViewMode == 2) {
-    speakRussian(gDeepObjs[gSelected].voice);
-  } else {
-    speakRussian(gBodies[gSelected].voiceText);
-  }
 }
 
-void selectAndNarrate(int idx, bool bringClose) {
+void selectBody(int idx, bool bringClose) {
   int cnt = activeItemCount();
   if (idx < 0) idx = cnt - 1;
   if (idx >= cnt) idx = 0;
   gSelected = idx;
   playSfx(1);
-  if (gViewMode == 2) {
-    speakRussian(gDeepObjs[gSelected].voice);
-  } else {
-    speakRussian(gBodies[gSelected].voiceText);
-  }
+
   if (bringClose || gInspectedIdx >= 0) {
     gInspectedIdx = gSelected;
   }
@@ -458,7 +312,7 @@ void selectAndNarrate(int idx, bool bringClose) {
 
 void savePrefs() {
   int bits = (gPassthroughOn ? 1 : 0) | (gShowLabels ? 2 : 0) | (gShowOrbits ? 4 : 0) |
-             (gAutoReturn ? 8 : 0) | (gSoundOn ? 16 : 0) | (gVoiceOn ? 32 : 0);
+             (gAutoReturn ? 8 : 0) | (gSoundOn ? 16 : 0);
   gEnv->CallIntMethod(gActivity, gPrefsMethod, bits);
 }
 
@@ -498,7 +352,7 @@ V consoleBtnWorldPos(int i) {
 }
 
 int hitConsoleRay(const HandState& h, float& hitDistOut) {
-  if (!gDockVisible) return -1;
+  if (!gDockVisible || !h.active) return -1;
   V p = inv(gDockRot) * (h.pos - gDockPos);
   V d = inv(gDockRot) * h.rayDir;
   if (d.z >= -0.02f || p.z < -0.02f) return -1;
@@ -518,7 +372,7 @@ int hitConsoleRay(const HandState& h, float& hitDistOut) {
 }
 
 int hitConsoleFingerPoke(const HandState& h) {
-  if (!gDockVisible || !h.active) return -1;
+  if (!gDockVisible || !h.active || !h.hasJoints) return -1;
   V tip = inv(gDockRot) * (h.indexTip - gDockPos);
   if (fabsf(tip.z) > 0.034f) return -1;
   for (int i = 0; i < kConsoleBtnCount; i++) {
@@ -534,61 +388,66 @@ int hitConsoleFingerPoke(const HandState& h) {
 
 void executeConsoleButton(int idx) {
   playSfx(2);
+  if (toolsOpen) {
+    tool(idx);
+    savePrefs();
+    return;
+  }
+  if (idx < 3 || idx == 13) {
+    stopTravel();
+    quiz = false;
+    releaseAllGrabs();
+    if (gViewMode == 3) {
+      gViewMode = 0;
+      resetScene();
+      gPaused = false;
+    }
+  }
   switch (idx) {
-    case 0: // Орбиты 3D
+    case 0:  // Орбиты 3D
       gViewMode = 0;
       gInspectedIdx = -1;
       if (gSelected >= kBodyCount) gSelected = 3;
       break;
-    case 1: // Парад размеров
+    case 1:  // Парад размеров
       gViewMode = 1;
       gInspectedIdx = -1;
       if (gSelected >= kBodyCount) gSelected = 3;
       break;
-    case 2: // Чёрная дыра и Галактики
+    case 2:  // Чёрная дыра и Галактики
       gViewMode = 2;
       gInspectedIdx = -1;
       gSelected = 0;
-      speakRussian(gDeepObjs[0].voice);
+
       break;
-    case 3: // Пред. мир
-      selectAndNarrate(gSelected - 1, gInspectedIdx >= 0);
+    case 3:  // Пред. мир
+      selectBody(gSelected - 1, gInspectedIdx >= 0);
       break;
-    case 4: // Крупно ко мне / На орбиту
+    case 4:  // Крупно ко мне / На орбиту
       summonSelectedCloseUp(true);
       break;
-    case 5: // След. мир
-      selectAndNarrate(gSelected + 1, gInspectedIdx >= 0);
+    case 5:  // След. мир
+      selectBody(gSelected + 1, gInspectedIdx >= 0);
       break;
-    case 6: // Голос-гид
-      gVoiceOn = !gVoiceOn;
-      if (gVoiceOn) {
-        if (gViewMode == 2 && gSelected >= 0 && gSelected < kDeepCount)
-          speakRussian(gDeepObjs[gSelected].voice);
-        else if (gSelected >= 0 && gSelected < kBodyCount)
-          speakRussian(gBodies[gSelected].voiceText);
-      } else if (gSpeakMethod) {
-        jstring empty = gEnv->NewStringUTF("");
-        gEnv->CallVoidMethod(gActivity, gSpeakMethod, empty);
-        gEnv->DeleteLocalRef(empty);
-      }
+    case 6:
+      toolsOpen = true;
       break;
-    case 7: // Пауза / Пуск
+    case 7:  // Пауза / Пуск
       gPaused = !gPaused;
       break;
-    case 8: // Медленнее
+    case 8:  // Медленнее
       if (gSpeedIdx > 0) gSpeedIdx--;
       break;
-    case 9: // Быстрее
+    case 9:  // Быстрее
       if (gSpeedIdx < 4) gSpeedIdx++;
       break;
-    case 10: // Комната AR / Космос
+    case 10:  // Комната AR / Космос
       if (gPassthroughLayer != XR_NULL_HANDLE) gPassthroughOn = !gPassthroughOn;
       break;
-    case 11: // Авто-возврат
+    case 11:  // Авто-возврат
       gAutoReturn = !gAutoReturn;
       break;
-    case 12: // Орбиты и метки
+    case 12:  // Орбиты и метки
       if (gShowOrbits && gShowLabels) {
         gShowLabels = false;
       } else if (gShowOrbits) {
@@ -598,7 +457,7 @@ void executeConsoleButton(int idx) {
         gShowLabels = true;
       }
       break;
-    case 13: // Сброс перед собой
+    case 13:  // Сброс перед собой
       resetScene();
       break;
   }
@@ -637,19 +496,12 @@ bool setupInput() {
   CHECK_XR(xrCreateActionSet(gInstance, &ai, &gActionSet));
 
   XrPath users[2] = {toXrPath("/user/hand/left"), toXrPath("/user/hand/right")};
-  const char* names[kActCount] = {
-      "aim", "grab", "trigger", "palm_pose", "primary", "secondary", "stick", "buzz"
-  };
-  XrActionType types[kActCount] = {
-      XR_ACTION_TYPE_POSE_INPUT,
-      XR_ACTION_TYPE_FLOAT_INPUT,
-      XR_ACTION_TYPE_FLOAT_INPUT,
-      XR_ACTION_TYPE_POSE_INPUT,
-      XR_ACTION_TYPE_BOOLEAN_INPUT,
-      XR_ACTION_TYPE_BOOLEAN_INPUT,
-      XR_ACTION_TYPE_VECTOR2F_INPUT,
-      XR_ACTION_TYPE_VIBRATION_OUTPUT
-  };
+  const char* names[kActCount] = {"aim",     "grab",      "trigger", "palm_pose",
+                                  "primary", "secondary", "stick",   "buzz"};
+  XrActionType types[kActCount] = {XR_ACTION_TYPE_POSE_INPUT,     XR_ACTION_TYPE_FLOAT_INPUT,
+                                   XR_ACTION_TYPE_FLOAT_INPUT,    XR_ACTION_TYPE_POSE_INPUT,
+                                   XR_ACTION_TYPE_BOOLEAN_INPUT,  XR_ACTION_TYPE_BOOLEAN_INPUT,
+                                   XR_ACTION_TYPE_VECTOR2F_INPUT, XR_ACTION_TYPE_VIBRATION_OUTPUT};
 
   XrActionSuggestedBinding binds[2 * kActCount];
   for (int i = 0; i < kActCount; i++) {
@@ -661,16 +513,14 @@ bool setupInput() {
     strcpy(ac.localizedActionName, names[i]);
     CHECK_XR(xrCreateAction(gActionSet, &ac, &gActions[i]));
     for (int j = 0; j < 2; j++) {
-      const char* suffix[] = {
-          "input/aim/pose",
-          "input/squeeze/value",
-          "input/trigger/value",
-          "input/grip/pose",
-          j ? "input/a/click" : "input/x/click",
-          j ? "input/b/click" : "input/y/click",
-          "input/thumbstick",
-          "output/haptic"
-      };
+      const char* suffix[] = {"input/aim/pose",
+                              "input/squeeze/value",
+                              "input/trigger/value",
+                              "input/grip/pose",
+                              j ? "input/a/click" : "input/x/click",
+                              j ? "input/b/click" : "input/y/click",
+                              "input/thumbstick",
+                              "output/haptic"};
       char buf[128];
       snprintf(buf, sizeof(buf), "/user/hand/%s/%s", j ? "right" : "left", suffix[i]);
       binds[i * 2 + j] = {gActions[i], toXrPath(buf)};
@@ -741,8 +591,7 @@ void pollHand(HandState& h, XrTime time, float dt) {
   gi.action = gActions[kActPalm];
   XrActionStatePose gripPose{XR_TYPE_ACTION_STATE_POSE};
   xrGetActionStatePose(gSession, &gi, &gripPose);
-  bool gripValid = gripPose.isActive &&
-                   XR_SUCCEEDED(xrLocateSpace(h.palmSpace, gSpace, time, &palmLoc)) &&
+  bool gripValid = gripPose.isActive && XR_SUCCEEDED(xrLocateSpace(h.palmSpace, gSpace, time, &palmLoc)) &&
                    (palmLoc.locationFlags & kTracked) == kTracked;
   float squeezeVal = getFloat(kActGrab);
   bool gripDown = gripValid && squeezeVal > (h.sysGrip.down ? 0.35f : 0.58f);
@@ -796,7 +645,7 @@ void pollHand(HandState& h, XrTime time, float dt) {
     h.indexTip = rawPos + (rawRot * kFront) * 0.045f;
     h.pinchPos = rawPos;
     float trig = getFloat(kActTrigger);
-    float grabCombined = fmaxf(trig, (!gHands[0].sysGrip.down || !gHands[1].sysGrip.down) ? squeezeVal : 0.0f);
+    float grabCombined = trig;
     h.pinchAmount = grabCombined;
     rawDown = grabCombined > (h.pinchOrTriggerDown ? 0.34f : 0.55f);
   } else {
@@ -895,6 +744,22 @@ int findMagneticRayItem(V origin, V dir, float& distOut) {
   return bestCone;
 }
 
+void keepOutside() {
+  for (int i = 0; i < activeItemCount(); i++) {
+    float& z = gViewMode == 2 ? gDeepState[i].zoom : gBodies[i].zoom;
+    float r = itemRadius(i);
+    if (r > 2.5f) z *= 2.5f / r;
+    if (z > 1.01f || gInspectedIdx == i || r > .16f) {
+      V& off = gViewMode == 2 ? gDeepState[i].offset : gBodies[i].offset;
+      float factor =
+          gScene.scale * ((gViewMode == 0 && i == 11 && gInspectedIdx != 11) ? gBodies[3].zoom : 1.f);
+      off = off + inv(gScene.turn) * (exterior(itemPos(i), itemRadius(i), gEye, gForward) - itemPos(i)) *
+                      (1 / factor);
+    }
+  }
+  updateAllPositions();
+}
+
 void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
   gClock += dt;
   gTrackerRetryTimer += dt;
@@ -912,16 +777,21 @@ void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
   gFacing = axisAngle(kUp, atan2f(-gForward.x, -gForward.z));
 
   if (!gReady) {
+    stopTravel();
+    if (gViewMode == 3) gViewMode = 0;
     resetScene();
     gReady = true;
     gIntroUntil = gClock + 10.0f;
   }
 
-  if (!gPaused) {
+  if (!gPaused && focused) {
     gSimDays += (double)(dt * kSpeedRates[gSpeedIdx]);
     gGalaxyTime += dt * clampf(sqrtf(kSpeedRates[gSpeedIdx] / 0.22f), 0.15f, 4.0f);
   }
 
+  if (gViewMode == 3 && !gPaused && focused)
+    lab.evolve(dt * clampf(sqrtf(kSpeedRates[gSpeedIdx] / 1.5f), .03f, 2), gHands[0].heldBody,
+               gHands[1].heldBody);
   // Integrate spin inertia, close-up summon ("Крупно ко мне"), and smooth return-to-orbit!
   int cnt = activeItemCount();
   for (int i = 0; i < cnt; i++) {
@@ -932,7 +802,7 @@ void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
     float& zoom = (gViewMode == 2) ? gDeepState[i].zoom : gBodies[i].zoom;
 
     float w = len(angVel);
-    if (!isHeld && w > 0.001f) {
+    if (!isHeld && !gPaused && w > 0.001f) {
       userRot = axisAngle(angVel, w * dt) * userRot;
       angVel = angVel * expf(-dt * 1.55f);
     }
@@ -948,11 +818,11 @@ void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
         V targetOffset = desiredLocal - baseLocal;
         float baseR = (gViewMode == 2) ? gDeepObjs[i].size
                                        : ((gViewMode == 1) ? gBodies[i].trueScaleRadius : gBodies[i].radius);
-        float targetZoom = clampf(0.145f / fmaxf(0.012f, baseR * gScene.scale), 1.35f, 5.5f);
+        float targetZoom = clampf(0.19f / fmaxf(0.002f, baseR * gScene.scale), .1f, 48.f);
         float alpha = 1.0f - expf(-dt * 5.2f);
         offset = offset + (targetOffset - offset) * alpha;
         zoom += (targetZoom - zoom) * alpha;
-      } else if (gAutoReturn) {
+      } else if (gAutoReturn && gViewMode != 3 && !flight && tour < 0) {
         float spring = 1.0f - expf(-dt * 2.8f);
         offset = (len(offset) > 0.0004f) ? (offset * (1.0f - spring)) : V{};
         zoom = (fabsf(zoom - 1.0f) > 0.002f) ? (zoom + (1.0f - zoom) * spring) : 1.0f;
@@ -979,16 +849,65 @@ void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
 
   for (int j = 0; j < 2; j++) pollHand(gHands[j], time, dt);
 
+  if (tour >= 0) {
+    if (gHands[1].secondaryClick || gHands[0].secondaryClick ||
+        (gHands[0].hasJoints && gHands[1].hasJoints && gHands[0].pinchOrTriggerDown &&
+         gHands[1].pinchOrTriggerDown)) {
+      stopTravel();
+      gDockVisible = true;
+      placeDockInFront();
+      return;
+    }
+    if (gHands[1].primaryClick) gPaused = !gPaused;
+    if (gHands[0].primaryClick || gHands[1].justPressed) stepTour(1);
+    if (gHands[0].justPressed) stepTour(-1);
+    if (!gPaused) stageTime += dt;
+    return;
+  }
+  if (flight) {
+    if (gHands[1].secondaryClick || gHands[0].secondaryClick ||
+        (gHands[0].hasJoints && gHands[1].hasJoints && gHands[0].pinchOrTriggerDown &&
+         gHands[1].pinchOrTriggerDown)) {
+      stopTravel();
+      gDockVisible = true;
+      placeDockInFront();
+      updateAllPositions();
+      return;
+    }
+    auto l = gHands[0].stick, r = gHands[1].stick;
+    auto dead = [](float x) { return fabsf(x) < .16f ? 0.f : x; };
+    V move = (headRot * kFront) * dead(l.y) + (gFacing * kRight) * dead(l.x) + kUp * dead(r.y);
+    if (len(move) > .01f) flightRemaining = 0;
+    if (flightRemaining > 0) {
+      float a = clampf(dt / flightRemaining, 0, 1);
+      gScene.center = gScene.center + (flightGoal - gScene.center) * a;
+      flightRemaining -= dt;
+    } else
+      gScene.center = gScene.center - move * (dt * .72f);
+    if (dead(r.x) != 0) {
+      Q q = axisAngle(kUp, dt * dead(r.x));
+      gScene.center = gEye + q * (gScene.center - gEye);
+      gScene.turn = q * gScene.turn;
+    }
+    updateAllPositions();
+    for (int i = 0; i < activeItemCount(); i++) {
+      V p = itemPos(i);
+      V safe = exterior(p, itemRadius(i), gEye, gForward);
+      gScene.center = gScene.center + (safe - p);
+    }
+    updateAllPositions();
+    if (gHands[1].primaryClick) gPaused = !gPaused;
+    return;
+  }
   // Left upturned palm gesture OR Left Y button summons/toggles the ergonomic 3D console right in front!
-  bool palmUp = gHands[0].hasJoints && gHands[0].active &&
-                dot(gHands[0].rot * V{0, -1, 0}, kUp) > 0.78f &&
+  bool palmUp = gHands[0].hasJoints && gHands[0].active && dot(gHands[0].rot * V{0, -1, 0}, kUp) > 0.78f &&
                 gHands[0].heldBody < 0;
   if (gHands[0].secondaryClick || (palmUp && !gPrevPalmGesture)) {
     playSfx(2);
     if (!gDockVisible) {
       gDockVisible = true;
       placeDockInFront();
-    } else if (len((gEye + gForward * 0.62f - kUp * 0.35f) - gDockPos) > 0.42f) {
+    } else if (!wrist && len((gEye + gForward * 0.62f - kUp * 0.35f) - gDockPos) > 0.42f) {
       // If user turned or walked away, bring the console right in front of them!
       placeDockInFront();
     } else {
@@ -997,6 +916,13 @@ void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
     gIntroUntil = 0.0f;
   }
   gPrevPalmGesture = palmUp;
+  if (wrist && gDockVisible && gHands[0].active) {
+    auto& left = gHands[0];
+    V anchor = left.hasJoints ? left.joints[XR_HAND_JOINT_WRIST_EXT] : left.pos;
+    V target = anchor + gFacing * V{.16f, .12f, -.15f};
+    gDockPos = gDockPos + (target - gDockPos) * (1 - expf(-dt * 15));
+    gDockRot = between(V{0, 0, 1}, norm(gEye - gDockPos));
+  }
 
   // Quick ergonomic controller shortcuts:
   // Right A = Pause/Play | Right B = Summon/Return Close-Up ("Крупно ко мне") | Left X = Next Planet!
@@ -1005,10 +931,19 @@ void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
     playSfx(2);
   }
   if (gHands[1].secondaryClick) {
-    summonSelectedCloseUp(true);
+    if (quiz) {
+      quiz = false;
+      gDockVisible = true;
+      placeDockInFront();
+    } else if (gViewMode == 3) {
+      resetScene();
+      lab.start(false);
+      gSelected = 0;
+    } else
+      summonSelectedCloseUp(true);
   }
-  if (gHands[0].primaryClick) {
-    selectAndNarrate(gSelected + 1, gInspectedIdx >= 0);
+  if (gHands[0].primaryClick && !quiz) {
+    selectBody(gSelected + 1, gInspectedIdx >= 0);
   }
 
   // Ergonomic Thumbstick Controls (Left & Right sticks)!
@@ -1020,7 +955,8 @@ void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
     // Left Stick: X = slide left/right, Y = adjust table height up/down!
     if (fabsf(lStick.x) > 0.15f || fabsf(lStick.y) > 0.15f) {
       V rightHorizontal = norm(cross(gForward, kUp));
-      gScene.center = gScene.center + rightHorizontal * (lStick.x * dt * 0.85f) + kUp * (lStick.y * dt * 0.65f);
+      gScene.center =
+          gScene.center + rightHorizontal * (lStick.x * dt * 0.85f) + kUp * (lStick.y * dt * 0.65f);
     }
     // Right Stick: Y = smooth system scale zoom, X = rotate whole Solar System around center!
     if (fabsf(rStick.y) > 0.15f) {
@@ -1033,6 +969,10 @@ void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
     // While holding a planet: Right Stick Y = Tractor-Beam pull closer / push away, X = spin planet!
     int heldIdx = (gHands[1].heldBody >= 0) ? gHands[1].heldBody : gHands[0].heldBody;
     HandState& holder = (gHands[1].heldBody >= 0) ? gHands[1] : gHands[0];
+    if (fabsf(lStick.y) > .15f) {
+      float& z = gViewMode == 2 ? gDeepState[heldIdx].zoom : gBodies[heldIdx].zoom;
+      z = safeZoom(z * expf(1.7f * lStick.y * dt), itemRadius(heldIdx) / z);
+    }
     if (!holder.grabIsDirect && fabsf(rStick.y) > 0.15f) {
       holder.grabRayDist = clampf(holder.grabRayDist - rStick.y * dt * 1.35f, 0.18f, 3.5f);
     }
@@ -1047,10 +987,9 @@ void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
 
   // Two-hand whole-system grip (both controller Grips, OR both bare hands pinching empty air)
   bool bothCtrlGrips = gHands[0].sysGrip.down && gHands[1].sysGrip.down;
-  bool bothHandEmptyPinch = gHands[0].hasJoints && gHands[1].hasJoints &&
-                            gHands[0].pinchOrTriggerDown && gHands[1].pinchOrTriggerDown &&
-                            gHands[0].heldBody < 0 && gHands[1].heldBody < 0 &&
-                            findDirectTouchItem(gHands[0].pos, 0.07f) < 0 &&
+  bool bothHandEmptyPinch = gHands[0].hasJoints && gHands[1].hasJoints && gHands[0].pinchOrTriggerDown &&
+                            gHands[1].pinchOrTriggerDown && gHands[0].heldBody < 0 &&
+                            gHands[1].heldBody < 0 && findDirectTouchItem(gHands[0].pos, 0.07f) < 0 &&
                             findDirectTouchItem(gHands[1].pos, 0.07f) < 0;
 
   if (bothCtrlGrips || bothHandEmptyPinch) {
@@ -1063,6 +1002,7 @@ void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
       gIntroUntil = 0.0f;
     }
     updateAllPositions();
+    keepOutside();
     return;
   } else {
     gNav.active = false;
@@ -1078,7 +1018,7 @@ void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
       gTwoHandPlanetSpan = span;
       gTwoHandPlanetStartZoom = zoom;
     } else {
-      zoom = clampf(gTwoHandPlanetStartZoom * (span / gTwoHandPlanetSpan), 0.45f, 6.0f);
+      zoom = safeZoom(gTwoHandPlanetStartZoom * (span / gTwoHandPlanetSpan), itemRadius(idx) / zoom);
     }
   } else {
     gTwoHandPlanetIdx = -1;
@@ -1105,6 +1045,7 @@ void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
           h.fingerPokeLatch = true;
           hapticPulse(h, 0.42f, 25000000);
           executeConsoleButton(pokedBtn);
+          return;
         }
         continue;
       } else {
@@ -1119,11 +1060,16 @@ void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
         if (h.justPressed) {
           hapticPulse(h, 0.42f, 25000000);
           executeConsoleButton(rayBtn);
+          return;
         }
         continue;
       }
     }
 
+    if (gViewMode == 3 && h.heldBody >= 0 && h.pinchOrTriggerDown) {
+      V flick = inv(gScene.turn) * h.vel * (1 / gScene.scale);
+      lab.v[h.heldBody] = lab.v[h.heldBody] * .55f + flick * .45f;
+    }
     // Release check
     if (h.heldBody >= 0 && !h.pinchOrTriggerDown) {
       h.heldBody = -1;
@@ -1140,8 +1086,9 @@ void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
 
       if (other.heldBody == idx) {
         if (hi == 0) {
-          V midMove = ((gHands[0].pos - gHands[0].grabAnchorHand) +
-                       (gHands[1].pos - gHands[1].grabAnchorHand)) * 0.5f;
+          V midMove =
+              ((gHands[0].pos - gHands[0].grabAnchorHand) + (gHands[1].pos - gHands[1].grabAnchorHand)) *
+              0.5f;
           offset = h.grabStartOffset + inv(gScene.turn) * (midMove * invScale);
         }
       } else if (h.grabIsDirect) {
@@ -1152,9 +1099,10 @@ void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
       } else {
         // Tractor-beam ray hold: swings naturally with your ray + Right Stick Y pulls it right to you!
         V targetWorld = h.pos + h.rayDir * h.grabRayDist;
-        V baseLocal = (gViewMode == 2)
-                          ? gDeepObjs[idx].baseLocal
-                          : ((gViewMode == 1) ? paradeLocalPos(idx) : calcNaturalOrbit(gBodies[idx], gSimDays));
+        V baseLocal = (gViewMode == 2) ? gDeepObjs[idx].baseLocal
+                                       : ((gViewMode == 1) ? paradeLocalPos(idx)
+                                                           : calcNaturalOrbit(gBodies[idx], gSimDays));
+        if (gViewMode == 3) baseLocal = {};
         V targetLocal = (gViewMode == 0 && idx == 11 && gInspectedIdx != 11)
                             ? inv(gScene.turn) * ((targetWorld - gBodies[3].p) * invScale)
                             : inv(gScene.turn) * ((targetWorld - gScene.center) * invScale);
@@ -1162,6 +1110,9 @@ void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
         Q deltaRot = inv(gScene.turn) * h.rot * inv(h.grabStartHandRot) * gScene.turn;
         userRot = deltaRot * h.grabStartBodyRot;
       }
+      updateAllPositions();
+      V delta = exterior(itemPos(idx), itemRadius(idx), gEye, gForward) - itemPos(idx);
+      offset = offset + inv(gScene.turn) * delta * invScale;
       hot = true;
       h.hoverBody = idx;
       h.rayLen = h.grabIsDirect ? 0.03f : fmaxf(0.05f, len(itemPos(idx) - h.pos));
@@ -1197,11 +1148,11 @@ void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
 
       if (h.justPressed) {
         gIntroUntil = 0.0f;
-        if (gInspectedIdx == nearIdx) gInspectedIdx = -1; // Hand takes direct control
+        if (gInspectedIdx == nearIdx) gInspectedIdx = -1;  // Hand takes direct control
+        quizPick(nearIdx);
         if (gSelected != nearIdx) {
           gSelected = nearIdx;
           playSfx(1);
-          speakRussian((gViewMode == 2) ? gDeepObjs[nearIdx].voice : gBodies[nearIdx].voiceText);
         }
         h.heldBody = nearIdx;
         h.grabIsDirect = true;
@@ -1231,10 +1182,10 @@ void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
       if (h.justPressed) {
         gIntroUntil = 0.0f;
         if (gInspectedIdx == rayIdx) gInspectedIdx = -1;
+        quizPick(rayIdx);
         if (gSelected != rayIdx) {
           gSelected = rayIdx;
           playSfx(1);
-          speakRussian((gViewMode == 2) ? gDeepObjs[rayIdx].voice : gBodies[rayIdx].voiceText);
         }
         h.heldBody = rayIdx;
         h.grabIsDirect = false;
@@ -1249,6 +1200,7 @@ void updateSimulation(XrTime time, float dt, Q headRot, bool focused) {
     }
   }
 
+  keepOutside();
   static int sAudioTick = 0;
   if (++sAudioTick % 12 == 0) {
     float pan = gSoundOn ? dot(norm(gScene.center - gEye), headRot * kRight) : 2.0f;
@@ -1272,6 +1224,7 @@ uniform vec3 eye, pos, scale;
 uniform vec4 view, rot, proj;
 uniform int kind;
 uniform float ecc, param;
+uniform sampler2D lunarHeight;
 
 out vec3 vNormal;
 out vec3 vLocal;
@@ -1290,7 +1243,26 @@ void main() {
   float v = 3.14159265 * vUv.y;
   vec3 p = vec3(-sin(u) * sin(v), cos(v), -cos(u) * sin(v));
 
-  if (kind == 100) {
+  if(kind==304){
+    vec2 grid=(vUv-.5)*36.;
+    vec2 z=fract(grid*.31)-.5;
+    float bowl=length(z);
+    float height=.08*sin(grid.x*2.)*cos(grid.y*1.42)+.06*sin(grid.x+grid.y*3.);
+    height+=.14*exp(-48.*abs(bowl-.32))-.22*(1.-smoothstep(.0,.32,bowl));
+    p=vec3(grid.x,height-dot(grid,grid)*.009,grid.y);
+  }else if(kind==301){
+    float j=float(i);
+    float r=1.15+1.21*fract(j*.618034);
+    float a=j*2.39996+param*.54/pow(r,1.5);
+    p=vec3(cos(a)*r,.014*sin(j*77.1),sin(a)*r);
+    vUv=vec2((r-1.15)/1.21,.5);
+  }else if(kind==302){
+    float j=float(i/128),f=float(i%128)/127.;
+    float h=sin(f*3.141593)*(.09+.12*sin(j*3.4+param*.63)*.5);
+    float a=j*2.4+.22*f;
+    p=normalize(vec3(cos(a),.75*sin(j*7.13)+.14*f,sin(a)))*(1.+h);
+    vUv=vec2(f,j);
+  }else if (kind == 100) {
     // Saturn / Uranus 3D ring disc
     float rIn = param > 0.1 ? param : 1.15;
     float rOut = param > 1.3 ? 1.84 : 2.36;
@@ -1329,6 +1301,7 @@ void main() {
     p = vec3(cos(u) * spread + bend, sin(u) * spread, lenT * (param > 0.5 ? 3.2 : 4.4));
   }
 
+  if(kind==11&&param>=0.)p*=1.+.025*(textureLod(lunarHeight,vUv,1.).r-.5);
   vLocal = p;
   vNormal = qrot(rot, p);
   vWorld = (kind == 130) ? (pos + scale * float(i)) : (pos + qrot(rot, p * scale));
@@ -1344,6 +1317,7 @@ void main() {
     gl_PointSize = clamp(2.5 * scale.x / max(0.12, -c.z), 1.5, 6.5);
   }
 
+  if(kind==301||kind==302) gl_PointSize=clamp(scale.x*4./max(.06,-c.z),1.2,9.);
   // 1.5 cm near plane so planets never clip even right in front of your eyes!
   gl_Position = vec4(c.xy * proj.xy + c.z * proj.zw, -1.0002 * c.z - 0.03, -c.z);
 }
@@ -1360,7 +1334,7 @@ in vec2 vUv;
 
 uniform vec3 eye, sun, pos, tint, auxVec;
 uniform vec4 rot;
-uniform sampler2D tex, clouds, night, ringTex;
+uniform sampler2D tex, clouds, night, ringTex,lunarHeight;
 uniform int kind;
 uniform float hot, t, param;
 
@@ -1395,6 +1369,20 @@ float noise2(vec2 p) {
 }
 
 void main() {
+  if(kind==304){
+    vec3 n=normalize(cross(dFdx(vWorld),dFdy(vWorld)));
+    if(n.y<0.)n=-n;
+    vec3 rock=texture(tex,vUv).rgb;
+    float light=.27+.85*max(0.,dot(n,normalize(vec3(-.72,.38,.28))));
+    color=vec4(rock*light,1.);return;
+  }
+  if(kind==301||kind==302){
+    float alpha=1.-smoothstep(.16,.5,length(gl_PointCoord-.5));
+    if(kind==301)color=vec4(vec3(.94,.88,.77),alpha*texture(tex,vUv).a);
+    else color=vec4(1.,.26,.025,alpha*.55);
+    return;
+  }
+
   // 3D Star Galaxies
   if (kind >= 170 && kind <= 205) {
     vec2 pc = gl_PointCoord * 2.0 - 1.0;
@@ -1451,8 +1439,8 @@ void main() {
     }
 
     // Lensed Einstein halo arches over top & bottom of event horizon!
-    float archMask = exp(-pow((r - 0.265) / 0.068, 2.0)) * (0.55 + 0.45 * swirl2) * smoothstep(rs * 0.96, rs * 1.03, r);
-    float photonRing = exp(-pow((r - photonR) / 0.011, 2.0)) * 1.65;
+    float archMask = exp(-pow(abs((r - 0.265) / 0.068), 2.0)) * (0.55 + 0.45 * swirl2) * smoothstep(rs * 0.96, rs * 1.03, r);
+    float photonRing = exp(-pow(abs((r - photonR) / 0.011), 2.0)) * 1.65;
 
     vec3 hotCore = vec3(0.85, 0.94, 1.0) * 1.5;
     vec3 warmGold = vec3(1.0, 0.62, 0.18);
@@ -1526,7 +1514,7 @@ void main() {
     vec3 c = tint;
     if (param < -0.5) {
       // Earth sunset/sunrise crimson-gold scattering along terminator!
-      float twilight = exp(-pow(dot(n, l) * 3.4, 2.0));
+      float twilight = exp(-pow(abs(dot(n, l) * 3.4), 2.0));
       c = mix(tint, vec3(1.0, 0.44, 0.14), twilight * 0.65);
     }
     color = vec4(c * (1.15 + 0.30 * hot), rim * sunFacing * 0.78);
@@ -1542,8 +1530,12 @@ void main() {
     if (alpha < 0.02) discard;
     float d = dot(n, l);
     float lit = 0.04 + 0.98 * smoothstep(-0.10, 0.65, d);
-    vec3 sunset = vec3(1.0, 0.50, 0.22) * exp(-pow(d * 4.6, 2.0)) * 0.42;
-    color = vec4(acesToneMap(vec3(lit) + sunset), alpha);
+    vec3 sunset = vec3(1.0, 0.50, 0.22) * exp(-pow(abs(d * 4.6), 2.0)) * 0.42;
+    vec2 cell=floor(vUv*vec2(32.,16.));
+    float flash=step(.994,hash21(cell+floor(t*2.)))*pow(1.-fract(t*2.),5.);
+    vec2 storm=fract(vUv*vec2(32.,16.))-.5;
+    vec3 lightning=vec3(.39,.61,1.)*flash*exp(-22.*dot(storm,storm))*cl;
+    color = vec4(acesToneMap(vec3(lit) + sunset + lightning), alpha);
     return;
   }
 
@@ -1631,16 +1623,25 @@ void main() {
 
   // Jupiter subtle zonal wind shear animation
   if (kind == 6) {
-    float shear = sin(vLocal.y * 14.0) * 0.0018 * t;
-    c = texture(tex, vec2(fract(vUv.x + shear), vUv.y)).rgb;
+    float shear = sin(vLocal.y * 14.0) * .007 * sin(t*.16);
+    vec2 wind=vec2(fract(vUv.x+.5-.73)-.5,vUv.y-.61);
+    float spiral=exp(-dot(wind,wind)*330.)*.84*sin(.43*t);
+    shear+=wind.y*spiral;
+    c = texture(tex, vec2(fract(vUv.x+shear),vUv.y-wind.x*spiral)).rgb;
   }
 
   // 2K Tangent-Space Micro-Relief Normal Perturbation!
   vec3 l = normalize(sun - vWorld);
-  vec2 texStep = vec2(1.0 / 2048.0, 1.0 / 1024.0);
+  vec2 texStep = 1.0/vec2(textureSize(tex,0));
   float h0 = dot(c, vec3(0.3333));
   float hx = dot(texture(tex, vUv + vec2(texStep.x, 0.0)).rgb, vec3(0.3333));
   float hy = dot(texture(tex, vUv + vec2(0.0, texStep.y)).rgb, vec3(0.3333));
+  if(kind==11){
+    vec2 hStep=1./vec2(textureSize(lunarHeight,0));
+    h0=texture(lunarHeight,vUv).r;
+    hx=texture(lunarHeight,vUv+vec2(hStep.x,0.)).r;
+    hy=texture(lunarHeight,vUv+vec2(0.,hStep.y)).r;
+  }
   vec3 upAxis = abs(n.y) < 0.95 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
   vec3 tang = normalize(cross(upAxis, n));
   vec3 bitang = cross(n, tang);
@@ -1721,14 +1722,14 @@ void main() {
 
     // Animated 3D Aurora Borealis & Aurora Australis around magnetic polar ovals!
     float absLat = abs(vLocal.y);
-    float polarOval = exp(-pow((absLat - 0.90) / 0.048, 2.0));
+    float polarOval = exp(-pow(abs((absLat - 0.90) / 0.048), 2.0));
     float lon = atan(vLocal.z, vLocal.x + 1e-5);
     float curtain = noise2(vec2(lon * 6.5 + t * 0.55, absLat * 24.0 - t * 0.9))
                   * noise2(vec2(lon * 13.0 - t * 0.8, t * 0.4));
     vec3 auroraCol = mix(vec3(0.08, 1.0, 0.46), vec3(0.58, 0.22, 1.0), smoothstep(0.89, 0.95, absLat));
     vec3 aurora = auroraCol * polarOval * smoothstep(0.14, 0.58, curtain) * (0.25 + 0.75 * nightMask) * 1.15;
 
-    float twilight = exp(-pow(dSmooth * 4.2, 2.0)) * rim;
+    float twilight = exp(-pow(abs(dSmooth * 4.2), 2.0)) * rim;
     vec3 atmo = vec3(0.18, 0.56, 1.0) * rim * (0.22 + 0.82 * max(0.0, dSmooth))
               + vec3(1.0, 0.42, 0.12) * twilight * 0.65;
     c = dayCol + cities + aurora + atmo;
@@ -1736,7 +1737,7 @@ void main() {
     // Jupiter faint polar aurora
     vec3 extra = vec3(0.0);
     if (kind == 6) {
-      float jAur = exp(-pow((abs(vLocal.y) - 0.95) / 0.032, 2.0));
+      float jAur = exp(-pow(abs((abs(vLocal.y) - 0.95) / 0.032), 2.0));
       extra = vec3(0.22, 0.62, 1.0) * jAur * 0.45;
     }
     c = c * light + extra;
@@ -1748,7 +1749,7 @@ void main() {
 )";
 
 GLuint gProg = 0, gVao = 0, gIbo = 0, gStarVbo = 0;
-GLuint gTextures[112]{};
+GLuint gTextures[132]{};
 GLfloat gMaxAniso = 1.0f;
 
 GLint uni(const char* n) { return glGetUniformLocation(gProg, n); }
@@ -1822,9 +1823,24 @@ bool initGraphics() {
       sIndices[idx++] = (unsigned short)(a + 130);
     }
   }
+  // Same UV coordinates, taking every second vertex for distant bodies.
+  static unsigned short coarse[64 * 32 * 6];
+  int cursor = 0;
+  for (int y = 0; y < 64; y += 2)
+    for (int x = 0; x < 128; x += 2) {
+      int a = y * 129 + x;
+      coarse[cursor++] = a;
+      coarse[cursor++] = a + 258;
+      coarse[cursor++] = a + 2;
+      coarse[cursor++] = a + 2;
+      coarse[cursor++] = a + 258;
+      coarse[cursor++] = a + 260;
+    }
   glGenBuffers(1, &gIbo);
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gIbo);
-  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(sIndices), sIndices, GL_STATIC_DRAW);
+  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(sIndices) + sizeof(coarse), nullptr, GL_STATIC_DRAW);
+  glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, sizeof(sIndices), sIndices);
+  glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, sizeof(sIndices), sizeof(coarse), coarse);
 
   // 40,000-star 3D Galaxy VBO
   glGenBuffers(1, &gStarVbo);
@@ -1837,18 +1853,22 @@ bool initGraphics() {
   }
   glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-  glGenTextures(112, gTextures);
+  glGenTextures(132, gTextures);
   char buf[768];
   for (int i = 0; i < kBodyCount; i++) {
     snprintf(buf, sizeof(buf), "%s.jpg", gBodies[i].texFile);
-    loadTex(i, buf);
+    if (i == 5 || i == 10 || i == 12)
+      gTextures[i] = gTextures[11];
+    else
+      loadTex(i, buf);
     snprintf(buf, sizeof(buf), "@%s", gBodies[i].title);
     loadTex(20 + i, buf);
-    snprintf(buf, sizeof(buf), "@%s|%s|%s|%s",
-             gBodies[i].title, gBodies[i].statsLine, gBodies[i].factLine1, gBodies[i].factLine2);
+    snprintf(buf, sizeof(buf), "@%s|%s|%s|%s", gBodies[i].title, gBodies[i].statsLine, gBodies[i].factLine1,
+             gBodies[i].factLine2);
     loadTex(35 + i, buf);
   }
 
+  loadTex(17, "ldem.jpg");
   loadTex(13, "ring.png");
   loadTex(14, "earth_clouds.jpg");
   loadTex(15, "earth_nightmap.jpg");
@@ -1857,8 +1877,8 @@ bool initGraphics() {
   for (int i = 0; i < kDeepCount; i++) {
     snprintf(buf, sizeof(buf), "@!%s", gDeepObjs[i].name);
     loadTex(50 + i, buf);
-    snprintf(buf, sizeof(buf), "@!%s|%s|%s|%s",
-             gDeepObjs[i].name, gDeepObjs[i].stats, gDeepObjs[i].fact1, gDeepObjs[i].fact2);
+    snprintf(buf, sizeof(buf), "@!%s|%s|%s|%s", gDeepObjs[i].name, gDeepObjs[i].stats, gDeepObjs[i].fact1,
+             gDeepObjs[i].fact2);
     loadTex(55 + i, buf);
   }
 
@@ -1866,12 +1886,36 @@ bool initGraphics() {
     snprintf(buf, sizeof(buf), (i == 4) ? "@!%s" : "@%s", kConsoleBtnLabels[i]);
     loadTex(60 + i, buf);
   }
+  for (int i = 0; i < 14; i++) {
+    snprintf(buf, sizeof buf, "@%s", toolsPage[i]);
+    loadTex(82 + i, buf);
+  }
+  for (int i = 0; i < stops; i++) loadTex(100 + i, tourText[i]);
+  loadTex(108, "@Курки  ‹  назад  /  вперёд  ›      A  пауза     B  выход");
+  loadTex(109, "@Левый стик  движение    Правый  высота и поворот    B  выход");
+  for (int i = 1; i <= 9; i++) {
+    snprintf(buf, sizeof buf, "@Найди планету   •   %s", gBodies[i].title);
+    loadTex(110 + i, buf);
+  }
+  loadTex(121, "@Расстановка сохранена");
+  loadTex(122, "@Расстановка загружена  •  A для запуска");
+  loadTex(123, "@Сначала сохраните расстановку");
+  loadTex(124, "@Верно!  Следующая планета");
+  loadTex(125, "@Попробуйте ещё раз");
+  loadTex(126, "@Сначала выберите «Орбиты 3D»");
+  loadTex(127, "@Откройте «Гравитацию»");
+  loadTex(128, "@Все 13 тел уже в системе");
+  loadTex(130, "@Масса");
   loadTex(74, "@!Вернуть на орбиту");
 
   for (int i = 0; i < 5; i++) loadTex(75 + i, kSpeedNames[i]);
   loadTex(80, "@!Пауза");
-  loadTex(81, "@!Хватай и крути планеты руками или курком  •  Стики: зум, высота и луч-притяжение|Внизу перед тобой — удобный 3D-пульт (нажимай прямо пальцем или лучом!)");
+  loadTex(81,
+          "@!Курок  •  взять планету     Левый стик  •  размер|Y  •  меню      Режимы  •  полёт и экскурсия");
 
+  glActiveTexture(GL_TEXTURE4);
+  glBindTexture(GL_TEXTURE_2D, gTextures[17]);
+  glUniform1i(uni("lunarHeight"), 4);
   glActiveTexture(GL_TEXTURE1);
   glBindTexture(GL_TEXTURE_2D, gTextures[14]);
   glUniform1i(uni("clouds"), 1);
@@ -1896,8 +1940,8 @@ bool initGraphics() {
 
 V vecAll(float s) { return {s, s, s}; }
 
-void drawItem(int kind, int texSlot, V p, V sc, Q q = kId, float hot = 0.0f,
-              float param = 0.0f, V tint = {1, 1, 1}, V aux = {0, 0, 0}) {
+void drawItem(int kind, int texSlot, V p, V sc, Q q = kId, float hot = 0.0f, float param = 0.0f,
+              V tint = {1, 1, 1}, V aux = {0, 0, 0}) {
   glUniform1i(uni("kind"), kind);
   glUniform1f(uni("hot"), hot);
   glUniform1f(uni("param"), param);
@@ -1908,8 +1952,10 @@ void drawItem(int kind, int texSlot, V p, V sc, Q q = kId, float hot = 0.0f,
   setQuat("rot", q);
   glBindTexture(GL_TEXTURE_2D, gTextures[texSlot]);
 
-  if (kind >= 170 && kind <= 205)
-    glDrawArrays(GL_POINTS, (kind - 170) * kStarsPerGalaxy, kStarsPerGalaxy);
+  if (kind == 301 || kind == 302)
+    glDrawArrays(GL_POINTS, 0, kind == 301 ? (lowDetail ? 3000 : 14000) : 2048);
+  else if (kind >= 170 && kind <= 205)
+    glDrawArrays(GL_POINTS, (kind - 170) * kStarsPerGalaxy, lowDetail ? 3500 : kStarsPerGalaxy);
   else if (kind == 110 || kind == 140 || kind == 210 || kind == 280)
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
   else if (kind == 120)
@@ -1920,17 +1966,18 @@ void drawItem(int kind, int texSlot, V p, V sc, Q q = kId, float hot = 0.0f,
     glDrawArrays(GL_POINTS, 0, 1200);
   else if (kind == 130)
     glDrawArrays(GL_LINES, 0, 2);
-  else
-    glDrawElements(GL_TRIANGLES, 128 * 64 * 6, GL_UNSIGNED_SHORT, nullptr);
+  else {
+    bool coarse = kind != 304 && (lowDetail || sc.x < .065f * len(p - gEye));
+    glDrawElements(GL_TRIANGLES, coarse ? 64 * 32 * 6 : 128 * 64 * 6, GL_UNSIGNED_SHORT,
+                   coarse ? (const void*)(128 * 64 * 6 * sizeof(unsigned short)) : nullptr);
+  }
 }
 
 void renderArticulatedHand(const HandState& h) {
   if (!h.active || !h.hasJoints) return;
   float pinchGlow = h.pinchOrTriggerDown ? 1.0f : h.pinchAmount * 0.75f;
   const int chains[5][5] = {
-      {1, 2, 3, 4, 5}, {6, 7, 8, 9, 10}, {11, 12, 13, 14, 15},
-      {16, 17, 18, 19, 20}, {21, 22, 23, 24, 25}
-  };
+      {1, 2, 3, 4, 5}, {6, 7, 8, 9, 10}, {11, 12, 13, 14, 15}, {16, 17, 18, 19, 20}, {21, 22, 23, 24, 25}};
   for (int f = 0; f < 5; f++) {
     if (f > 0) {
       V a = h.joints[XR_HAND_JOINT_WRIST_EXT];
@@ -1959,8 +2006,10 @@ void renderISS(V earthPos, float earthRad, Q earthFrame) {
   float s = fmaxf(0.0025f, earthRad * 0.048f);
   // Central habitable module + truss + 2 golden solar panel wings
   drawItem(220, 0, issPos, {s * 1.6f, s * 0.45f, s * 0.45f}, issOri, 0.0f, 1.0f, {0.88f, 0.90f, 0.95f});
-  drawItem(220, 0, issPos + issOri * V{0, 0, s * 1.3f}, {s * 0.65f, s * 0.08f, s * 1.1f}, issOri, 0.0f, 1.0f, {0.95f, 0.72f, 0.22f});
-  drawItem(220, 0, issPos - issOri * V{0, 0, s * 1.3f}, {s * 0.65f, s * 0.08f, s * 1.1f}, issOri, 0.0f, 1.0f, {0.95f, 0.72f, 0.22f});
+  drawItem(220, 0, issPos + issOri * V{0, 0, s * 1.3f}, {s * 0.65f, s * 0.08f, s * 1.1f}, issOri, 0.0f, 1.0f,
+           {0.95f, 0.72f, 0.22f});
+  drawItem(220, 0, issPos - issOri * V{0, 0, s * 1.3f}, {s * 0.65f, s * 0.08f, s * 1.1f}, issOri, 0.0f, 1.0f,
+           {0.95f, 0.72f, 0.22f});
 }
 
 void renderDeepSpaceMode(const XrView& v) {
@@ -1974,8 +2023,8 @@ void renderDeepSpaceMode(const XrView& v) {
   glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, sizeof(GalaxyStar), (void*)sizeof(V));
   for (int i = 1; i < kDeepCount; i++) {
     const auto& g = gDeepObjs[i];
-    Q q = gScene.turn * gDeepState[i].userRot * axisAngle(kFront, g.bank) *
-          axisAngle(kRight, g.tilt) * axisAngle(kUp, gGalaxyTime * (0.042f + 0.01f * i));
+    Q q = gScene.turn * gDeepState[i].userRot * axisAngle(kFront, g.bank) * axisAngle(kRight, g.tilt) *
+          axisAngle(kUp, gGalaxyTime * (0.042f + 0.01f * i));
     float hot = (gDeepState[i].hot || gSelected == i) ? 1.0f : 0.0f;
     drawItem(170 + (i - 1), 0, gDeepState[i].p, vecAll(itemRadius(i)), q, hot);
   }
@@ -1988,8 +2037,8 @@ void renderDeepSpaceMode(const XrView& v) {
   V bhPos = gDeepState[0].p;
   float bhSize = itemRadius(0) * 2.5f;
   Q bill = between(V{0, 0, 1}, norm(v.pose.position - bhPos));
-  Q bhFrame = gScene.turn * gDeepState[0].userRot *
-              axisAngle(kRight, gDeepObjs[0].tilt) * axisAngle(kFront, gDeepObjs[0].bank);
+  Q bhFrame = gScene.turn * gDeepState[0].userRot * axisAngle(kRight, gDeepObjs[0].tilt) *
+              axisAngle(kFront, gDeepObjs[0].bank);
   V diskUpWorld = bhFrame * kUp;
   V diskUpBill = inv(bill) * diskUpWorld;
   float hotBh = (gDeepState[0].hot || gSelected == 0) ? 1.0f : 0.0f;
@@ -1997,6 +2046,7 @@ void renderDeepSpaceMode(const XrView& v) {
   glDepthMask(GL_TRUE);
 }
 
+#include "journey.h"
 void renderEye(const XrView& v) {
   glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -2010,7 +2060,7 @@ void renderEye(const XrView& v) {
   const auto& f = v.fov;
   float l = tanf(f.angleLeft), r = tanf(f.angleRight), u = tanf(f.angleUp), d = tanf(f.angleDown);
   glUniform4f(uni("proj"), 2.0f / (r - l), 2.0f / (u - d), (r + l) / (r - l), (u + d) / (u - d));
-  glUniform1f(uni("t"), (float)fmod(gSimDays, 1000.0) + gClock * 0.12f);
+  glUniform1f(uni("t"), (float)fmod(gSimDays, 1000.0) + gGalaxyTime * 0.12f);
 
   if (!gPassthroughOn) {
     glDepthMask(GL_FALSE);
@@ -2018,7 +2068,19 @@ void renderEye(const XrView& v) {
     glDepthMask(GL_TRUE);
   }
 
-  if (gViewMode == 2) {
+  if (tour >= 0) {
+    journey();
+    return;
+  }
+  if (gViewMode == 3) {
+    for (int i = 0; i < lab.count; i++) {
+      auto& b = gBodies[i];
+      Q rot = gScene.turn * b.userRot * axisAngle(kFront, b.tiltDeg * kPi / 180) *
+              axisAngle(kUp, fmod(gSimDays * kTau / b.dayDays, kTau));
+      drawItem(i, i, b.p, vecAll(itemRadius(i)), rot, b.hot ? 1 : 0, 0, b.surfaceTint);
+      if (i == 7) drawItem(100, 13, b.p, vecAll(itemRadius(i)), rot, 0, 1.15, {itemRadius(i), 0, 0});
+    }
+  } else if (gViewMode == 2) {
     renderDeepSpaceMode(v);
   } else {
     // 1. Opaque 3D Sun, 8 Planets, Dwarf Planets, Moon & Comet Nucleus
@@ -2034,8 +2096,14 @@ void renderEye(const XrView& v) {
       // Pass eclipse occluder info for Earth (Moon shadow) and Moon (Earth Blood-Moon umbra)
       float ecRad = 0.0f;
       V ecPos{0, 0, 0};
-      if (i == 3 && gViewMode == 0) { ecPos = gBodies[11].p; ecRad = itemRadius(11); }
-      if (i == 11 && gViewMode == 0) { ecPos = gBodies[3].p; ecRad = itemRadius(3); }
+      if (i == 3 && gViewMode == 0) {
+        ecPos = gBodies[11].p;
+        ecRad = itemRadius(11);
+      }
+      if (i == 11 && gViewMode == 0) {
+        ecPos = gBodies[3].p;
+        ecRad = itemRadius(3);
+      }
 
       drawItem(i, i, b.p, vecAll(itemRadius(i)), q, hot, ecRad, b.surfaceTint, ecPos);
     }
@@ -2046,12 +2114,12 @@ void renderEye(const XrView& v) {
         const SubMoon& sm = gSubMoons[m];
         const CosmicBody& parent = gBodies[sm.parentIdx];
         float ang = fmodf((float)(gSimDays * kTau / sm.periodDays) + sm.phase, kTau);
-        Q pPlane = gScene.turn * parent.userRot *
-                   axisAngle(kFront, (parent.tiltDeg + sm.inclDeg) * kPi / 180.0f);
+        Q pPlane =
+            gScene.turn * parent.userRot * axisAngle(kFront, (parent.tiltDeg + sm.inclDeg) * kPi / 180.0f);
         V localP = V{cosf(ang), 0.0f, -sinf(ang)} * (sm.orbit * parent.zoom * gScene.scale);
         float mr = sm.radius * parent.zoom * gScene.scale;
-        drawItem(11, 11, parent.p + pPlane * localP, vecAll(mr), pPlane * axisAngle(kUp, ang),
-                 0.0f, 0.0f, sm.tint);
+        drawItem(11, 11, parent.p + pPlane * localP, vecAll(mr), pPlane * axisAngle(kUp, ang), 0.0f, 0.0f,
+                 sm.tint);
       }
     }
 
@@ -2059,7 +2127,8 @@ void renderEye(const XrView& v) {
     renderISS(gBodies[3].p, itemRadius(3),
               gScene.turn * gBodies[3].userRot * axisAngle(kFront, 23.44f * kPi / 180.0f));
 
-    // 4. Transparent Layers: Raised 3D Earth Clouds, Belts, Shadowed Rings, Orbits, Comet Tails & Atmospheres!
+    // 4. Transparent Layers: Raised 3D Earth Clouds, Belts, Shadowed Rings, Orbits, Comet Tails &
+    // Atmospheres!
     glDepthMask(GL_FALSE);
     drawItem(240, 0, gBodies[3].p, vecAll(itemRadius(3) * 1.016f), bodyRots[3]);
 
@@ -2071,6 +2140,8 @@ void renderEye(const XrView& v) {
 
     // Saturn (7) & Uranus (8) 3D Rings with Real Planet Shadow & Backlit Scattering!
     drawItem(100, 13, gBodies[7].p, vecAll(itemRadius(7)), bodyRots[7], 0.0f, 1.15f, {itemRadius(7), 0, 0});
+    if (itemRadius(7) > .09f)
+      drawItem(301, 13, gBodies[7].p, vecAll(itemRadius(7)), bodyRots[7], 0, gGalaxyTime);
     drawItem(100, 13, gBodies[8].p, vecAll(itemRadius(8)), bodyRots[8], 0.0f, 1.44f, {itemRadius(8), 0, 0});
 
     if (gShowOrbits && gViewMode == 0) {
@@ -2088,7 +2159,9 @@ void renderEye(const XrView& v) {
     glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
     // Sun 3D erupting plasma chromosphere + corona
-    drawItem(230, 0, gBodies[0].p, vecAll(itemRadius(0) * 1.085f), bodyRots[0], 0.0f, 1.0f, gBodies[0].atmoColor);
+    drawItem(230, 0, gBodies[0].p, vecAll(itemRadius(0) * 1.085f), bodyRots[0], 0.0f, 1.0f,
+             gBodies[0].atmoColor);
+    if (!lowDetail) drawItem(302, 0, gBodies[0].p, vecAll(itemRadius(0)), bodyRots[0], 0, gGalaxyTime);
     drawItem(140, 0, gBodies[0].p, vecAll(itemRadius(0) * 4.5f), gFacing);
 
     // Halley's Comet (12) glowing coma + Ion & Dust tails pointing strictly AWAY from the Sun!
@@ -2099,7 +2172,8 @@ void renderEye(const XrView& v) {
       Q tailRot = between(V{0, 0, 1}, awaySun);
       float cr = itemRadius(12);
       // Coma halo
-      drawItem(230, 0, gBodies[12].p, vecAll(cr * (1.8f + 0.5f * activity)), kId, 0.0f, 0.0f, gBodies[12].atmoColor);
+      drawItem(230, 0, gBodies[12].p, vecAll(cr * (1.8f + 0.5f * activity)), kId, 0.0f, 0.0f,
+               gBodies[12].atmoColor);
       // Straight Blue Ion Tail (param=0) & Curved Golden Dust Tail (param=1)
       drawItem(260, 0, gBodies[12].p, vecAll(cr * 3.8f * activity), tailRot, 0.0f, 0.0f);
       drawItem(260, 0, gBodies[12].p, vecAll(cr * 3.2f * activity), tailRot, 0.0f, 1.0f);
@@ -2111,14 +2185,18 @@ void renderEye(const XrView& v) {
       float shellScale = (i == 3) ? 1.066f : (i == 2 ? 1.055f : 1.044f);
       float mode = (i == 3) ? -1.0f : 0.0f;
       float hot = (gBodies[i].hot || gSelected == i) ? 1.0f : 0.0f;
-      drawItem(230, 0, gBodies[i].p, vecAll(itemRadius(i) * shellScale), bodyRots[i],
-               hot, mode, gBodies[i].atmoColor * gBodies[i].atmoStrength);
+      drawItem(230, 0, gBodies[i].p, vecAll(itemRadius(i) * shellScale), bodyRots[i], hot, mode,
+               gBodies[i].atmoColor * gBodies[i].atmoStrength);
     }
 
     glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     glDepthMask(GL_TRUE);
   }
 
+  if (flight) {
+    drawItem(110, 109, gEye + gFacing * V{0, -.43f, -1.12f}, {.68f, .08f, 1}, gFacing);
+    return;
+  }
   // Labels & Selection Target Reticles
   int cnt = activeItemCount();
   for (int i = 0; i < cnt; i++) {
@@ -2134,55 +2212,67 @@ void renderEye(const XrView& v) {
       drawItem(210, 0, p, vecAll(rad * 2.4f + 0.015f), bill, gSelected == i ? 1.0f : 0.0f);
       glDepthMask(GL_TRUE);
     }
-    if ((gShowLabels && !(gViewMode == 0 && i == 11)) || gSelected == i || isHot) {
+    if (!quiz && ((gShowLabels && !(gViewMode == 0 && i == 11)) || gSelected == i || isHot)) {
       if (gNav.active && gSelected != i) continue;
       float w = clampf(dist * 0.145f, 0.068f, 0.48f);
       int labelTex = (gViewMode == 2) ? (50 + i) : (20 + i);
-      drawItem(110, labelTex, p + kUp * (rad * 1.18f + w * 0.15f),
-               {w, w / 6.2f, 1.0f}, bill, gSelected == i ? 1.0f : 0.0f);
+      drawItem(110, labelTex, p + kUp * (rad * 1.18f + w * 0.15f), {w, w / 6.2f, 1.0f}, bill,
+               gSelected == i ? 1.0f : 0.0f);
     }
   }
 
   // ========================================================================
   // Ergonomic Slanted 3D Holographic Console + Encyclopedia Info Card
   // ========================================================================
+  glDisable(GL_DEPTH_TEST);
   if (gDockVisible) {
     // Rich 4-line Encyclopedia Card floating right above the console (or below inspected planet)
-    if (gSelected >= 0 && gSelected < cnt) {
+    if (!quiz && gSelected >= 0 && gSelected < cnt) {
       int cardTex = (gViewMode == 2) ? (55 + gSelected) : (35 + gSelected);
       V cardPos = gDockPos + gDockRot * V{0.0f, 0.245f, -0.02f};
       drawItem(110, cardTex, cardPos, {0.58f, 0.245f, 1.0f}, gDockRot);
     }
     // Speed / Pause badge
-    drawItem(110, gPaused ? 80 : (75 + gSpeedIdx),
-             gDockPos + gDockRot * V{0.0f, -0.162f, 0.0f}, {0.26f, 0.044f, 1.0f}, gDockRot);
+    drawItem(110, gPaused ? 80 : (75 + gSpeedIdx), gDockPos + gDockRot * V{0.0f, -0.162f, 0.0f},
+             {0.26f, 0.044f, 1.0f}, gDockRot);
 
     // 14 physical-poke & ray-clickable buttons!
     for (int i = 0; i < kConsoleBtnCount; i++) {
       V lc;
       float hw, hh;
       consoleBtnGeom(i, lc, hw, hh);
-      bool activeToggle =
-          (i == 0 && gViewMode == 0) || (i == 1 && gViewMode == 1) || (i == 2 && gViewMode == 2) ||
-          (i == 4 && gInspectedIdx >= 0) || (i == 6 && gVoiceOn) || (i == 7 && gPaused) ||
-          (i == 10 && !gPassthroughOn) || (i == 11 && gAutoReturn) || (i == 12 && gShowOrbits);
+      bool activeToggle = (i == 0 && gViewMode == 0) || (i == 1 && gViewMode == 1) ||
+                          (i == 2 && gViewMode == 2) || (i == 4 && gInspectedIdx >= 0) ||
+                          (i == 6 && toolsOpen) || (i == 7 && gPaused) || (i == 10 && !gPassthroughOn) ||
+                          (i == 11 && gAutoReturn) || (i == 12 && gShowOrbits);
 
       float dummyT = 0;
       bool hovered = (hitConsoleFingerPoke(gHands[0]) == i) || (hitConsoleFingerPoke(gHands[1]) == i) ||
                      (hitConsoleRay(gHands[0], dummyT) == i) || (hitConsoleRay(gHands[1], dummyT) == i);
 
       int texSlot = (i == 4 && gInspectedIdx == gSelected && gInspectedIdx >= 0) ? 74 : (60 + i);
+      if (toolsOpen) {
+        texSlot = 82 + i;
+        activeToggle =
+            (i == 1 && gViewMode == 3) || (i == 9 && wrist) || (i == 10 && quiz) || (i == 11 && gSoundOn);
+      }
       V zLift = hovered ? V{0, 0, 0.008f} : V{0, 0, 0};
-      drawItem(110, texSlot, gDockPos + gDockRot * (lc + zLift),
-               {hw * 1.94f, hh * 1.88f, 1.0f}, gDockRot, (activeToggle || hovered) ? 1.0f : 0.0f);
+      drawItem(110, texSlot, gDockPos + gDockRot * (lc + zLift), {hw * 1.94f, hh * 1.88f, 1.0f}, gDockRot,
+               (activeToggle || hovered) ? 1.0f : 0.0f);
     }
-  } else if (gSelected >= 0 && gSelected < cnt) {
+  } else if (!quiz && gSelected >= 0 && gSelected < cnt && gInspectedIdx >= 0) {
     // Minimal floating card when dock is hidden
     int cardTex = (gViewMode == 2) ? (55 + gSelected) : (35 + gSelected);
     drawItem(110, cardTex, gEye + gFacing * V{0.0f, -0.44f, -1.05f}, {0.56f, 0.24f, 1.0f}, gFacing);
   }
 
-  if (gClock < gIntroUntil) {
+  if (quiz) drawItem(110, 110 + challenge, gEye + gFacing * V{0, .32f, -1.1f}, {.51f, .083f, 1}, gFacing);
+  if (noticeUntil > gClock)
+    drawItem(110, notice, gEye + gFacing * V{0, .18f, -1.1f}, {.47f, .08f, 1}, gFacing);
+  if (gViewMode == 3 && gDockVisible)
+    drawItem(110, 130, gDockPos + gDockRot * V{0, .412f, 0}, {.43f, .07f, 1}, gDockRot);
+  glEnable(GL_DEPTH_TEST);
+  if (gClock < gIntroUntil && !quiz && !toolsOpen) {
     glDisable(GL_DEPTH_TEST);
     drawItem(110, 81, gEye + gFacing * V{0.0f, 0.42f, -1.08f}, {0.68f, 0.16f, 1.0f}, gFacing);
     glEnable(GL_DEPTH_TEST);
@@ -2208,8 +2298,8 @@ void renderEye(const XrView& v) {
       drawItem(130, 0, h.pos, h.rayDir * h.rayLen, kId, hot);
       drawItem(220, 0, h.pos, vecAll(h.pinchOrTriggerDown ? 0.014f : 0.0085f), kId, hot);
       if (h.hoverBody >= 0 || onDock) {
-        drawItem(220, 0, h.pos + h.rayDir * h.rayLen,
-                 vecAll(clampf(h.rayLen * 0.0045f, 0.004f, 0.020f)), kId, 1.0f);
+        drawItem(220, 0, h.pos + h.rayDir * h.rayLen, vecAll(clampf(h.rayLen * 0.0045f, 0.004f, 0.020f)), kId,
+                 1.0f);
       }
     }
   }
@@ -2252,10 +2342,8 @@ bool setupXR() {
     return false;
   };
 
-  const char* enabledExts[6] = {
-      XR_KHR_ANDROID_CREATE_INSTANCE_EXTENSION_NAME,
-      XR_KHR_OPENGL_ES_ENABLE_EXTENSION_NAME
-  };
+  const char* enabledExts[6] = {XR_KHR_ANDROID_CREATE_INSTANCE_EXTENSION_NAME,
+                                XR_KHR_OPENGL_ES_ENABLE_EXTENSION_NAME};
   uint32_t enabledCount = 2;
   bool hasPassthroughExt = hasExt(XR_FB_PASSTHROUGH_EXTENSION_NAME);
   gHasHandTrackingExt = hasExt(XR_EXT_HAND_TRACKING_EXTENSION_NAME);
@@ -2290,12 +2378,19 @@ bool setupXR() {
   if (!eglInitialize(gDisplay, nullptr, nullptr)) return false;
   EGLConfig cfg = nullptr;
   EGLint numCfg = 0;
-  const EGLint cfgAttr[] = {
-      EGL_RENDERABLE_TYPE, 0x40,
-      EGL_SURFACE_TYPE, EGL_PBUFFER_BIT,
-      EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8,
-      EGL_NONE
-  };
+  const EGLint cfgAttr[] = {EGL_RENDERABLE_TYPE,
+                            0x40,
+                            EGL_SURFACE_TYPE,
+                            EGL_PBUFFER_BIT,
+                            EGL_RED_SIZE,
+                            8,
+                            EGL_GREEN_SIZE,
+                            8,
+                            EGL_BLUE_SIZE,
+                            8,
+                            EGL_ALPHA_SIZE,
+                            8,
+                            EGL_NONE};
   if (!eglChooseConfig(gDisplay, cfgAttr, &cfg, 1, &numCfg) || !numCfg) return false;
   const EGLint ctxAttr[] = {EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE};
   const EGLint surfAttr[] = {EGL_WIDTH, 16, EGL_HEIGHT, 16, EGL_NONE};
@@ -2355,11 +2450,11 @@ bool setupXR() {
   gShowOrbits = (saved & 4) != 0;
   gAutoReturn = (saved & 8) != 0;
   gSoundOn = (saved & 16) != 0;
-  gVoiceOn = (saved & 32) != 0;
 
   XrViewConfigurationView views[2] = {{XR_TYPE_VIEW_CONFIGURATION_VIEW}, {XR_TYPE_VIEW_CONFIGURATION_VIEW}};
   uint32_t count = 0;
-  CHECK_XR(xrEnumerateViewConfigurationViews(gInstance, sysId, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO, 2, &count, views));
+  CHECK_XR(xrEnumerateViewConfigurationViews(gInstance, sysId, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO, 2,
+                                             &count, views));
 
   int64_t formats[128]{};
   CHECK_XR(xrEnumerateSwapchainFormats(gSession, 128, &count, formats));
@@ -2389,7 +2484,7 @@ bool setupXR() {
     }
   }
 
-  LOGI("SolarSystem3D v3.0 Ultimate initialized successfully");
+  LOGI("Antigravity Universe 4.0 initialized successfully");
   return initGraphics();
 }
 
@@ -2409,10 +2504,8 @@ bool renderFrame(bool focused) {
 
   XrCompositionLayerProjection proj{XR_TYPE_COMPOSITION_LAYER_PROJECTION};
   XrCompositionLayerPassthroughFB bg{XR_TYPE_COMPOSITION_LAYER_PASSTHROUGH_FB};
-  XrCompositionLayerProjectionView pv[2] = {
-      {XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW},
-      {XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW}
-  };
+  XrCompositionLayerProjectionView pv[2] = {{XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW},
+                                            {XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW}};
   const XrCompositionLayerBaseHeader* layers[2];
   end.layers = layers;
 
@@ -2431,10 +2524,36 @@ bool renderFrame(bool focused) {
       releaseAllGrabs();
     } else {
       gEye = (views[0].pose.position + views[1].pose.position) * 0.5f;
-      float dt = (gLastFrameTime == 0) ? 0.014f : clampf((float)((end.displayTime - gLastFrameTime) * 1e-9), 0.001f, 0.05f);
+      float dt = (gLastFrameTime == 0)
+                     ? 0.014f
+                     : clampf((float)((end.displayTime - gLastFrameTime) * 1e-9), 0.001f, 0.05f);
       gLastFrameTime = end.displayTime;
+      float budget = state.predictedDisplayPeriod * 1e-9f;
+      if (budget > 0) {
+        qualityDebt = clampf(qualityDebt + (dt > 1.35f * budget ? 1.f : -.12f), 0, 24);
+        if (qualityDebt > 14) lowDetail = true;
+        if (qualityDebt < 1) lowDetail = false;
+      }
 
       updateSimulation(end.displayTime, dt, views[0].pose.orientation, focused);
+      static int oldMass = -1;
+      if (gViewMode == 3 && gDockVisible) {
+        int m = int(100 * lab.mass[gSelected] + .5f);
+        if (m != oldMass) {
+          char s[128];
+          snprintf(s, sizeof s, "@Масса  %.2f усл. ед.", m * .01);
+          loadTex(130, s);
+          oldMass = m;
+        }
+      }
+      static bool reduced = false;
+      if (lowDetail != reduced) {
+        reduced = lowDetail;
+        for (int i = 0; i < 13; i++) {
+          glBindTexture(GL_TEXTURE_2D, gTextures[i]);
+          glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, reduced ? 1 : 0);
+        }
+      }
 
       for (int i = 0; i < 2; i++) {
         EyeTarget& t = gTargets[i];
@@ -2447,7 +2566,8 @@ bool renderFrame(bool focused) {
 
         glBindFramebuffer(GL_FRAMEBUFFER, t.fb);
         if (gUseMsaa) {
-          glFramebufferTexture2DMultisampleEXTFn(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, t.images[idx].image, 0, 4);
+          glFramebufferTexture2DMultisampleEXTFn(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
+                                                 t.images[idx].image, 0, 4);
           glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, t.depth);
           if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
             LOGE("4x MSAA FBO incomplete, falling back to standard FBO");
@@ -2456,7 +2576,8 @@ bool renderFrame(bool focused) {
             glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, gTargets[0].w, gTargets[0].h);
             glBindRenderbuffer(GL_RENDERBUFFER, gTargets[1].depth);
             glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, gTargets[1].w, gTargets[1].h);
-            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, t.images[idx].image, 0);
+            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, t.images[idx].image,
+                                   0);
             glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, t.depth);
           }
         } else {
@@ -2500,22 +2621,21 @@ bool renderFrame(bool focused) {
 
 int gQuitFlag = 0;
 
-} // namespace
+}  // namespace
 
-extern "C" JNIEXPORT void JNICALL
-Java_com_antigravity_solarsystem_MainActivity_stopXR(JNIEnv*, jobject) {
+extern "C" JNIEXPORT void JNICALL Java_com_antigravity_solarsystem_MainActivity_stopXR(JNIEnv*, jobject) {
   __atomic_store_n(&gQuitFlag, 1, __ATOMIC_RELEASE);
 }
 
-extern "C" JNIEXPORT void JNICALL
-Java_com_antigravity_solarsystem_MainActivity_runXR(JNIEnv* e, jobject act) {
+extern "C" JNIEXPORT void JNICALL Java_com_antigravity_solarsystem_MainActivity_runXR(JNIEnv* e,
+                                                                                      jobject act) {
   gEnv = e;
   gActivity = act;
   jclass cls = e->GetObjectClass(act);
   gTexMethod = e->GetMethodID(cls, "texture", "(Ljava/lang/String;)V");
   gSoundMethod = e->GetMethodID(cls, "sound", "(F)V");
   gPrefsMethod = e->GetMethodID(cls, "prefs", "(I)I");
-  gSpeakMethod = e->GetMethodID(cls, "speak", "(Ljava/lang/String;)V");
+  gLayoutMethod = e->GetMethodID(cls, "layout", "([FZ)Z");
   gSfxMethod = e->GetMethodID(cls, "sfx", "(I)V");
 
   __atomic_store_n(&gQuitFlag, 0, __ATOMIC_RELEASE);

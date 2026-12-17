@@ -5,11 +5,12 @@ on:
     branches: [ main ]
     paths:
       - 'quest-solar-system/**'
+      - 'quest/assets/**'
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -28,7 +29,12 @@ jobs:
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.1" "ndk;25.2.9519653"
 
-      - name: Build SolarSystemAR 3D APK
+      - name: Test orbital motion, navigation and gravity
+        run: |
+          g++ -std=c++17 -fsanitize=undefined quest-solar-system/app/src/main/cpp/test.cpp -o /tmp/universe-test
+          /tmp/universe-test
+
+      - name: Build Universe ARM64
         run: |
           set -eu
           export PATH="$JAVA_HOME/bin:$ANDROID_HOME/build-tools/35.0.1:$PATH"
@@ -61,16 +67,7 @@ jobs:
           cd "$D"
           zip -q raw.apk classes.dex lib/arm64-v8a/*.so
           zipalign -f -p 4 raw.apk aligned.apk
-          keytool -genkeypair -v -keystore debug.keystore -storepass android \
-            -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
-            -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          apksigner sign --ks debug.keystore --ks-pass pass:android \
-            --out SolarSystemAR-Quest2.apk aligned.apk
-          apksigner verify --verbose SolarSystemAR-Quest2.apk
-
-      - name: Upload APK to GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v3.0.${{ github.run_number }}
-          name: SolarSystem 3D AR Ultimate v3.0.${{ github.run_number }}
-          files: build_out/SolarSystemAR-Quest2.apk
+          # Signing takes place offline. Check the packaged release's certificate here.
+          cd "$GITHUB_WORKSPACE"
+          sha256sum -c Builds/SHA256SUMS
+          apksigner verify --print-certs Builds/Antigravity.apk | grep -F 'd38794b4dd5496972241bee25f956d7d216193777223c3c9eba562cda57634cf'

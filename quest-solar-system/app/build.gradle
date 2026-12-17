@@ -4,14 +4,14 @@ plugins {
 
 android {
     namespace 'com.antigravity.solarsystem'
-    compileSdk 32
+    compileSdk 35
 
     defaultConfig {
-        applicationId "com.antigravity.solarsystem"
+        applicationId "com.timmir.antigravity"
         minSdk 29
-        targetSdk 32
-        versionCode 1
-        versionName "1.0"
+        targetSdk 34
+        versionCode 400
+        versionName "4.0.0"
 
         ndk {
             abiFilters 'arm64-v8a'
@@ -25,10 +25,11 @@ android {
         }
     }
 
+    sourceSets { main { assets.srcDirs = ["../../quest/assets"] } }
+
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
         }
     }
 
@@ -45,5 +46,5 @@ android {
 }
 
 dependencies {
-    implementation 'org.khronos.openxr:openxr_loader_for_android:1.0.34'
+    implementation 'org.khronos.openxr:openxr_loader_for_android:1.1.49'
 }

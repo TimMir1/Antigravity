@@ -16,9 +16,7 @@ import android.media.AudioManager;
 import android.media.AudioTrack;
 import android.opengl.GLUtils;
 import android.os.Bundle;
-import android.speech.tts.TextToSpeech;
 import java.io.InputStream;
-import java.util.Locale;
 
 public class MainActivity extends Activity {
     static {
@@ -33,8 +31,6 @@ public class MainActivity extends Activity {
     private AudioTrack ambientTrack;
     private AudioTrack chimeTrack;
     private AudioTrack clickTrack;
-    private TextToSpeech tts;
-    private volatile boolean ttsReady = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,20 +39,6 @@ public class MainActivity extends Activity {
 
         if (checkSelfPermission("com.oculus.permission.HAND_TRACKING") != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{"com.oculus.permission.HAND_TRACKING"}, 101);
-        }
-
-        try {
-            tts = new TextToSpeech(getApplicationContext(), status -> {
-                if (status == TextToSpeech.SUCCESS && tts != null) {
-                    int res = tts.setLanguage(new Locale("ru", "RU"));
-                    if (res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED) {
-                        tts.setSpeechRate(1.02f);
-                        tts.setPitch(0.98f);
-                        ttsReady = true;
-                    }
-                }
-            });
-        } catch (Throwable ignored) {
         }
 
         initSfxTracks();
@@ -116,12 +98,6 @@ public class MainActivity extends Activity {
         if (ambientTrack != null && ambientTrack.getPlayState() == AudioTrack.PLAYSTATE_PLAYING) {
             ambientTrack.pause();
         }
-        if (tts != null && ttsReady) {
-            try {
-                tts.stop();
-            } catch (Throwable ignored) {
-            }
-        }
     }
 
     @Override
@@ -145,37 +121,28 @@ public class MainActivity extends Activity {
             clickTrack.release();
             clickTrack = null;
         }
-        if (tts != null) {
-            try {
-                tts.stop();
-                tts.shutdown();
-            } catch (Throwable ignored) {
-            }
-            tts = null;
-        }
         super.onDestroy();
+    }
+
+    boolean layout(float[] state, boolean save) {
+        SharedPreferences p=getPreferences(0);
+        if(save) {
+            SharedPreferences.Editor ed=p.edit();
+            for(int i=0;i<state.length;i++) ed.putFloat("u"+i,state[i]);
+            ed.putInt("layout4",state.length).apply();
+            return true;
+        }
+        if(p.getInt("layout4",0)!=state.length)return false;
+        for(int i=0;i<state.length;i++)state[i]=p.getFloat("u"+i,0);
+        return true;
     }
 
     int prefs(int v) {
         SharedPreferences p = getPreferences(0);
         if (v >= 0) {
-            p.edit().putInt("cfg3", v).apply();
+            p.edit().putInt("cfg4", v).apply();
         }
-        // Default: bit0=Passthrough(1), bit1=Labels(2), bit2=Orbits(4), bit3=AutoReturn(8), bit4=Sound(16), bit5=Voice(32)
-        // Default ON: Passthrough + Labels + Orbits + AutoReturn + Sound + Voice = 63
-        return p.getInt("cfg3", 63);
-    }
-
-    void speak(String text) {
-        if (!ttsReady || tts == null || text == null) return;
-        try {
-            if (text.isEmpty()) {
-                tts.stop();
-            } else {
-                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "planet_info");
-            }
-        } catch (Throwable ignored) {
-        }
+        return p.getInt("cfg4", 31);
     }
 
     synchronized void sfx(int kind) {
@@ -292,6 +259,7 @@ public class MainActivity extends Activity {
         } else {
             try (InputStream s = getAssets().open(name)) {
                 BitmapFactory.Options opts = new BitmapFactory.Options();
+
                 opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
                 b = BitmapFactory.decodeStream(s, null, opts);
             }
