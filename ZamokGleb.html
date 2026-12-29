@@ -198,7 +198,7 @@
         <!-- 4 Tabs (Buyer) / 5 Tabs (Pro Master) -->
         <div id="controlTabBar" class="grid grid-cols-4 gap-0.5 p-1 bg-[var(--background)]/60 border-b border-[var(--card-border)] text-[11px] sm:text-xs shrink-0">
           <button data-ctab="houses" class="ctab-btn py-1.5 px-1 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)] truncate transition">🏠 Модели</button>
-          <button data-ctab="paint"  class="ctab-btn py-1.5 px-1 rounded-lg font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate transition">🎨 Цвет и LED</button>
+          <button data-ctab="paint"  class="ctab-btn py-1.5 px-1 rounded-lg font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate transition">🎨 Цвет</button>
           <button data-ctab="size"   class="ctab-btn py-1.5 px-1 rounded-lg font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate transition">📐 Размер</button>
           <button data-ctab="build"  class="ctab-btn pro-only py-1.5 px-1 rounded-lg font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate transition">🔧 Сборка</button>
           <button data-ctab="scene"  class="ctab-btn py-1.5 px-1 rounded-lg font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate transition">🖼 Комната</button>
@@ -367,34 +367,6 @@
             </div>
 
             <!-- Single Plywood Thickness T (Default 12.0 mm!) -->
-            <!-- Try On Your Own Wall Photo (Local Browser Processing) -->
-            <div class="p-2 rounded-xl bg-[var(--background)]/70 border border-[var(--card-border)] space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-semibold">🖼 Примерить на свою стену:</span>
-                <button id="btnClearWallPhoto" class="hidden px-2 py-0.5 rounded border border-[var(--card-border)] hover:border-[var(--primary)] text-[11px]">✕ Убрать</button>
-              </div>
-              <input id="inpWallPhoto" type="file" accept="image/*" class="hidden" />
-              <button id="btnUploadWallPhoto" class="w-full py-1.5 px-2.5 rounded-lg border border-dashed border-[var(--primary)] font-medium hover:bg-[var(--primary)]/10 transition">
-                📷 Загрузить фото своей стены
-              </button>
-              <div id="wallPhotoTools" class="hidden grid grid-cols-2 gap-2 pt-0.5 text-[11px]">
-                <label class="space-y-0.5"><span class="text-[var(--muted-foreground)]">Масштаб фона</span><input id="slPhotoScale" type="range" min="80" max="180" value="100" class="w-full accent-[var(--primary)]" /></label>
-                <label class="space-y-0.5"><span class="text-[var(--muted-foreground)]">Позиция Y</span><input id="slPhotoY" type="range" min="0" max="100" value="50" class="w-full accent-[var(--primary)]" /></label>
-              </div>
-            </div>
-
-            <!-- Child Height Scale Silhouette (2 / 4 / 6 years) -->
-            <div class="p-2 rounded-xl bg-[var(--background)]/70 border border-[var(--card-border)] space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <button id="btnChildScale" class="px-2 py-0.5 rounded-md border border-[var(--card-border)] text-[var(--muted-foreground)] font-medium">📏 Масштаб: Ребёнок</button>
-                <div class="flex items-center gap-1 text-[11px]">
-                  <button data-age="2" class="age-pill px-1.5 py-0.5 rounded border border-[var(--card-border)]">2 г</button>
-                  <button data-age="4" class="age-pill px-1.5 py-0.5 rounded border border-[var(--primary)] font-bold">4 г</button>
-                  <button data-age="6" class="age-pill px-1.5 py-0.5 rounded border border-[var(--card-border)]">6 л</button>
-                </div>
-              </div>
-            </div>
-
             <div class="p-2 rounded-xl bg-[var(--background)]/70 border border-[var(--card-border)] space-y-1.5">
               <div class="flex items-center justify-between">
                 <label for="slParamT" class="font-semibold">Толщина фанеры (все детали)</label>
@@ -546,34 +518,6 @@
           <!-- TAB 5: INTERIOR, DECOR, DOORS, CUTAWAY, NIGHTLIGHT & 3D SCALE FIGURE -->
           <div id="panel-scene" class="hidden space-y-2.5">
             <!-- Photorealistic Nursery Room Environment Presets -->
-            <!-- Try On Your Own Wall Photo (Local Browser Processing) -->
-            <div class="p-2 rounded-xl bg-[var(--background)]/70 border border-[var(--card-border)] space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-semibold">🖼 Примерить на свою стену:</span>
-                <button id="btnClearWallPhoto" class="hidden px-2 py-0.5 rounded border border-[var(--card-border)] hover:border-[var(--primary)] text-[11px]">✕ Убрать</button>
-              </div>
-              <input id="inpWallPhoto" type="file" accept="image/*" class="hidden" />
-              <button id="btnUploadWallPhoto" class="w-full py-1.5 px-2.5 rounded-lg border border-dashed border-[var(--primary)] font-medium hover:bg-[var(--primary)]/10 transition">
-                📷 Загрузить фото своей стены
-              </button>
-              <div id="wallPhotoTools" class="hidden grid grid-cols-2 gap-2 pt-0.5 text-[11px]">
-                <label class="space-y-0.5"><span class="text-[var(--muted-foreground)]">Масштаб фона</span><input id="slPhotoScale" type="range" min="80" max="180" value="100" class="w-full accent-[var(--primary)]" /></label>
-                <label class="space-y-0.5"><span class="text-[var(--muted-foreground)]">Позиция Y</span><input id="slPhotoY" type="range" min="0" max="100" value="50" class="w-full accent-[var(--primary)]" /></label>
-              </div>
-            </div>
-
-            <!-- Child Height Scale Silhouette (2 / 4 / 6 years) -->
-            <div class="p-2 rounded-xl bg-[var(--background)]/70 border border-[var(--card-border)] space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <button id="btnChildScale" class="px-2 py-0.5 rounded-md border border-[var(--card-border)] text-[var(--muted-foreground)] font-medium">📏 Масштаб: Ребёнок</button>
-                <div class="flex items-center gap-1 text-[11px]">
-                  <button data-age="2" class="age-pill px-1.5 py-0.5 rounded border border-[var(--card-border)]">2 г</button>
-                  <button data-age="4" class="age-pill px-1.5 py-0.5 rounded border border-[var(--primary)] font-bold">4 г</button>
-                  <button data-age="6" class="age-pill px-1.5 py-0.5 rounded border border-[var(--card-border)]">6 л</button>
-                </div>
-              </div>
-            </div>
-
             <div class="p-2 rounded-xl bg-[var(--background)]/70 border border-[var(--card-border)] space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-semibold">Интерьер детской (фон и свет)</span>
@@ -5002,14 +4946,13 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
           }
         }
 
-        // Draw Child Height Scale Silhouette (2 / 4 / 6 yrs)
+        // Draw Child Height Scale Silhouette (2 / 4 / 6 yrs) with depth pre-pass (zero overlap stripes!)
         if (state.childScaleOn && childScaleGpu && !state.isolatedId) {
-          gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-          gl.uniform3f(locS.uOrigin, -195, 0, D + 95);
+          gl.uniform3f(locS.uOrigin, -200, 0, D + 75);
           gl.uniform3f(locS.uAxisU, 1, 0, 0);
           gl.uniform3f(locS.uAxisV, 0, 1, 0);
           gl.uniform3f(locS.uAxisN, 0, 0, 1);
-          gl.uniform1f(locS.uAlpha, 0.52);
+          gl.uniform1f(locS.uAlpha, 0.58);
           gl.uniform1f(locS.uHighlight, 0.0);
           gl.uniform1f(locS.uIsWood, 0.0);
           gl.uniform1f(locS.uIsBackPanel, 0.0);
@@ -5018,7 +4961,14 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
           gl.bindBuffer(gl.ARRAY_BUFFER, childScaleGpu.bPos); gl.vertexAttribPointer(locS.aPos, 3, gl.FLOAT, false, 0, 0);
           gl.bindBuffer(gl.ARRAY_BUFFER, childScaleGpu.bNrm); gl.vertexAttribPointer(locS.aNrm, 3, gl.FLOAT, false, 0, 0);
           gl.bindBuffer(gl.ARRAY_BUFFER, childScaleGpu.bMat); gl.vertexAttribPointer(locS.aMat, 1, gl.FLOAT, false, 0, 0);
+          gl.disable(gl.BLEND);
+          gl.colorMask(false, false, false, false);
           gl.drawArrays(gl.TRIANGLES, 0, childScaleGpu.vertCount);
+          gl.colorMask(true, true, true, true);
+          gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthFunc(gl.EQUAL);
+          gl.drawArrays(gl.TRIANGLES, 0, childScaleGpu.vertCount);
+          gl.depthFunc(gl.LESS);
           gl.disable(gl.BLEND);
         }
 
@@ -5049,7 +4999,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
         }
 
         if (state.childScaleOn && childScaleLineBuf && !state.isolatedId) {
-          gl.uniform3f(locL.uOrigin, -195, 0, D + 95);
+          gl.uniform3f(locL.uOrigin, -200, 0, D + 75);
           gl.uniform3f(locL.uAxisU, 1, 0, 0);
           gl.uniform3f(locL.uAxisV, 0, 1, 0);
           gl.uniform3f(locL.uAxisN, 0, 0, 1);
@@ -5864,9 +5814,9 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
     // Child Scale Silhouette (2 / 4 / 6 yrs)
     function syncChildScaleUI() {
       const b = document.getElementById('btnChildScale');
-      b.style.borderColor = state.childScaleOn ? 'var(--primary)' : 'var(--card-border)';
-      b.style.background = state.childScaleOn ? 'var(--primary)' : '';
-      b.style.color = state.childScaleOn ? 'var(--primary-foreground)' : '';
+      b.className = state.childScaleOn
+        ? 'px-2 py-0.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+        : 'px-2 py-0.5 rounded-md border border-[var(--card-border)] text-[var(--muted-foreground)] font-medium';
       b.textContent = state.childScaleOn ? `📏 Ребёнок ${state.childAge} г.: Вкл` : '📏 Масштаб: Ребёнок';
       document.querySelectorAll('.age-pill').forEach(p => {
         const act = Number(p.dataset.age) === state.childAge;
