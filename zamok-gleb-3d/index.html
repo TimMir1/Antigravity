@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Конструктор Домиков и Замков 12 мм (Замок Глеба + 6 вариантов ЧПУ DXF)</title>
+  <title>Конструктор Домиков и Замков 12 мм — Замок Глеба + 6 моделей | Заказ 8 (977) 966-25-21</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -47,7 +47,7 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @media print {
-      header, #controlDeck, #card3d, #card2d, .no-print { display: none !important; }
+      header, #controlDeck, #card3d, #card2d, #orderModal, .no-print { display: none !important; }
       #appShell, #mainGrid, #viewportCol, #cardSpec {
         display: block !important; height: auto !important; max-height: none !important;
         overflow: visible !important; border: none !important;
@@ -57,43 +57,45 @@
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 select-none">
   <!-- Zero-overlay split app shell: nothing ever blocks the 3D house model! -->
-  <div id="appShell" class="max-w-[1740px] mx-auto flex flex-col lg:h-[960px] min-h-[650px] p-1.5 sm:p-2.5 gap-2">
+  <div id="appShell" class="max-w-[1760px] mx-auto flex flex-col lg:h-[960px] min-h-[650px] p-1.5 sm:p-2.5 gap-2">
 
     <!-- Compact Single-Row Top Header -->
     <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-1.5 shrink-0">
       <div class="flex items-center gap-2 min-w-0">
         <span id="hdrHouseTitle" class="text-xs sm:text-sm font-semibold truncate">🏰 Замок Глеба (12 мм)</span>
-        <span id="hdrDimBadge" class="hidden md:inline-block text-xs px-2 py-0.5 rounded-full border border-[var(--card-border)] text-[var(--muted-foreground)] font-mono truncate">1424×2020×350 • 12 мм • фреза 4 мм</span>
+        <span id="hdrDimBadge" class="hidden xl:inline-block text-xs px-2 py-0.5 rounded-full border border-[var(--card-border)] text-[var(--muted-foreground)] font-mono truncate">1424×2020×350 • 12 мм • фреза 4 мм</span>
       </div>
 
       <!-- View Switcher: 3D | 3D+2D | 2D Раскрой | Спецификация -->
       <div class="flex items-center gap-0.5 bg-[var(--background)] p-0.5 rounded-lg border border-[var(--card-border)] shrink-0 overflow-x-auto no-scrollbar">
-        <button id="tab3d" class="px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition">3D</button>
-        <button id="tabSplit" class="hidden xl:inline-flex px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">3D+2D</button>
-        <button id="tab2d" class="px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">2D Листы (5)</button>
-        <button id="tabSpec" class="px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">📋 Спец. ЧПУ</button>
+        <button id="tab3d" class="px-2 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition">3D</button>
+        <button id="tabSplit" class="hidden xl:inline-flex px-2 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">3D+2D</button>
+        <button id="tab2d" class="px-2 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">2D (5)</button>
+        <button id="tabSpec" class="px-2 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">📋 ЧПУ</button>
       </div>
 
-      <!-- Quick Scene Toggles + Instant DXF Download -->
+      <!-- Quick Scene Toggles + DXF + Prominent ORDER Button (89779662521) -->
       <div class="flex items-center gap-1 shrink-0">
-        <button id="btnTopDxf" class="hidden sm:inline-flex px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition items-center gap-1" title="Скачать готовый чертёж раскроя .DXF (1:1 мм)">
+        <button id="btnOrderTop" style="background:#16a34a;color:#ffffff;" class="px-2.5 py-1 rounded-lg text-xs font-semibold shadow-sm hover:opacity-90 transition flex items-center gap-1" title="Заказать изготовление домика: 8 (977) 966-25-21">
+          <span>📞</span><span>Заказать</span>
+        </button>
+        <button id="btnTopDxf" class="hidden md:inline-flex px-2 py-1 rounded-lg border border-[var(--primary)] text-xs font-semibold hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition items-center gap-1" title="Скачать готовый чертёж раскроя .DXF (1:1 мм)">
           <span>📥</span><span>.DXF</span>
         </button>
         <button id="btnNight" class="px-2 py-1 rounded-lg border border-[var(--card-border)] text-xs transition" title="Ночной режим (ночник)">🌙</button>
-        <button id="btnLed" class="px-2 py-1 rounded-lg border border-[var(--primary)] text-xs transition" title="Тёплая подсветка комнат">💡</button>
-        <button id="btnZen" class="px-2 py-1 rounded-lg border border-[var(--card-border)] text-xs transition" title="Скрыть/показать панель настроек">⛶</button>
+        <button id="btnZen" class="px-2 py-1 rounded-lg border border-[var(--card-border)] text-xs transition" title="Чистый экран (скрыть/показать панель)">⛶</button>
       </div>
     </header>
 
     <!-- Main Workspace -->
     <div id="mainGrid" class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-2 min-h-0">
 
-      <!-- LEFT / TOP: 100% Clean 3D / 2D / BOM Viewport -->
+      <!-- LEFT / TOP: 100% Unobstructed 3D / 2D / BOM Viewport -->
       <div id="viewportCol" class="lg:col-span-8 flex flex-col gap-1.5 min-w-0 min-h-0">
 
         <!-- 3D Card (ZERO floating banners inside canvasWrap!) -->
         <div id="card3d" class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col flex-1 min-h-0">
-          <div id="canvasWrap" class="relative w-full h-[45vh] sm:h-[53vh] lg:h-auto lg:flex-1 min-h-[245px]">
+          <div id="canvasWrap" class="relative w-full h-[44vh] sm:h-[52vh] lg:h-auto lg:flex-1 min-h-[235px]">
             <canvas id="glCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
             <button id="btnIsolate" class="hidden absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium shadow-md transition">
               ✕ Показать весь домик
@@ -105,14 +107,14 @@
             <div id="selStrip" class="hidden flex items-center justify-between gap-2 text-xs pb-1 border-b border-[var(--card-border)]">
               <div class="flex items-center gap-1.5 min-w-0 truncate">
                 <span id="hudSwatch" class="w-3 h-3 rounded-full border border-[var(--border)] shrink-0"></span>
-                <span id="hudCode" class="font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">BACK</span>
-                <span id="hudName" class="font-medium truncate">Задний фасад</span>
-                <span id="hudMeta" class="text-[var(--muted-foreground)] font-mono hidden sm:inline shrink-0">1424×1460×12 мм</span>
+                <span id="hudCode" class="font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">W1</span>
+                <span id="hudName" class="font-medium truncate">Стена левая</span>
+                <span id="hudMeta" class="text-[var(--muted-foreground)] font-mono hidden sm:inline shrink-0">350×994×12 мм</span>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button id="hudBtnPaint" class="px-1.5 py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)]" title="Покрасить выбранным цветом">🎨</button>
+                <button id="hudBtnPaint" class="px-1.5 py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)]" title="Покрасить эту деталь активным цветом">🎨</button>
                 <button id="hudBtnIso" class="px-2 py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)]">Крупно</button>
-                <button id="hudBtnSheet" class="px-2 py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)]">На листе 2D</button>
+                <button id="hudBtnSheet" class="px-2 py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)]">2D Лист</button>
                 <button id="hudBtnClose" class="px-1.5 py-0.5 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
               </div>
             </div>
@@ -121,18 +123,21 @@
               <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap no-scrollbar">
                 <button data-cam="iso" class="cam-btn px-2 py-0.5 rounded-md border border-[var(--card-border)] hover:border-[var(--primary)] transition">3/4 Общий</button>
                 <button data-cam="front" class="cam-btn px-2 py-0.5 rounded-md border border-[var(--card-border)] hover:border-[var(--primary)] transition">Фасад</button>
-                <button data-cam="floor1" class="cam-btn px-2 py-0.5 rounded-md border border-[var(--card-border)] hover:border-[var(--primary)] transition">1 этаж</button>
-                <button data-cam="floor2" class="cam-btn px-2 py-0.5 rounded-md border border-[var(--card-border)] hover:border-[var(--primary)] transition">2 этаж</button>
-                <button data-cam="top" class="cam-btn px-2 py-0.5 rounded-md border border-[var(--card-border)] hover:border-[var(--primary)] transition">Верх / Крыша</button>
-                <button data-cam="back" class="cam-btn px-2 py-0.5 rounded-md border border-[var(--card-border)] hover:border-[var(--primary)] transition">Сзади</button>
-                <button data-cam="cabinet" class="cam-btn px-2 py-0.5 rounded-md border border-[var(--card-border)] hover:border-[var(--primary)] transition">Низ / Тумба</button>
+                <button data-cam="sideL" class="cam-btn px-2 py-0.5 rounded-md border border-[var(--card-border)] hover:border-[var(--primary)] transition" title="Левый бок и отверстия под саморезы">Бок лев. 🔩</button>
+                <button data-cam="sideR" class="cam-btn px-2 py-0.5 rounded-md border border-[var(--card-border)] hover:border-[var(--primary)] transition" title="Правый бок и отверстия под саморезы">Бок прав. 🔩</button>
+                <button data-cam="back" class="cam-btn px-2 py-0.5 rounded-md border border-[var(--card-border)] hover:border-[var(--primary)] transition" title="Задний фасад и отверстия под саморезы">Сзади 🔩</button>
+                <button data-cam="floor1" class="cam-btn px-2 py-0.5 rounded-md border border-[var(--card-border)] hover:border-[var(--primary)] transition">Этажи</button>
+                <button data-cam="cabinet" class="cam-btn px-2 py-0.5 rounded-md border border-[var(--card-border)] hover:border-[var(--primary)] transition">Тумба</button>
               </div>
-              <button id="btnWire" class="px-2 py-0.5 rounded-md border border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] shrink-0">Контуры</button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button id="btnScrewsToggle" class="px-2 py-0.5 rounded-md border border-[var(--primary)] text-xs font-medium transition" title="Показать/скрыть отверстия под саморезы Ø4 по бокам и сзади">🔩 Саморезы</button>
+                <button id="btnWire" class="hidden sm:inline-block px-2 py-0.5 rounded-md border border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Контуры</button>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- 2D CNC Sheets Viewer (with actual red 4mm dogbones & Ø4 drill holes!) -->
+        <!-- 2D CNC Sheets Viewer (with red 4mm dogbones & flanking Ø4 screw holes!) -->
         <div id="card2d" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex-col flex-1 min-h-[320px]">
           <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[var(--card-border)] text-xs">
             <div id="sheetTabs" class="flex items-center gap-1 overflow-x-auto whitespace-nowrap no-scrollbar"></div>
@@ -154,7 +159,8 @@
               <p id="specSubTitle" class="text-[var(--muted-foreground)]">Вся фанера 12.0 мм • Фреза 4.0 мм • Масштаб 1:1</p>
             </div>
             <div class="flex items-center gap-1.5">
-              <button id="btnDxfFromSpec" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">📥 Скачать .DXF</button>
+              <button id="btnOrderFromSpec" style="background:#16a34a;color:#ffffff;" class="px-2.5 py-1.5 rounded-lg font-semibold">📞 Заказать</button>
+              <button id="btnDxfFromSpec" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">📥 .DXF</button>
               <button id="btnPrintSpec" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] font-medium">🖨 Печать</button>
             </div>
           </div>
@@ -169,7 +175,7 @@
                   <th class="py-2 px-2.5">Код</th>
                   <th class="py-2 px-2.5">Деталь</th>
                   <th class="py-2 px-2.5">Размер (мм)</th>
-                  <th class="py-2 px-2.5">Фанера</th>
+                  <th class="py-2 px-2.5">Саморезы</th>
                   <th class="py-2 px-2.5">Лист</th>
                 </tr>
               </thead>
@@ -179,15 +185,15 @@
         </div>
       </div>
 
-      <!-- RIGHT / BOTTOM: 5-Tab Control Deck -->
+      <!-- RIGHT / BOTTOM: 5-Tab Control Deck + Pinned Order Footer -->
       <aside id="controlDeck" class="lg:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl flex flex-col overflow-hidden min-w-0">
-        <!-- 5 Clear Tabs (Opens on "🏠 Домики" so all 6 variants are immediately visible!) -->
+        <!-- 5 Clear Tabs -->
         <div class="grid grid-cols-5 gap-0.5 p-1 bg-[var(--background)]/60 border-b border-[var(--card-border)] text-[11px] sm:text-xs shrink-0">
           <button data-ctab="houses" class="ctab-btn py-1.5 px-1 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)] truncate transition">🏠 6 Домов</button>
+          <button data-ctab="paint"  class="ctab-btn py-1.5 px-1 rounded-lg font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate transition">🎨 Краска</button>
           <button data-ctab="size"   class="ctab-btn py-1.5 px-1 rounded-lg font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate transition">📐 Размер</button>
           <button data-ctab="build"  class="ctab-btn py-1.5 px-1 rounded-lg font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate transition">🔧 Сборка</button>
           <button data-ctab="scene"  class="ctab-btn py-1.5 px-1 rounded-lg font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate transition">🚪 Кукла</button>
-          <button data-ctab="paint"  class="ctab-btn py-1.5 px-1 rounded-lg font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate transition">🎨 Краска</button>
         </div>
 
         <div class="p-2.5 sm:p-3 overflow-y-auto flex-1 space-y-2.5 text-xs">
@@ -195,8 +201,8 @@
           <!-- TAB 1: 6 HOUSE VARIANTS SELECTOR & ARCHITECTURAL OPTIONS -->
           <div id="panel-houses" class="space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="font-semibold">Выберите вариант домика (6 моделей):</span>
-              <span class="text-[11px] font-mono text-[var(--primary)]">Все 12 мм</span>
+              <span class="font-semibold">Выберите модель домика (6 вариантов):</span>
+              <span class="text-[11px] font-mono text-[var(--primary)]">Фанера 12 мм</span>
             </div>
 
             <div id="variantCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5"></div>
@@ -228,13 +234,65 @@
                 </div>
               </div>
             </div>
-
-            <button id="btnExportDxfQuick" class="w-full py-2 px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90 transition text-center">
-              📥 Скачать готовый раскрой .DXF (1:1)
-            </button>
           </div>
 
-          <!-- TAB 2: PLYWOOD THICKNESS (DEFAULT 12MM), DIMENSIONS & CNC ENDMILL -->
+          <!-- TAB 2: FASHIONABLE DESIGNER 3D PAINT STUDIO -->
+          <div id="panel-paint" class="hidden space-y-2.5">
+            <!-- 8 Trendy Designer Collections -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold">Модные дизайнерские расцветки:</span>
+                <button id="btnResetColors" class="text-[11px] underline text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Сбросить</button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button data-theme="birch"     class="theme-btn px-2 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] text-left font-medium truncate">🌳 Натур. берёза</button>
+                <button data-theme="gleb"      class="theme-btn px-2 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] text-left font-medium truncate">🛡 Замок Глеба</button>
+                <button data-theme="scandi"    class="theme-btn px-2 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] text-left font-medium truncate">🌿 Сканди Шалфей</button>
+                <button data-theme="dustyrose" class="theme-btn px-2 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] text-left font-medium truncate">🌸 Пыльная роза</button>
+                <button data-theme="cloud"     class="theme-btn px-2 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] text-left font-medium truncate">☁️ Облако и Небо</button>
+                <button data-theme="boho"      class="theme-btn px-2 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] text-left font-medium truncate">🍂 Бохо Терракота</button>
+                <button data-theme="barnhouse" class="theme-btn px-2 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] text-left font-medium truncate">🖤 Графит + Дуб</button>
+                <button data-theme="pastelmix" class="theme-btn px-2 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] text-left font-medium truncate">🌈 Пастель-Микс</button>
+              </div>
+            </div>
+
+            <!-- Zone Target Selector (1-click paint by architectural zone OR brush per part!) -->
+            <div class="pt-2 border-t border-[var(--card-border)] space-y-1.5">
+              <span class="font-semibold block">1. Что красим сейчас:</span>
+              <div id="paintZoneGrid" class="grid grid-cols-3 gap-1">
+                <button data-pzone="castle_walls" class="pzone-btn px-1.5 py-1 rounded-lg border border-[var(--primary)] bg-[var(--primary)]/15 font-medium truncate">Стены дома</button>
+                <button data-pzone="parapets"     class="pzone-btn px-1.5 py-1 rounded-lg border border-[var(--card-border)] truncate">Крыша / Зубцы</button>
+                <button data-pzone="doors"        class="pzone-btn px-1.5 py-1 rounded-lg border border-[var(--card-border)] truncate">Все дверцы</button>
+                <button data-pzone="doors_alt"    class="pzone-btn px-1.5 py-1 rounded-lg border border-[var(--card-border)] truncate" title="Чередовать выбранный цвет со сливочно-белым">Дверцы 2 цв.</button>
+                <button data-pzone="floors"       class="pzone-btn px-1.5 py-1 rounded-lg border border-[var(--card-border)] truncate">Полы этажей</button>
+                <button data-pzone="stand"        class="pzone-btn px-1.5 py-1 rounded-lg border border-[var(--card-border)] truncate">Корпус тумбы</button>
+              </div>
+              <button id="btnBrushMode" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] font-medium transition">
+                🖌 Или включите кисть: красить по 1 детали кликом в 3D
+              </button>
+            </div>
+
+            <!-- 16 Trendy Nursery Swatches + Custom Color Picker -->
+            <div class="pt-2 border-t border-[var(--card-border)] space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold">2. Выберите оттенок эмали / масла:</span>
+                <span id="lblActiveColor" class="text-[var(--primary)] font-medium truncate">Северный фьорд</span>
+              </div>
+              <div id="swatchGrid" class="grid grid-cols-8 gap-1.5"></div>
+
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <label class="flex items-center gap-1.5 cursor-pointer">
+                  <input id="customColorPicker" type="color" value="#5b7db1" class="w-6 h-6 rounded border border-[var(--border)] cursor-pointer p-0 bg-transparent" />
+                  <span>Свой любой оттенок (RAL / NCS)</span>
+                </label>
+                <button id="btnNaturalEdges" class="px-2 py-0.5 rounded border border-[var(--primary)] text-[11px] font-medium" title="Оставить полосатый срез берёзовой фанеры на торцах или закрасить торцы в тон">
+                  Торцы: Натур. срез
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: PLYWOOD THICKNESS (DEFAULT 12MM), DIMENSIONS & CNC ENDMILL -->
           <div id="panel-size" class="hidden space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="font-semibold">Фанера, размеры и фреза ЧПУ</span>
@@ -312,19 +370,25 @@
             <!-- Export DXF & GLB -->
             <div class="space-y-1.5 pt-1">
               <label class="flex items-center gap-2 text-[11px] text-[var(--muted-foreground)] cursor-pointer">
-                <input id="chkHingeD35" type="checkbox" class="accent-[var(--primary)]" />
-                <span>Добавить в .DXF слой чашек петель Ø35 (CHASHKA_PETLI_D35)</span>
+                <input id="chkDrillsInner" type="checkbox" checked class="accent-[var(--primary)]" />
+                <span>Отверстия саморезов Ø4 на слой CUT_INNER (резка в 1 проход)</span>
               </label>
-              <button id="btnExportDxfMain" class="w-full py-2 px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90 transition">
-                📥 Скачать рабочий .DXF для ЧПУ (AutoCAD)
-              </button>
-              <button id="btnExportGlb" class="w-full py-1.5 px-3 rounded-xl border border-[var(--border)] hover:border-[var(--primary)] font-medium transition">
-                📱 Скачать 3D-модель .GLB (AR для телефона 1:1)
-              </button>
+              <label class="flex items-center gap-2 text-[11px] text-[var(--muted-foreground)] cursor-pointer">
+                <input id="chkHingeD35" type="checkbox" class="accent-[var(--primary)]" />
+                <span>Добавить слой чашек петель Ø35 (CHASHKA_PETLI_D35)</span>
+              </label>
+              <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+                <button id="btnExportDxfMain" class="py-2 px-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90 transition">
+                  📥 Скачать .DXF
+                </button>
+                <button id="btnExportGlb" class="py-2 px-2 rounded-xl border border-[var(--border)] hover:border-[var(--primary)] font-medium transition">
+                  📱 3D .GLB (AR)
+                </button>
+              </div>
             </div>
           </div>
 
-          <!-- TAB 3: STEP-BY-STEP ASSEMBLY & EXPLODE -->
+          <!-- TAB 4: STEP-BY-STEP ASSEMBLY & EXPLODE -->
           <div id="panel-build" class="hidden space-y-2.5">
             <div class="space-y-1">
               <div class="flex items-center justify-between gap-2">
@@ -332,7 +396,7 @@
                 <span id="lblAssembly" class="font-mono font-semibold text-[var(--primary)] shrink-0">100%</span>
               </div>
               <p id="stageDesc" class="text-[var(--muted-foreground)] leading-snug">
-                Двигайте ползунок для пошаговой проверки всех шипов и пазов
+                Двигайте ползунок для пошаговой проверки всех шипов, пазов и саморезов
               </p>
               <input id="slAssembly" type="range" min="0" max="800" value="800" class="w-full accent-[var(--primary)]" />
             </div>
@@ -357,19 +421,18 @@
               </div>
 
               <div class="pt-1 border-t border-[var(--card-border)] space-y-1.5">
-                <span class="text-[var(--muted-foreground)] block">Видимость групп деталей:</span>
+                <span class="text-[var(--muted-foreground)] block">Видимость слоёв:</span>
                 <div id="groupFilters" class="flex flex-wrap gap-1"></div>
               </div>
 
-              <input id="partSearch" type="text" placeholder="Поиск детали (BACK, S_TOP, W1, ROOF...)"
+              <input id="partSearch" type="text" placeholder="Поиск детали (BACK, S_SIDE, W1, ROOF...)"
                 class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
-              <div id="partsList" class="max-h-40 overflow-y-auto space-y-1 pr-1"></div>
+              <div id="partsList" class="max-h-36 overflow-y-auto space-y-1 pr-1"></div>
             </div>
           </div>
 
-          <!-- TAB 4: DOORS, CUTAWAY, NIGHTLIGHT & 3D SCALE FIGURE -->
+          <!-- TAB 5: DOORS, CUTAWAY, NIGHTLIGHT & 3D SCALE FIGURE -->
           <div id="panel-scene" class="hidden space-y-2.5">
-            <!-- 3D Scale Figure (Doll / Toy Knight) -->
             <div class="p-2 rounded-xl bg-[var(--background)]/70 border border-[var(--card-border)] space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5">
@@ -389,7 +452,6 @@
               </div>
             </div>
 
-            <!-- Doors Opening Slider -->
             <div id="doorsControlBlock" class="space-y-1.5 pt-1 border-t border-[var(--card-border)]">
               <div class="flex items-center justify-between">
                 <label for="slDoorsAll" class="font-semibold">Открытие дверец тумбы</label>
@@ -401,7 +463,6 @@
               <input id="slDoorsAll" type="range" min="0" max="110" value="25" class="w-full accent-[var(--primary)]" />
             </div>
 
-            <!-- Height Cutaway -->
             <div class="pt-2 border-t border-[var(--card-border)] space-y-1.5">
               <div class="flex items-center justify-between">
                 <label for="slCutY" class="font-semibold">Разрез по высоте (обзор этажей)</label>
@@ -417,54 +478,83 @@
               </div>
             </div>
 
-            <!-- Nightlight & Wire Harness -->
-            <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-[var(--card-border)]">
-              <button id="btnNightPanel" class="px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] font-medium text-left flex items-center gap-1.5">
-                <span>🌙</span><span class="truncate">Ночник: Выкл</span>
-              </button>
-              <button id="btnWireHarness" class="px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] font-medium text-left flex items-center gap-1.5">
-                <span>⚡</span><span class="truncate">Кабель Ø16</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- TAB 5: 3D PAINT STUDIO -->
-          <div id="panel-paint" class="hidden space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <button id="btnBrushMode" class="flex-1 px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] font-medium transition">
-                🖌 Кисть по клику в 3D: Выкл
-              </button>
-              <button id="btnPaintSelected" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">
-                Покрасить
-              </button>
-            </div>
-
-            <div class="space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="text-[var(--muted-foreground)]">Палитра (12 цветов):</span>
-                <span id="lblActiveColor" class="font-medium">Королевский синий</span>
-              </div>
-              <div id="swatchGrid" class="grid grid-cols-6 gap-1.5 pt-0.5"></div>
-            </div>
-
-            <div class="pt-2 border-t border-[var(--card-border)] space-y-1.5">
-              <span class="text-[var(--muted-foreground)] block">Готовые расцветки домиков:</span>
-              <div class="grid grid-cols-2 gap-1.5">
-                <button data-theme="birch"  class="theme-btn px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] text-left font-medium">🌳 Натур. берёза</button>
-                <button data-theme="gleb"   class="theme-btn px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] text-left font-medium">🛡 Замок Глеба</button>
-                <button data-theme="scandi" class="theme-btn px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] text-left font-medium">🌿 Сканди-дом</button>
-                <button data-theme="fairy"  class="theme-btn px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] text-left font-medium">👑 Сказочный</button>
-              </div>
-            </div>
-
-            <div class="pt-1.5 border-t border-[var(--card-border)] flex items-center justify-between text-[11px] text-[var(--muted-foreground)]">
-              <span>Сохраняется в браузере</span>
-              <button id="btnResetColors" class="underline hover:text-[var(--foreground)]">Сбросить цвета</button>
+            <div class="grid grid-cols-3 gap-1.5 pt-1 border-t border-[var(--card-border)]">
+              <button id="btnLed" class="px-2 py-1.5 rounded-lg border border-[var(--primary)] font-medium text-center">💡 Свет</button>
+              <button id="btnNightPanel" class="px-2 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] font-medium text-center">🌙 Ночь</button>
+              <button id="btnWireHarness" class="px-2 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] font-medium text-center">⚡ Кабель</button>
             </div>
           </div>
 
         </div>
+
+        <!-- Always-Visible Pinned Footer CTA Bar: Order (89779662521) + Download DXF -->
+        <div class="p-2 border-t border-[var(--card-border)] bg-[var(--background)]/70 flex items-center gap-1.5 shrink-0">
+          <button id="btnOrderBottom" style="background:#16a34a;color:#ffffff;" class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold shadow-sm hover:opacity-90 transition flex items-center justify-center gap-1.5">
+            <span>🛒 Заказать домик</span>
+            <span class="font-mono opacity-95">• 8 (977) 966-25-21</span>
+          </button>
+          <button id="btnExportDxfQuick" class="py-2 px-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition shrink-0" title="Скачать чертёж раскроя .DXF (1:1)">
+            📥 .DXF
+          </button>
+        </div>
       </aside>
+    </div>
+  </div>
+
+  <!-- ORDER MODAL (Opens ONLY on user click — tied directly to 89779662521) -->
+  <div id="orderModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3" style="background:rgba(9,11,18,0.72);backdrop-filter:blur(4px);">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl text-xs">
+      <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-2.5">
+        <div>
+          <h3 class="text-sm font-bold">🏰 Заказать изготовление домика</h3>
+          <p class="text-[var(--muted-foreground)]">Прямой контакт мастера: <a href="tel:+79779662521" class="font-mono font-semibold text-[var(--primary)] underline">8 (977) 966-25-21</a></p>
+        </div>
+        <button id="btnCloseOrder" class="w-7 h-7 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] text-sm flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Auto-filled Configuration Summary -->
+      <div id="orderSummaryCard" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] space-y-1 leading-relaxed font-mono text-[11px]"></div>
+
+      <!-- Optional Customer Name & Wish -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <input id="inpOrderName" type="text" placeholder="Ваше имя (необязательно)"
+          class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+        <input id="inpOrderNote" type="text" placeholder="Комментарий (покраска, доставка)"
+          class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+      </div>
+
+      <!-- Instant Action Buttons bound to +79779662521 / 89779662521 -->
+      <div class="space-y-2 pt-1">
+        <a id="lnkOrderWa" href="https://wa.me/79779662521" target="_blank" rel="noopener"
+           style="background:#16a34a;color:#ffffff;"
+           class="w-full py-2.5 px-3 rounded-xl font-semibold flex items-center justify-center gap-2 hover:opacity-90 transition no-underline">
+          <span>💬 Отправить заказ в WhatsApp</span>
+          <span class="font-mono text-[11px] opacity-90">+7 (977) 966-25-21</span>
+        </a>
+
+        <div class="grid grid-cols-2 gap-2">
+          <a href="tel:+79779662521"
+             class="py-2.5 px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold flex items-center justify-center gap-1.5 hover:opacity-90 transition no-underline">
+            <span>📞 Позвонить</span>
+          </a>
+          <a id="lnkOrderTg" href="https://t.me/+79779662521" target="_blank" rel="noopener"
+             style="background:#0284c7;color:#ffffff;"
+             class="py-2.5 px-3 rounded-xl font-semibold flex items-center justify-center gap-1.5 hover:opacity-90 transition no-underline">
+            <span>✈️ Telegram</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <a id="lnkOrderSms" href="sms:+79779662521"
+             class="py-2 px-2.5 rounded-xl border border-[var(--border)] hover:border-[var(--primary)] font-medium flex items-center justify-center gap-1 no-underline text-[var(--foreground)]">
+            <span>✉️ Отправить SMS</span>
+          </a>
+          <button id="btnCopyOrder"
+             class="py-2 px-2.5 rounded-xl border border-[var(--border)] hover:border-[var(--primary)] font-medium flex items-center justify-center gap-1 transition">
+            <span>📋 Скопировать заказ</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -699,6 +789,34 @@ function buildGlebHouse(rawParams) {
     return pts;
   }
 
+  // Generate collision-free screw pilot hole coordinates flanking every slot interval along [minC .. maxC]
+  // Exact 20mm offset outside each slot end (matching ZAMOK GLEB 4mm freza.pdf: e.g. slots [59..119],[231..291] -> drills 39, 139, 211, 311)!
+  function flankingScrewCoords(intervals, minC, maxC, offset = 20, edgePad = 14) {
+    const sorted = intervals.slice().sort((a, b) => a[0] - b[0]);
+    const candidates = [];
+    for (const [a, b] of sorted) {
+      candidates.push(a - offset, b + offset);
+    }
+    for (let i = 0; i + 1 < sorted.length; i++) {
+      const gap = sorted[i+1][0] - sorted[i][1];
+      if (gap > 175 || (gap >= 18 && gap < 2 * offset + 4)) {
+        candidates.push((sorted[i][1] + sorted[i+1][0]) * 0.5);
+      }
+    }
+    const valid = [];
+    for (const c of candidates) {
+      if (c < minC + edgePad || c > maxC - edgePad) continue;
+      let insideSlot = false;
+      for (const [a, b] of sorted) {
+        if (c > a - 7.5 && c < b + 7.5) { insideSlot = true; break; }
+      }
+      if (insideSlot) continue;
+      if (valid.some(v => Math.abs(v - c) < 16)) continue;
+      valid.push(+c.toFixed(1));
+    }
+    return valid.sort((a, b) => a - b);
+  }
+
   function addPart(id, ru, group, stage, shapeObj, origin, u, v, ins, extra = {}) {
     const n = [
       u[1]*v[2] - u[2]*v[1],
@@ -903,16 +1021,19 @@ function buildGlebHouse(rawParams) {
         [0, 0, 2*T + 8], [1,0,0], [0,1,0], [0,-150,-120]);
     }
 
-    // S_SIDE_L & S_SIDE_R (580 x 350 at default, with Ø4 screw pilot holes!)
+    // S_SIDE_L & S_SIDE_R (580 x 350 at default, with full flanking Ø4 screw pilot holes on both sides!)
     for (const isRight of [false, true]) {
       const notchZ = D - T - 1;
       const outer = [0,0,0, D,0,0, D,yTop,0, notchZ,yTop,0, notchZ,ySideTop,0, 6,ySideTop,B90, 0,ySideTop-6,0];
       const slots = [], screws = [];
+      const sideHorizDrills = flankingScrewCoords([sTenZ1, sTenZ2], 0, D - 2*T, 20, 14);
       for (const [za, zb] of [sTenZ1, sTenZ2]) {
         slots.push([za, +(hKick - clr*0.5).toFixed(2), zb, +(hKick + sW - clr*0.5).toFixed(2)]);
         slots.push([za, +(yTop - T - clr*0.5).toFixed(2), zb, +(yTop - T + sW - clr*0.5).toFixed(2)]);
-        screws.push([+((za+zb)*0.5).toFixed(1), +(hKick + T*0.5).toFixed(1)]);
-        screws.push([+((za+zb)*0.5).toFixed(1), +(yTop - T*0.5).toFixed(1)]);
+      }
+      for (const du of sideHorizDrills) {
+        screws.push([du, +(hKick + T*0.5).toFixed(1)]);
+        screws.push([du, +(yTop - T*0.5).toFixed(1)]);
       }
       const hSB = yTop - hKick;
       const bY1 = [hKick + Math.round(hSB * 0.202), hKick + Math.round(hSB * 0.202) + 60];
@@ -920,7 +1041,9 @@ function buildGlebHouse(rawParams) {
       const uSB = +(D - 2*T - clr*0.5).toFixed(2);
       slots.push([uSB, bY1[0], +(uSB + sW).toFixed(2), bY1[1]]);
       slots.push([uSB, bY2[0], +(uSB + sW).toFixed(2), bY2[1]]);
-      screws.push([+(uSB + T*0.5).toFixed(1), +(hSB*0.5 + hKick).toFixed(1)]);
+      for (const dv of flankingScrewCoords([bY1, bY2], hKick + T, yTop - T, 20, 14)) {
+        screws.push([+(uSB + T*0.5).toFixed(1), dv]);
+      }
 
       const ky0 = +(hKick * 0.30).toFixed(1), ky1 = +(hKick * 0.74).toFixed(1);
       slots.push([30, ky0, +(30 + sW).toFixed(2), ky1]);
@@ -1022,14 +1145,18 @@ function buildGlebHouse(rawParams) {
     for (const isRight of [false, true]) {
       const hLeg = yTop + 16;
       const legOuter = [0,0,0, D,0,0, D,yTop,0, D-T-1,yTop,0, D-T-1,hLeg,0, 8,hLeg,B90, 0,hLeg-8,0];
-      const legSlots = [];
+      const legSlots = [], legScrews = [];
       for (const [za, zb] of [sTenZ1, sTenZ2]) legSlots.push([za, +(yTop - T - clr*0.5).toFixed(2), zb, +(yTop - T + sW - clr*0.5).toFixed(2)]);
+      for (const du of flankingScrewCoords([sTenZ1, sTenZ2], 0, D - T, 20, 14)) {
+        legScrews.push([du, +(yTop - T*0.5).toFixed(1)]);
+      }
       const ky0 = +(hKick * 0.28).toFixed(1), ky1 = +(hKick * 0.72).toFixed(1);
       legSlots.push([28, ky0, +(28 + sW).toFixed(2), ky1]);
       legSlots.push([+(D - 2*T - 12).toFixed(2), ky0, +(D - 2*T - 12 + sW).toFixed(2), ky1]);
       addPart(isRight ? 'S_SIDE_R' : 'S_SIDE_L', isRight ? 'Опора правая' : 'Опора левая', 'stand', 2,
         { w: D, h: hLeg, t: T, outer: legOuter, holes: [], slots: legSlots, circs: [] },
-        [isRight ? W - T : 0, 0, D], [0,0,-1], [0,1,0], [isRight ? 220 : -220, 0, 0]);
+        [isRight ? W - T : 0, 0, D], [0,0,-1], [0,1,0], [isRight ? 220 : -220, 0, 0],
+        { screws: legScrews });
     }
   }
 
@@ -1077,22 +1204,24 @@ function buildGlebHouse(rawParams) {
       circs.push([+(T + cx).toFixed(1), +(dIn - 44).toFixed(1), 8.0]);
     }
 
-    // Register matching slots & Ø4 screw holes in BACK!
+    // Register matching slots & flanking Ø4 screw pilot holes in BACK (20mm outside each slot + center if wide)!
     const vBack0 = +(yFl - yTop - clr*0.5).toFixed(2);
+    const bTenWorld = [];
     for (const [ta, tb] of bTen) {
       const bx0 = +(xStart - T + ta).toFixed(2), bx1 = +(xStart - T + tb).toFixed(2);
       backSlots.push([bx0, vBack0, bx1, +(vBack0 + sW).toFixed(2)]);
-      backScrews.push([+((bx0 + bx1)*0.5).toFixed(1), +(vBack0 + T*0.5).toFixed(1)]);
+      bTenWorld.push([bx0, bx1]);
+    }
+    for (const dx of flankingScrewCoords(bTenWorld, xStart, xStart + wSpan, 20, 14)) {
+      backScrews.push([dx, +(vBack0 + T*0.5).toFixed(1)]);
     }
 
-    // Register matching slots & Ø4 screw holes in left & right supporting walls!
+    // Register matching slots in left & right supporting walls (flanking screws computed per wall & elevation below so shared floors never collide)!
     for (const [za, zb] of sideL) {
       wallExtraSlots[wIdxL].push([za, yFl, zb]);
-      wallExtraScrews[wIdxL].push([+((za + zb)*0.5).toFixed(1), yFl + T*0.5]);
     }
     for (const [za, zb] of sideR) {
       wallExtraSlots[wIdxR].push([za, yFl, zb]);
-      wallExtraScrews[wIdxR].push([+((za + zb)*0.5).toFixed(1), yFl + T*0.5]);
     }
 
     addPart(id, ru, 'floors', stage,
@@ -1160,8 +1289,7 @@ function buildGlebHouse(rawParams) {
     const dBody = dRoof - T; // tenon T goes into BACK (Z = 0..T)
     const outer = panelWithTenons(0, 0, L, dBody, { b:0, t:T, l:0, r:0 }, { top: bTen });
 
-    // Register matching angled slots & screw holes in BACK (note BACK v = Y - yTop)!
-    // Panel origin is at bottom face; centerline is +0.5*T along normal (-uy, ux)
+    // Register matching angled slots & flanking Ø4 screw holes in BACK + top screw holes in ROOF panel into side walls!
     const nx = -uy, ny = ux;
     for (const [ta, tb] of bTen) {
       const sMid = (ta + tb) * 0.5;
@@ -1169,10 +1297,30 @@ function buildGlebHouse(rawParams) {
       const cy = (yA - yTop) + sMid * uy + 0.5 * T * ny;
       backHoles.push(rotatedSlotHole(cx, cy, ux, uy, tb - ta, sW));
     }
+    for (const sPos of flankingScrewCoords(bTen, 0, L, 22, 24)) {
+      const sx = xA + sPos * ux + 0.5 * T * nx;
+      const sy = (yA - yTop) + sPos * uy + 0.5 * T * ny;
+      backScrews.push([+sx.toFixed(1), +sy.toFixed(1)]);
+    }
+
+    // Add screw holes through sloped roof into supporting side wall below eave (3 drills along depth)!
+    const roofScrews = [];
+    for (let wi = 0; wi < wallXs.length; wi++) {
+      const wxCenter = wallXs[wi].x + T * 0.5;
+      if (wxCenter > Math.min(xA, xB) + 3 && wxCenter < Math.max(xA, xB) - 3) {
+        const sAlong = (wxCenter - xA) / (ux || 1);
+        if (sAlong > 8 && sAlong < L - 8) {
+          for (const fz of [0.22, 0.50, 0.78]) {
+            roofScrews.push([+sAlong.toFixed(1), +(14 + dBody * fz).toFixed(1)]);
+          }
+        }
+      }
+    }
 
     addPart(id, ru, 'parapets', 7,
       { w: +L.toFixed(2), h: +dRoof.toFixed(2), t: T, outer, holes: [], slots: [], circs: [] },
-      [xA, yA, dRoof], [ux, uy, 0], [0, 0, -1], insVec);
+      [xA, yA, dRoof], [ux, uy, 0], [0, 0, -1], insVec,
+      { screws: roofScrews });
   }
 
   const minWeb = Math.ceil(T + 18);
@@ -1648,27 +1796,42 @@ function buildGlebHouse(rawParams) {
       return [c - tHalf, c + tHalf];
     });
 
-    // Register vertical wall slots & Ø4 screw holes in BACK!
+    // Register vertical wall slots & flanking Ø4 screw holes in BACK!
     const u0 = +(ws.x - clr*0.5).toFixed(2);
+    const backWallIntervals = [];
     for (const [ya, yb] of tList) {
       backSlots.push([u0, +(ya - T).toFixed(2), +(u0 + sW).toFixed(2), +(yb - T).toFixed(2)]);
-      backScrews.push([+(ws.x + T*0.5).toFixed(1), +(ya - T - 16).toFixed(1)]);
+      backWallIntervals.push([ya - T, yb - T]);
+    }
+    for (const bv of flankingScrewCoords(backWallIntervals, T, hBackSafe - T, 20, 16)) {
+      backScrews.push([+(ws.x + T*0.5).toFixed(1), bv]);
     }
 
     const outer = buildWallOuter(dIn, hW, [zSlotA, zSlotB], tList, Boolean(ws.flatTop));
     const vOf = y => +(y - (yTop - T) - clr*0.5).toFixed(2);
     const slots = [];
+    const byYFl = new Map();
     for (const entry of wallExtraSlots[wi]) {
       if (entry[4]) {
-        // Explicit vertical parapet slot [u0, yWorld0, u1, yWorld1, true]
         slots.push([entry[0], +(entry[1] - (yTop - T)).toFixed(2), entry[2], +(entry[3] - (yTop - T)).toFixed(2)]);
       } else {
         const [za, yFl, zb] = entry;
         const v0 = vOf(yFl);
         slots.push([za, v0, zb, +(v0 + sW).toFixed(2)]);
+        if (!byYFl.has(yFl)) byYFl.set(yFl, []);
+        byYFl.get(yFl).push([za, zb]);
       }
     }
-    const screws = wallExtraScrews[wi].map(([su, yWorld]) => [su, +(yWorld - (yTop - T)).toFixed(1)]);
+    // Generate exact flanking Ø4 screw holes on ALL outer & inner side walls (W1..W4/W6) at every floor level!
+    const screws = [];
+    for (const [yFl, zIntervals] of byYFl.entries()) {
+      const vCenter = +(yFl - (yTop - T) + T * 0.5).toFixed(1);
+      // Avoid placing a screw inside any vertical parapet slot at u ~ 22 on top terrace
+      const minU = slots.some(s => Math.abs(s[1] - vCenter) < 35 && s[0] < 36) ? 34 : 0;
+      for (const du of flankingScrewCoords(zIntervals, minU, dIn, 20, 15)) {
+        screws.push([du, vCenter]);
+      }
+    }
     const sideOffset = (ws.x - W * 0.5) * 0.35;
 
     addPart(ws.id, ws.ru, 'castle_walls', 4,
@@ -1770,15 +1933,18 @@ function buildGlebHouse(rawParams) {
 
   parts.sort((a, b) => a.stage - b.stage || a.id.localeCompare(b.id));
 
+  const totalScrews = parts.reduce((acc, p) => acc + (p.screws ? p.screws.length : 0), 0);
+
   return {
     variant: HOUSE_VARIANTS.find(v => v.id === variantId) || HOUSE_VARIANTS[0],
     params: { variant: variantId, W, H, D, T, Df, clr, rDog, rDrill, hasCab, crest, winStyle, sheetSide },
     stats: {
       partCount: parts.length,
       sheetCount: sheets.length,
+      screwCount: totalScrews,
       cutMeters: +(cutLenMm / 1000).toFixed(1),
       areaM2: +(partAreaMm2 / 1e6).toFixed(2),
-      weightKg: +((partAreaMm2 / 1e6) * (T / 1000) * 680 * 0.78).toFixed(1) // birch plywood ~680 kg/m³
+      weightKg: +((partAreaMm2 / 1e6) * (T / 1000) * 680 * 0.78).toFixed(1)
     },
     sheets,
     shapes,
@@ -1815,7 +1981,7 @@ function makeDogboneSlotPoly(x0, y0, x1, y1, rDog = 2.35) {
 }
 
 // ==================== WORKING AUTOCAD R2010 (AC1024 / EZDXF) DXF EXPORTER ====================
-function exportGlebDXF(scene, dxfSkeleton = null, includeHingeCups = false) {
+function exportGlebDXF(scene, dxfSkeleton = null, includeHingeCups = false, drillsOnCutInner = false) {
   const sk = dxfSkeleton || (typeof DXF_AC1024_SKELETON !== 'undefined' ? DXF_AC1024_SKELETON : null);
   if (!sk) throw new Error('Missing DXF_AC1024_SKELETON');
 
@@ -1912,7 +2078,8 @@ function exportGlebDXF(scene, dxfSkeleton = null, includeHingeCups = false) {
     if (includeHingeCups) {
       for (const [cx, cy, r] of (p.hinges || [])) writeCircle('CHASHKA_PETLI_D35', mapX(cx, cy), mapY(cx, cy), r);
     }
-    for (const [cx, cy] of (p.screws || [])) writeCircle('SVERLO_D3_SKVOZ', mapX(cx, cy), mapY(cx, cy), rDrill);
+    const drillLayer = drillsOnCutInner ? 'CUT_INNER' : 'SVERLO_D3_SKVOZ';
+    for (const [cx, cy] of (p.screws || [])) writeCircle(drillLayer, mapX(cx, cy), mapY(cx, cy), rDrill);
     const sw2d = rot ? shObj.h : shObj.w, sh2d = rot ? shObj.w : shObj.h;
     writeText('PODPISI', ox + sw2d * 0.5, oy + sh2d * 0.5, 22, p.id);
   }
@@ -2035,6 +2202,9 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
 }
 
   (() => {
+    const ORDER_PHONE_DISPLAY = '8 (977) 966-25-21';
+    const ORDER_PHONE_INTL    = '79779662521';
+
     const cadParams = {
       variant: 'gleb_castle',
       ...HOUSE_VARIANTS[0].defaults,
@@ -2043,53 +2213,71 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
 
     const STAGES = [
       { id: 1, short: '1.База',   title: 'Этап 1/8 — Дно и столешница базы', desc: 'Базовые горизонтальные щиты S_BOT, S_TOP и задняя стенка тумбы S_BACK' },
-      { id: 2, short: '2.Корпус', title: 'Этап 2/8 — Перегородки и боковины', desc: 'Центральная перегородка, цоколи и боковины S_SIDE_L / S_SIDE_R' },
-      { id: 3, short: '3.Фасад',  title: 'Этап 3/8 — Задний фасад домика',   desc: 'Главный щит BACK с окнами и вырезом во фронтоне встаёт на столешницу' },
-      { id: 4, short: '4.Стены',  title: 'Этап 4/8 — Вертикальные стены',    desc: 'Стены входят шипами 12 мм в столешницу S_TOP и задний фасад BACK' },
+      { id: 2, short: '2.Корпус', title: 'Этап 2/8 — Перегородки и боковины', desc: 'Перегородка и боковины S_SIDE_L / S_SIDE_R с боковыми отверстиями под саморезы' },
+      { id: 3, short: '3.Фасад',  title: 'Этап 3/8 — Задний фасад домика',   desc: 'Главный щит BACK с окнами, вырезом в шпиле и присадкой Ø4' },
+      { id: 4, short: '4.Стены',  title: 'Этап 4/8 — Вертикальные стены',    desc: 'Наружные и внутренние стены с боковой сверловкой под саморезы этажей' },
       { id: 5, short: '5.1-й эт', title: 'Этап 5/8 — Полы 1-го этажа',       desc: 'Настил полов первого жилого яруса с кабель-каналами Ø16' },
       { id: 6, short: '6.Этажи',  title: 'Этап 6/8 — Верхние этажи и лофт',  desc: 'Межэтажные перекрытия 2–3 этажей, мансарда и площадки террас' },
-      { id: 7, short: '7.Крыша',  title: 'Этап 7/8 — Крыша и зубцы-парапеты',desc: 'Наклонные скаты крыши или зубчатые короны башен и ограждения' },
-      { id: 8, short: '8.Дверцы', title: 'Этап 8/8 — Дверцы и готовый дом',  desc: 'Навеска дверец с овальными ручками и проверка масштаба с 3D-фигуркой' }
+      { id: 7, short: '7.Крыша',  title: 'Этап 7/8 — Крыша и зубцы-парапеты',desc: 'Наклонные скаты крыши (с верхними саморезами) или зубчатые короны башен' },
+      { id: 8, short: '8.Дверцы', title: 'Этап 8/8 — Дверцы и готовый дом',  desc: 'Навеска дверец с овальными ручками и финальная раскраска домика' }
     ];
 
     const GROUPS = [
-      { key: 'stand',        label: 'Тумба / База', color: [0.85, 0.72, 0.54] },
-      { key: 'castle_walls', label: 'Стены и щит',  color: [0.91, 0.79, 0.61] },
-      { key: 'floors',       label: 'Полы этажей',  color: [0.87, 0.74, 0.56] },
+      { key: 'stand',        label: 'Тумба / База', color: [0.86, 0.73, 0.55] },
+      { key: 'castle_walls', label: 'Стены дома',   color: [0.91, 0.79, 0.61] },
+      { key: 'floors',       label: 'Полы этажей',  color: [0.88, 0.75, 0.57] },
       { key: 'parapets',     label: 'Крыша / Зубцы',color: [0.93, 0.82, 0.64] },
-      { key: 'doors',        label: 'Дверцы',       color: [0.88, 0.76, 0.58] },
+      { key: 'doors',        label: 'Дверцы',       color: [0.89, 0.77, 0.59] },
       { key: 'doll',         label: '🧍 Фигурка',    color: [0.36, 0.52, 0.74] },
-      { key: 'screws',       label: 'Сверловка Ø4', color: [0.25, 0.25, 0.28] }
+      { key: 'screws',       label: '🔩 Саморезы Ø4',color: [0.22, 0.24, 0.28] }
     ];
     const groupColorMap = Object.fromEntries(GROUPS.map(g => [g.key, g.color]));
 
+    // 16 Trendy Nursery & Scandinavian Furniture Colors
     const SWATCHES = [
-      { id: 'birch',    name: 'Натуральная берёза', hex: '#e6c89c', rgb: [0.90, 0.78, 0.61] },
-      { id: 'oak',      name: 'Тёплый дуб',         hex: '#c9945b', rgb: [0.79, 0.58, 0.36] },
-      { id: 'ivory',    name: 'Сливочно-белый',     hex: '#f5efe6', rgb: [0.96, 0.94, 0.90] },
-      { id: 'royal',    name: 'Королевский синий',  hex: '#5b7db1', rgb: [0.36, 0.49, 0.69] },
-      { id: 'mint',     name: 'Шалфей / мята',      hex: '#9ec9b7', rgb: [0.62, 0.79, 0.72] },
-      { id: 'sky',      name: 'Небесно-голубой',    hex: '#9ecae1', rgb: [0.62, 0.79, 0.88] },
-      { id: 'honey',    name: 'Золотистый мёд',     hex: '#eab354', rgb: [0.92, 0.70, 0.33] },
-      { id: 'terracotta',name:'Терракотовый',       hex: '#d97b59', rgb: [0.85, 0.48, 0.35] },
-      { id: 'slate',    name: 'Графитовый серый',   hex: '#64748b', rgb: [0.39, 0.45, 0.55] },
-      { id: 'rose',     name: 'Нежно-розовый',      hex: '#f2a7c3', rgb: [0.95, 0.65, 0.76] },
-      { id: 'lavender', name: 'Лавандовый',         hex: '#c5b4e3', rgb: [0.77, 0.71, 0.89] },
-      { id: 'walnut',   name: 'Тёмный орех',        hex: '#7c5338', rgb: [0.49, 0.33, 0.22] }
+      { id: 'birch',      name: 'Натуральная берёза', hex: '#e6c89c', rgb: [0.90, 0.78, 0.61], wood: true },
+      { id: 'white',      name: 'Сканди-белый',       hex: '#f6f5f2', rgb: [0.965, 0.96, 0.95], wood: false },
+      { id: 'cashmere',   name: 'Тёплый кашемир',     hex: '#dfd5c7', rgb: [0.875, 0.835, 0.78], wood: false },
+      { id: 'sage',       name: 'Шалфейно-мятный',    hex: '#9ec5b5', rgb: [0.62, 0.77, 0.71], wood: false },
+      { id: 'dustyrose',  name: 'Пыльная роза',       hex: '#e2a3b3', rgb: [0.886, 0.64, 0.70], wood: false },
+      { id: 'lavender',   name: 'Лавандовый туман',   hex: '#c3b3df', rgb: [0.765, 0.70, 0.875], wood: false },
+      { id: 'fjord',      name: 'Северный фьорд',     hex: '#5578a8', rgb: [0.333, 0.47, 0.66], wood: false },
+      { id: 'sky',        name: 'Небесно-голубой',    hex: '#9dc7e0', rgb: [0.616, 0.78, 0.88], wood: false },
+      { id: 'peach',      name: 'Пудровый персик',    hex: '#f3bfa1', rgb: [0.953, 0.75, 0.63], wood: false },
+      { id: 'terracotta', name: 'Терракота бохо',     hex: '#d27454', rgb: [0.824, 0.455, 0.33], wood: false },
+      { id: 'honey',      name: 'Горчичный мёд',      hex: '#e5af4d', rgb: [0.898, 0.686, 0.30], wood: false },
+      { id: 'olive',      name: 'Оливковый лес',      hex: '#899b72', rgb: [0.537, 0.608, 0.447], wood: false },
+      { id: 'coral',      name: 'Коралловый',         hex: '#e57c77', rgb: [0.898, 0.486, 0.467], wood: false },
+      { id: 'graphite',   name: 'Графит модерн',      hex: '#475569', rgb: [0.28, 0.333, 0.41], wood: false },
+      { id: 'oak',        name: 'Карамельный дуб',    hex: '#c68f56', rgb: [0.776, 0.56, 0.337], wood: true },
+      { id: 'walnut',     name: 'Тёмный орех',        hex: '#775037', rgb: [0.467, 0.314, 0.216], wood: true }
     ];
+    const swById = Object.fromEntries(SWATCHES.map(s => [s.id, s]));
 
-    const COLOR_KEY = 'zamok_gleb_colors_v1';
-    const CHECK_KEY = 'zamok_gleb_check_v1';
-    let customColors = {}, checklistState = {};
-    try { customColors = JSON.parse(localStorage.getItem(COLOR_KEY) || '{}') || {}; } catch (_) {}
+    const COLOR_KEY = 'zamok_gleb_colors_v2';
+    const CHECK_KEY = 'zamok_gleb_check_v2';
+    let customColors = {}, colorNames = {}, checklistState = {};
+    try {
+      const saved = JSON.parse(localStorage.getItem(COLOR_KEY) || '{}') || {};
+      customColors = saved.colors || {};
+      colorNames = saved.names || {};
+    } catch (_) {}
     try { checklistState = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}') || {}; } catch (_) {}
-    const saveColors = () => { try { localStorage.setItem(COLOR_KEY, JSON.stringify(customColors)); } catch (_) {} };
+    const saveColors = () => { try { localStorage.setItem(COLOR_KEY, JSON.stringify({ colors: customColors, names: colorNames })); } catch (_) {} };
     const saveCheck  = () => { try { localStorage.setItem(CHECK_KEY, JSON.stringify(checklistState)); } catch (_) {} };
     const rgbToCss   = rgb => `rgb(${Math.round(rgb[0]*255)}, ${Math.round(rgb[1]*255)}, ${Math.round(rgb[2]*255)})`;
+    function hexToRgb01(hex) {
+      const h = hex.replace('#', '');
+      return [parseInt(h.slice(0,2),16)/255, parseInt(h.slice(2,4),16)/255, parseInt(h.slice(4,6),16)/255];
+    }
 
-    function getEntityColor(ent) {
-      if (ent.kind === 'doll') return customColors['DOLL'] || groupColorMap.doll;
-      return customColors[ent.id] || customColors[`GROUP:${ent.group}`] || ent.color;
+    function getEntityColorInfo(ent) {
+      if (ent.kind === 'doll') return { rgb: customColors['DOLL'] || groupColorMap.doll, wood: false };
+      const cPart = customColors[ent.id];
+      if (cPart) return { rgb: cPart, wood: Boolean(customColors[`WOOD:${ent.id}`]) };
+      const cGrp = customColors[`GROUP:${ent.group}`];
+      if (cGrp) return { rgb: cGrp, wood: Boolean(customColors[`WOOD:GROUP:${ent.group}`]) };
+      return { rgb: ent.color, wood: true };
     }
 
     let currentScene = buildGlebHouse(cadParams);
@@ -2108,7 +2296,10 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       playing: false,
       explode: 0.0,
       brushMode: false,
-      activeSwatchIdx: 3, // Королевский синий
+      paintZone: 'castle_walls',
+      activeSwatchIdx: 6, // Северный фьорд
+      naturalEdges: true,
+      themeLabel: 'Натуральная берёза',
       nightMode: false,
       wireHarnessOn: false,
       zenMode: false,
@@ -2124,7 +2315,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       isolatedId: null,
       activeSheet: 1,
       viewMode: '3d',
-      cam: { yaw: 0.30, pitch: 0.18, dist: 2700, target: [712, 990, 180] },
+      cam: { yaw: 0.34, pitch: 0.18, dist: 2700, target: [712, 990, 180] },
       camGoal: null
     };
 
@@ -2402,7 +2593,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       };
     }
 
-    // ================= 3D SCALE FIGURE (KNIGHT / DOLL) =================
+    // ================= 3D SCALE FIGURE =================
     function buildFigureGeometry(heightMm) {
       const H = heightMm, R = H * 0.16, cx = R, cz = R;
       const pos = [], nrm = [], mat = [], lines = [], rayTris = [];
@@ -2462,7 +2653,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       };
     }
 
-    // ================= WEBGL SHADERS =================
+    // ================= WEBGL SHADERS (SATIN ENAMEL + BIRCH VENEER EDGES + COUNTERSUNK SCREWS) =================
     const canvas = document.getElementById('glCanvas');
     const gl = canvas.getContext('webgl', { antialias: true, alpha: true, stencil: false });
 
@@ -2498,6 +2689,8 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       uniform float uHighlight;
       uniform float uLedOn;
       uniform float uNight;
+      uniform float uIsWood;
+      uniform float uNaturalEdges;
       uniform vec3 uLedPos[7];
       void main() {
         if (vWorldPos.y > uCutY) discard;
@@ -2506,17 +2699,27 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
 
         vec3 col = uBaseColor;
         if (vMat < 0.15) {
-          float grain = sin(vWorldPos.x * 0.045 + sin(vWorldPos.y * 0.02) * 1.6) * 0.022
-                      + sin(vWorldPos.y * 0.055 + vWorldPos.z * 0.04) * 0.015;
+          float gAmp = mix(0.22, 1.0, uIsWood);
+          float grain = (sin(vWorldPos.x * 0.045 + sin(vWorldPos.y * 0.02) * 1.6) * 0.022
+                       + sin(vWorldPos.y * 0.055 + vWorldPos.z * 0.04) * 0.015) * gAmp;
           col += vec3(grain, grain * 0.85, grain * 0.6);
         } else if (vMat < 0.5) {
           col = vec3(0.95, 0.82, 0.69);
         } else if (vMat < 1.5) {
-          col = uBaseColor * vec3(0.62, 0.51, 0.40);
+          // CNC-cut plywood edge: either warm striped birch veneer or painted edge!
+          float stripe = sin((vWorldPos.x + vWorldPos.y + vWorldPos.z) * 1.6) * 0.035;
+          vec3 birchEdge = vec3(0.74 + stripe, 0.59 + stripe * 0.8, 0.42 + stripe * 0.6);
+          vec3 paintEdge = uBaseColor * vec3(0.80, 0.78, 0.76);
+          col = mix(paintEdge, birchEdge, uNaturalEdges);
         } else if (vMat < 2.5) {
-          col = vec3(0.32, 0.35, 0.40);
-        } else {
+          // Countersunk screw chamfer ring (steel / nickel)
+          col = vec3(0.56, 0.59, 0.65);
+        } else if (vMat < 3.5) {
+          // Golden crown
           col = vec3(0.96, 0.78, 0.25);
+        } else {
+          // Dark inner Ø4 pilot bore center!
+          col = vec3(0.11, 0.13, 0.17);
         }
 
         vec3 L1 = normalize(vec3(0.50, 0.76, 0.68));
@@ -2525,15 +2728,17 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
         float d2 = max(dot(N, L2), 0.0);
         float hemi = 0.5 + 0.5 * N.y;
 
-        vec3 dayAmb = mix(vec3(0.34, 0.31, 0.28), vec3(0.54, 0.53, 0.50), hemi);
+        vec3 dayAmb = mix(vec3(0.35, 0.32, 0.29), vec3(0.55, 0.54, 0.52), hemi);
         vec3 nightAmb = mix(vec3(0.05, 0.06, 0.12), vec3(0.11, 0.14, 0.25), hemi);
         vec3 ambient = mix(dayAmb, nightAmb, uNight);
         vec3 dirScale = mix(vec3(1.0), vec3(0.16, 0.20, 0.34), uNight);
-        vec3 lit = col * (ambient + (d1 * vec3(0.65, 0.63, 0.59) + d2 * vec3(0.24, 0.26, 0.30)) * dirScale);
+        vec3 lit = col * (ambient + (d1 * vec3(0.64, 0.62, 0.59) + d2 * vec3(0.24, 0.26, 0.30)) * dirScale);
 
         vec3 V = normalize(uCamPos - vWorldPos);
         vec3 H = normalize(L1 + V);
-        float spec = pow(max(dot(N, H), 0.0), vMat > 1.5 ? 28.0 : 18.0) * (vMat > 1.5 ? 0.35 : 0.08) * (1.0 - 0.65 * uNight);
+        float shininess = vMat > 1.5 ? 30.0 : mix(26.0, 16.0, uIsWood);
+        float specStr   = vMat > 3.5 ? 0.02 : (vMat > 1.5 ? 0.38 : mix(0.14, 0.07, uIsWood));
+        float spec = pow(max(dot(N, H), 0.0), shininess) * specStr * (1.0 - 0.65 * uNight);
         lit += vec3(spec);
 
         if (uLedOn > 0.5 || uNight > 0.5) {
@@ -2608,6 +2813,8 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       uHighlight: gl.getUniformLocation(progSolid, 'uHighlight'),
       uLedOn: gl.getUniformLocation(progSolid, 'uLedOn'),
       uNight: gl.getUniformLocation(progSolid, 'uNight'),
+      uIsWood: gl.getUniformLocation(progSolid, 'uIsWood'),
+      uNaturalEdges: gl.getUniformLocation(progSolid, 'uNaturalEdges'),
       uLedPos0: gl.getUniformLocation(progSolid, 'uLedPos[0]')
     };
 
@@ -2636,24 +2843,35 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       activeGpuBuffers = [];
     }
 
-    const ringBuf = gl.createBuffer();
     const gridBuf = gl.createBuffer();
     const wireHarnessBuf = gl.createBuffer();
     let gridVertCount = 0, wireHarnessVertCount = 0;
     let ledPosFlat = new Float32Array(21);
 
+    // Crisp Two-Tone 3D Countersunk Screw + Dark Ø4 Pilot Bore on BOTH panel faces!
     let screwGpu = null, screwBufs = [];
     function rebuildScrewGpu(T, rDrill) {
       for (const b of screwBufs) gl.deleteBuffer(b);
       screwBufs = [];
       const pos = [], nrm = [], mat = [];
-      const r = Math.max(1.8, rDrill * 1.15), zTop = T + 0.25;
-      for (let i = 0; i < 10; i++) {
-        const a0 = (2*Math.PI*i)/10, a1 = (2*Math.PI*(i+1))/10;
-        pos.push(0,0,zTop, r*Math.cos(a0),r*Math.sin(a0),zTop, r*Math.cos(a1),r*Math.sin(a1),zTop);
-        nrm.push(0,0,1, 0,0,1, 0,0,1); mat.push(2,2,2);
-        pos.push(0,0,-0.25, r*Math.cos(a1),r*Math.sin(a1),-0.25, r*Math.cos(a0),r*Math.sin(a0),-0.25);
-        nrm.push(0,0,-1, 0,0,-1, 0,0,-1); mat.push(2,2,2);
+      const rIn = Math.max(1.8, rDrill);       // 2.0 mm inner bore
+      const rOut = Math.max(3.6, rDrill * 1.95); // 3.9 mm countersink chamfer ring
+      const segs = 12;
+      for (const [zRing, zBore, nz] of [[T + 0.28, T + 0.36, 1], [-0.28, -0.36, -1]]) {
+        for (let i = 0; i < segs; i++) {
+          const a0 = (2*Math.PI*i)/segs, a1 = (2*Math.PI*(i+1))/segs;
+          const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+          // Outer metallic chamfer disc (mat = 2.0)
+          if (nz > 0) {
+            pos.push(0,0,zRing, rOut*c0,rOut*s0,zRing, rOut*c1,rOut*s1,zRing);
+            pos.push(0,0,zBore, rIn*c0,rIn*s0,zBore, rIn*c1,rIn*s1,zBore);
+          } else {
+            pos.push(0,0,zRing, rOut*c1,rOut*s1,zRing, rOut*c0,rOut*s0,zRing);
+            pos.push(0,0,zBore, rIn*c1,rIn*s1,zBore, rIn*c0,rIn*s0,zBore);
+          }
+          nrm.push(0,0,nz, 0,0,nz, 0,0,nz,  0,0,nz, 0,0,nz, 0,0,nz);
+          mat.push(2, 2, 2,  4, 4, 4);
+        }
       }
       const bP = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW);
       const bN = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bN); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(nrm), gl.STATIC_DRAW);
@@ -2695,7 +2913,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       ];
     }
 
-    // ================= APPLY SCENE DATA (LIVE PARAMETRIC REBUILD) =================
+    // ================= APPLY SCENE DATA =================
     let allEntities = [];
     let entityById = {};
 
@@ -2717,7 +2935,6 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       rebuildScrewGpu(T, rDrill);
       if (!dollGpu) rebuildDollMesh();
 
-      // Grid & Wire Harness
       const gridLines = [];
       for (let x = -200; x <= W + 240; x += 200) gridLines.push(x, -1, -200, x, -1, D + 260);
       for (let z = -200; z <= D + 260; z += 200) gridLines.push(-200, -1, z, W + 240, -1, z);
@@ -2793,7 +3010,6 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       if (state.selectedId && !entityById[state.selectedId]) state.selectedId = null;
       if (!scene.sheets.some(s => s.id === state.activeSheet)) state.activeSheet = 1;
 
-      // Sync cutaway slider
       const slCutY = document.getElementById('slCutY');
       const newMax = H + 50;
       slCutY.max = newMax;
@@ -2802,13 +3018,12 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
         document.getElementById('lblCutY').textContent = 'Весь';
       }
 
-      // Sync UI labels
       document.getElementById('hdrHouseTitle').textContent = `${scene.variant.icon} ${scene.variant.name}`;
       document.getElementById('hdrDimBadge').textContent = `${W}×${H}×${D} • ${T} мм • фреза ${Df} мм`;
-      document.getElementById('tab2d').textContent = `2D Листы (${scene.sheets.length})`;
+      document.getElementById('tab2d').textContent = `2D (${scene.sheets.length})`;
       document.getElementById('doorsControlBlock').classList.toggle('hidden', !scene.params.hasCab);
       document.getElementById('cadLiveStats').textContent =
-        `Деталей: ${scene.stats.partCount} шт. • Листов ${T} мм: ${scene.stats.sheetCount} шт. • Рез: ~${scene.stats.cutMeters} м • Вес: ~${scene.stats.weightKg} кг • Паз: ${(T + scene.params.clr).toFixed(2)} мм (dogbone r=${rDog})`;
+        `Деталей: ${scene.stats.partCount} шт. • Листов ${T} мм: ${scene.stats.sheetCount} шт. • Саморезов Ø${Df}: ${scene.stats.screwCount} шт. • Рез: ~${scene.stats.cutMeters} м • Вес: ~${scene.stats.weightKg} кг`;
 
       syncRoomDropdown();
       renderSheetTabs();
@@ -3098,6 +3313,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
         gl.uniform1f(locS.uCutY, state.isolatedId ? 99999.0 : state.cutY);
         gl.uniform1f(locS.uLedOn, state.ledOn ? 1.0 : 0.0);
         gl.uniform1f(locS.uNight, state.nightMode ? 1.0 : 0.0);
+        gl.uniform1f(locS.uNaturalEdges, state.naturalEdges ? 1.0 : 0.0);
         gl.uniform3fv(locS.uLedPos0, ledPosFlat);
 
         const visiblePoses = [];
@@ -3112,12 +3328,14 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
           const isSel = state.selectedId === ent.id;
           const isHov = state.hoveredId === ent.id;
           const hl = isSel ? 2.0 : (isHov ? 1.0 : (pose.sliding ? 0.3 : 0.0));
+          const cInfo = getEntityColorInfo(ent);
 
           gl.uniform3fv(locS.uOrigin, pose.o);
           gl.uniform3fv(locS.uAxisU, pose.u);
           gl.uniform3fv(locS.uAxisV, pose.v);
           gl.uniform3fv(locS.uAxisN, pose.n);
-          gl.uniform3fv(locS.uBaseColor, getEntityColor(ent));
+          gl.uniform3fv(locS.uBaseColor, cInfo.rgb);
+          gl.uniform1f(locS.uIsWood, cInfo.wood ? 1.0 : 0.0);
           gl.uniform1f(locS.uAlpha, pose.alpha);
           gl.uniform1f(locS.uHighlight, hl);
 
@@ -3127,7 +3345,9 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
           gl.bindBuffer(gl.ARRAY_BUFFER, m.bMat); gl.enableVertexAttribArray(locS.aMat); gl.vertexAttribPointer(locS.aMat, 1, gl.FLOAT, false, 0, 0);
           gl.drawArrays(gl.TRIANGLES, 0, m.vertCount);
 
+          // Render side & back Ø4 screw holes on BOTH faces of every panel!
           if (state.groupVis.screws && ent.screws.length && screwGpu) {
+            gl.uniform1f(locS.uHighlight, 0.0);
             gl.bindBuffer(gl.ARRAY_BUFFER, screwGpu.bPos); gl.vertexAttribPointer(locS.aPos, 3, gl.FLOAT, false, 0, 0);
             gl.bindBuffer(gl.ARRAY_BUFFER, screwGpu.bNrm); gl.vertexAttribPointer(locS.aNrm, 3, gl.FLOAT, false, 0, 0);
             gl.bindBuffer(gl.ARRAY_BUFFER, screwGpu.bMat); gl.vertexAttribPointer(locS.aMat, 1, gl.FLOAT, false, 0, 0);
@@ -3159,7 +3379,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
             gl.uniform3fv(locL.uAxisN, pose.n);
             if (isSel)      gl.uniform4f(locL.uLineColor, 0.95, 0.56, 0.10, 0.95);
             else if (isHov) gl.uniform4f(locL.uLineColor, 0.98, 0.68, 0.22, 0.85);
-            else            gl.uniform4f(locL.uLineColor, 0.18, 0.12, 0.07, (state.nightMode ? 0.36 : 0.25) * pose.alpha);
+            else            gl.uniform4f(locL.uLineColor, 0.18, 0.12, 0.07, (state.nightMode ? 0.36 : 0.22) * pose.alpha);
             gl.bindBuffer(gl.ARRAY_BUFFER, ent.mesh.bLin);
             gl.enableVertexAttribArray(locL.aPos);
             gl.vertexAttribPointer(locL.aPos, 3, gl.FLOAT, false, 0, 0);
@@ -3185,7 +3405,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       requestAnimationFrame(renderFrame);
     }
 
-    // ================= 2D CNC SHEET VIEWER (WITH EXACT 4MM DOGBONES & +90° ROTATION!) =================
+    // ================= 2D CNC SHEET VIEWER =================
     const sheetCanvas = document.getElementById('sheetCanvas');
     const sCtx = sheetCanvas.getContext('2d');
     let sheetHitBoxes = [];
@@ -3230,16 +3450,15 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
           if (idx === 0) sCtx.moveTo(toX(wx), toY(wy)); else sCtx.lineTo(toX(wx), toY(wy));
         });
         sCtx.closePath();
-        const cRgb = getEntityColor(p);
+        const cRgb = getEntityColorInfo(p).rgb;
         sCtx.fillStyle = isSel
           ? 'rgba(217, 119, 6, 0.42)'
-          : `rgba(${Math.round(cRgb[0]*245)}, ${Math.round(cRgb[1]*245)}, ${Math.round(cRgb[2]*245)}, ${light ? 0.56 : 0.34})`;
+          : `rgba(${Math.round(cRgb[0]*245)}, ${Math.round(cRgb[1]*245)}, ${Math.round(cRgb[2]*245)}, ${light ? 0.62 : 0.40})`;
         sCtx.fill();
-        sCtx.strokeStyle = isSel ? '#d97706' : '#2563eb'; // Blue CUT_OUTER like Gleb PDF!
+        sCtx.strokeStyle = isSel ? '#d97706' : '#2563eb';
         sCtx.lineWidth = isSel ? 2.0 : 1.1;
         sCtx.stroke();
 
-        // Red CUT_INNER (windows, circles, and 4mm-freza dogbone slots!)
         sCtx.strokeStyle = '#dc2626';
         sCtx.lineWidth = 0.95;
         for (const hole of geom.holes2d) {
@@ -3253,14 +3472,17 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
           sCtx.fill(); sCtx.stroke();
         }
 
-        // Black/Dark Ø4 drill holes (like Gleb PDF!)
+        // Crisp Ø4 screw pilot holes on side & back panels!
         if (p.screws && p.screws.length) {
-          sCtx.fillStyle = light ? '#0f172a' : '#e2e8f0';
+          sCtx.fillStyle = '#16a34a';
+          sCtx.strokeStyle = light ? '#0f172a' : '#f8fafc';
+          sCtx.lineWidth = 0.8;
           for (const [su, sv] of p.screws) {
             const [wx, wy] = mapPt([su, sv]);
+            const cx = toX(wx), cy = toY(wy), rr = Math.max(1.9, rDrill * scale);
             sCtx.beginPath();
-            sCtx.arc(toX(wx), toY(wy), Math.max(1.4, rDrill * scale), 0, Math.PI * 2);
-            sCtx.fill();
+            sCtx.arc(cx, cy, rr, 0, Math.PI * 2);
+            sCtx.fill(); sCtx.stroke();
           }
         }
 
@@ -3272,10 +3494,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
           sCtx.fillText(p.id, toX(px0 + w2d * 0.5), toY(py0 + h2d * 0.5));
         }
 
-        sheetHitBoxes.push({
-          id: p.id,
-          x0: toX(px0), y0: toY(py0 + h2d), x1: toX(px0 + w2d), y1: toY(py0)
-        });
+        sheetHitBoxes.push({ id: p.id, x0: toX(px0), y0: toY(py0 + h2d), x1: toX(px0 + w2d), y1: toY(py0) });
       }
     }
 
@@ -3294,10 +3513,42 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
     let dragMode = null, dragOffsetXZ = [0, 0], movedDist = 0, lastPinchDist = 0;
     canvas.addEventListener('contextmenu', e => e.preventDefault());
 
-    function applyActiveSwatchToId(id) {
+    function paintSingleEntity(id, rgb, colorName, isWood) {
       if (!id) return;
-      const rgb = SWATCHES[state.activeSwatchIdx].rgb.slice();
-      customColors[id] = rgb;
+      customColors[id] = rgb.slice();
+      customColors[`WOOD:${id}`] = Boolean(isWood);
+      colorNames[id] = colorName;
+      state.themeLabel = 'Индивидуальная покраска';
+      saveColors();
+      updateSelStrip();
+      drawSheet2D();
+    }
+
+    function paintActiveZone(rgb, colorName, isWood) {
+      const z = state.paintZone;
+      if (state.brushMode && state.selectedId) {
+        paintSingleEntity(state.selectedId, rgb, colorName, isWood);
+        return;
+      }
+      if (z === 'doors_alt') {
+        const doorEnts = allEntities.filter(e => e.group === 'doors');
+        doorEnts.forEach((d, idx) => {
+          const useAlt = idx % 2 === 1;
+          customColors[d.id] = useAlt ? swById.white.rgb.slice() : rgb.slice();
+          customColors[`WOOD:${d.id}`] = useAlt ? false : Boolean(isWood);
+        });
+        colorNames['GROUP:doors'] = `${colorName} + Сканди-белый`;
+      } else {
+        // Clear per-part overrides inside that group so the whole zone takes the new color cleanly!
+        allEntities.filter(e => e.group === z).forEach(e => {
+          delete customColors[e.id];
+          delete customColors[`WOOD:${e.id}`];
+        });
+        customColors[`GROUP:${z}`] = rgb.slice();
+        customColors[`WOOD:GROUP:${z}`] = Boolean(isWood);
+        colorNames[`GROUP:${z}`] = colorName;
+      }
+      state.themeLabel = 'Индивидуальная покраска';
       saveColors();
       updateSelStrip();
       drawSheet2D();
@@ -3382,7 +3633,8 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
           if (hit) {
             if (state.brushMode) {
               selectItem(hit.id, false);
-              applyActiveSwatchToId(hit.id);
+              const sw = SWATCHES[state.activeSwatchIdx];
+              paintSingleEntity(hit.id, sw.rgb, sw.name, sw.wood);
               return;
             }
             if (hit.isDoor && state.selectedId === hit.id) {
@@ -3402,7 +3654,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       state.cam.dist = Math.max(240, Math.min(9000, state.cam.dist * Math.exp(e.deltaY * 0.0011)));
     }, { passive: false });
 
-    // ================= 6 HOUSE VARIANTS CARDS & PARAMETRIC CONTROLS =================
+    // ================= 6 HOUSE VARIANTS & PARAMETRIC CONTROLS =================
     let paramRaf = 0;
     function scheduleRebuild(reframeCamera = false) {
       if (paramRaf) cancelAnimationFrame(paramRaf);
@@ -3433,8 +3685,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
           </div>
         `;
         card.addEventListener('click', () => {
-          const keepT = cadParams.T; // Keep user's chosen plywood thickness (default 12mm)!
-          const keepDf = cadParams.Df;
+          const keepT = cadParams.T, keepDf = cadParams.Df;
           Object.assign(cadParams, { variant: v.id, ...v.defaults, T: keepT, Df: keepDf });
           renderVariantCards();
           syncParamControlsUI();
@@ -3478,17 +3729,9 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       });
     }
 
-    document.getElementById('btnToggleCab').addEventListener('click', () => {
-      cadParams.hasCab = !cadParams.hasCab;
-      syncParamControlsUI();
-      scheduleRebuild(false);
-    });
-    document.querySelectorAll('.win-pill').forEach(b => b.addEventListener('click', () => {
-      cadParams.winStyle = b.dataset.win; syncParamControlsUI(); scheduleRebuild(false);
-    }));
-    document.querySelectorAll('.crest-pill').forEach(b => b.addEventListener('click', () => {
-      cadParams.crest = b.dataset.crest; syncParamControlsUI(); scheduleRebuild(false);
-    }));
+    document.getElementById('btnToggleCab').addEventListener('click', () => { cadParams.hasCab = !cadParams.hasCab; syncParamControlsUI(); scheduleRebuild(); });
+    document.querySelectorAll('.win-pill').forEach(b => b.addEventListener('click', () => { cadParams.winStyle = b.dataset.win; syncParamControlsUI(); scheduleRebuild(); }));
+    document.querySelectorAll('.crest-pill').forEach(b => b.addEventListener('click', () => { cadParams.crest = b.dataset.crest; syncParamControlsUI(); scheduleRebuild(); }));
 
     document.getElementById('slParamT').addEventListener('input', e => { cadParams.T = +Number(e.target.value).toFixed(1); syncParamControlsUI(); scheduleRebuild(); });
     document.getElementById('slParamW').addEventListener('input', e => { cadParams.W = Math.round(Number(e.target.value)); syncParamControlsUI(); scheduleRebuild(); });
@@ -3498,12 +3741,8 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
     document.getElementById('selSheetFmt').addEventListener('change', e => { cadParams.sheetSize = Number(e.target.value); scheduleRebuild(); });
     document.getElementById('chkHingeD35').addEventListener('change', () => scheduleRebuild());
 
-    document.querySelectorAll('.pt-pill').forEach(b => b.addEventListener('click', () => {
-      cadParams.T = Number(b.dataset.pt); syncParamControlsUI(); scheduleRebuild();
-    }));
-    document.querySelectorAll('.df-pill').forEach(b => b.addEventListener('click', () => {
-      cadParams.Df = Number(b.dataset.df); syncParamControlsUI(); scheduleRebuild();
-    }));
+    document.querySelectorAll('.pt-pill').forEach(b => b.addEventListener('click', () => { cadParams.T = Number(b.dataset.pt); syncParamControlsUI(); scheduleRebuild(); }));
+    document.querySelectorAll('.df-pill').forEach(b => b.addEventListener('click', () => { cadParams.Df = Number(b.dataset.df); syncParamControlsUI(); scheduleRebuild(); }));
 
     document.getElementById('btnResetVariant').addEventListener('click', () => {
       const v = HOUSE_VARIANTS.find(x => x.id === cadParams.variant) || HOUSE_VARIANTS[0];
@@ -3516,9 +3755,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
     function uint8ToBase64(u8) {
       let bin = '';
       const chunk = 0x8000;
-      for (let i = 0; i < u8.length; i += chunk) {
-        bin += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
-      }
+      for (let i = 0; i < u8.length; i += chunk) bin += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
       return btoa(bin);
     }
 
@@ -3526,9 +3763,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       const isOpaqueIframe = (typeof window !== 'undefined') &&
         (window.origin === 'null' || !window.origin || location.protocol === 'about:' || location.protocol === 'data:');
       const a = document.createElement('a');
-      a.style.display = 'none';
-      a.download = filename;
-      a.rel = 'noopener';
+      a.style.display = 'none'; a.download = filename; a.rel = 'noopener';
 
       if (isOpaqueIframe && u8.byteLength <= 1800000 && typeof btoa === 'function') {
         a.href = 'data:application/octet-stream;base64,' + uint8ToBase64(u8);
@@ -3536,7 +3771,6 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
         setTimeout(() => a.remove(), 2000);
         return;
       }
-
       const blob = new Blob([u8], { type: 'application/octet-stream' });
       const url = URL.createObjectURL(blob);
       a.href = url;
@@ -3547,11 +3781,11 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
 
     function downloadCurrentDXF() {
       const withHinges = document.getElementById('chkHingeD35').checked;
-      const dxfText = exportGlebDXF(currentScene, DXF_AC1024_SKELETON, withHinges);
+      const drillsInner = document.getElementById('chkDrillsInner').checked;
+      const dxfText = exportGlebDXF(currentScene, DXF_AC1024_SKELETON, withHinges, drillsInner);
       const u8 = new TextEncoder().encode(dxfText);
       const p = currentScene.params;
-      const fname = `${p.variant}_${p.W}x${p.H}x${p.D}_fanera${p.T}mm_freza${p.Df}mm.dxf`;
-      triggerDownloadBytes(u8, fname);
+      triggerDownloadBytes(u8, `${p.variant}_${p.W}x${p.H}x${p.D}_fanera${p.T}mm_freza${p.Df}mm.dxf`);
     }
 
     ['btnTopDxf','btnExportDxfQuick','btnExportDxfMain','btnDxfFrom2d','btnDxfFromSpec'].forEach(id => {
@@ -3562,17 +3796,246 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       const list = [];
       for (const ent of allEntities) {
         const pose = computeEntityPose(ent);
-        if (pose.visible) list.push([ent, pose, getEntityColor(ent)]);
+        if (pose.visible) list.push([ent, pose, getEntityColorInfo(ent).rgb]);
       }
       const p = currentScene.params;
-      const glb = exportBinaryGLB(list, p.W);
-      triggerDownloadBytes(new Uint8Array(glb), `${p.variant}_3D_AR_${p.W}x${p.H}x${p.D}.glb`);
+      triggerDownloadBytes(new Uint8Array(exportBinaryGLB(list, p.W)), `${p.variant}_3D_AR_${p.W}x${p.H}x${p.D}.glb`);
     });
 
-    // ================= TABS, CAMERA, ASSEMBLY, SCENE & PAINT CONTROLS =================
+    // ================= FASHIONABLE PAINT STUDIO CONTROLS =================
+    function setGroupSwatch(grp, sw) {
+      customColors[`GROUP:${grp}`] = sw.rgb.slice();
+      customColors[`WOOD:GROUP:${grp}`] = sw.wood;
+      colorNames[`GROUP:${grp}`] = sw.name;
+    }
+
+    function applyThemePreset(th) {
+      customColors = {};
+      colorNames = {};
+      if (th === 'birch') {
+        state.themeLabel = 'Натуральная берёза (Масло-воск)';
+      } else if (th === 'gleb') {
+        state.themeLabel = 'Рыцарский Замок Глеба';
+        setGroupSwatch('stand', swById.oak);
+        setGroupSwatch('castle_walls', swById.white);
+        setGroupSwatch('floors', swById.birch);
+        setGroupSwatch('parapets', swById.fjord);
+        setGroupSwatch('doors', swById.fjord);
+        customColors['DOLL'] = swById.honey.rgb.slice();
+      } else if (th === 'scandi') {
+        state.themeLabel = 'Сканди Шалфей & Берёза';
+        setGroupSwatch('stand', swById.white);
+        setGroupSwatch('castle_walls', swById.white);
+        setGroupSwatch('floors', swById.birch);
+        setGroupSwatch('parapets', swById.sage);
+        setGroupSwatch('doors', swById.sage);
+        customColors['DOLL'] = swById.terracotta.rgb.slice();
+      } else if (th === 'dustyrose') {
+        state.themeLabel = 'Пыльная роза & Кашемир';
+        setGroupSwatch('stand', swById.cashmere);
+        setGroupSwatch('castle_walls', swById.white);
+        setGroupSwatch('floors', swById.cashmere);
+        setGroupSwatch('parapets', swById.dustyrose);
+        allEntities.filter(e => e.group === 'doors').forEach((d, idx) => {
+          const sw = idx % 2 === 0 ? swById.dustyrose : swById.white;
+          customColors[d.id] = sw.rgb.slice(); customColors[`WOOD:${d.id}`] = false;
+        });
+        colorNames['GROUP:doors'] = 'Пыльная роза + Белый';
+        customColors['DOLL'] = swById.dustyrose.rgb.slice();
+      } else if (th === 'cloud') {
+        state.themeLabel = 'Облако и Небо';
+        setGroupSwatch('stand', swById.white);
+        setGroupSwatch('castle_walls', swById.white);
+        setGroupSwatch('floors', swById.birch);
+        setGroupSwatch('parapets', swById.sky);
+        allEntities.filter(e => e.group === 'doors').forEach((d, idx) => {
+          const sw = idx % 2 === 0 ? swById.sky : swById.cashmere;
+          customColors[d.id] = sw.rgb.slice(); customColors[`WOOD:${d.id}`] = false;
+        });
+        colorNames['GROUP:doors'] = 'Небесно-голубой + Кашемир';
+        customColors['DOLL'] = swById.fjord.rgb.slice();
+      } else if (th === 'boho') {
+        state.themeLabel = 'Бохо Терракота & Олива';
+        setGroupSwatch('stand', swById.cashmere);
+        setGroupSwatch('castle_walls', swById.cashmere);
+        setGroupSwatch('floors', swById.oak);
+        setGroupSwatch('parapets', swById.terracotta);
+        allEntities.filter(e => e.group === 'doors').forEach((d, idx) => {
+          const sw = idx % 2 === 0 ? swById.olive : swById.honey;
+          customColors[d.id] = sw.rgb.slice(); customColors[`WOOD:${d.id}`] = false;
+        });
+        colorNames['GROUP:doors'] = 'Олива + Мёд';
+        customColors['DOLL'] = swById.terracotta.rgb.slice();
+      } else if (th === 'barnhouse') {
+        state.themeLabel = 'Модерн Графит + Дуб';
+        setGroupSwatch('stand', swById.oak);
+        setGroupSwatch('castle_walls', swById.white);
+        setGroupSwatch('floors', swById.oak);
+        setGroupSwatch('parapets', swById.graphite);
+        setGroupSwatch('doors', swById.graphite);
+        customColors['DOLL'] = swById.honey.rgb.slice();
+      } else if (th === 'pastelmix') {
+        state.themeLabel = 'Пастель-Микс (разноцветный)';
+        setGroupSwatch('stand', swById.white);
+        setGroupSwatch('castle_walls', swById.white);
+        setGroupSwatch('parapets', swById.lavender);
+        const pal = [swById.sage, swById.peach, swById.sky, swById.dustyrose, swById.lavender, swById.honey];
+        allEntities.filter(e => e.group === 'doors').forEach((d, idx) => {
+          customColors[d.id] = pal[idx % pal.length].rgb.slice(); customColors[`WOOD:${d.id}`] = false;
+        });
+        allEntities.filter(e => e.group === 'floors').forEach((f, idx) => {
+          customColors[f.id] = pal[(idx + 2) % pal.length].rgb.slice(); customColors[`WOOD:${f.id}`] = false;
+        });
+        colorNames['GROUP:doors'] = 'Пастельный микс';
+        colorNames['GROUP:floors'] = 'Пастельный микс';
+      }
+      saveColors();
+      updateSelStrip();
+      drawSheet2D();
+    }
+
+    document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => applyThemePreset(b.dataset.theme)));
+    document.getElementById('btnResetColors').addEventListener('click', () => applyThemePreset('birch'));
+
+    function syncPaintZoneUI() {
+      document.querySelectorAll('.pzone-btn').forEach(b => {
+        const act = !state.brushMode && b.dataset.pzone === state.paintZone;
+        b.className = 'pzone-btn px-1.5 py-1 rounded-lg border truncate transition ' +
+          (act ? 'border-[var(--primary)] bg-[var(--primary)]/15 font-semibold' : 'border-[var(--card-border)]');
+      });
+      const btnBrush = document.getElementById('btnBrushMode');
+      btnBrush.style.borderColor = state.brushMode ? 'var(--primary)' : 'var(--card-border)';
+      btnBrush.style.background = state.brushMode ? 'var(--primary)' : '';
+      btnBrush.style.color = state.brushMode ? 'var(--primary-foreground)' : '';
+      btnBrush.textContent = state.brushMode
+        ? '🖌 Режим кисти АКТИВЕН: кликайте по деталям в 3D'
+        : '🖌 Или включите кисть: красить по 1 детали кликом в 3D';
+      canvas.style.cursor = state.brushMode ? 'crosshair' : 'grab';
+    }
+
+    document.querySelectorAll('.pzone-btn').forEach(b => b.addEventListener('click', () => {
+      state.brushMode = false;
+      state.paintZone = b.dataset.pzone;
+      syncPaintZoneUI();
+    }));
+
+    document.getElementById('btnBrushMode').addEventListener('click', () => {
+      state.brushMode = !state.brushMode;
+      syncPaintZoneUI();
+    });
+
+    function renderSwatches() {
+      const wrap = document.getElementById('swatchGrid');
+      wrap.innerHTML = '';
+      SWATCHES.forEach((sw, idx) => {
+        const b = document.createElement('button');
+        const act = idx === state.activeSwatchIdx;
+        b.className = 'h-7 rounded-lg border-2 transition transform ' + (act ? 'scale-110 shadow-sm' : 'opacity-90 hover:opacity-100');
+        b.style.backgroundColor = sw.hex;
+        b.style.borderColor = act ? 'var(--foreground)' : 'var(--border)';
+        b.title = sw.name;
+        b.addEventListener('click', () => {
+          state.activeSwatchIdx = idx;
+          document.getElementById('lblActiveColor').textContent = sw.name;
+          document.getElementById('customColorPicker').value = sw.hex;
+          renderSwatches();
+          if (!state.brushMode) paintActiveZone(sw.rgb, sw.name, sw.wood);
+        });
+        wrap.appendChild(b);
+      });
+    }
+    renderSwatches();
+
+    document.getElementById('customColorPicker').addEventListener('input', e => {
+      const hex = e.target.value;
+      const rgb = hexToRgb01(hex);
+      document.getElementById('lblActiveColor').textContent = `Свой цвет ${hex.toUpperCase()}`;
+      paintActiveZone(rgb, hex.toUpperCase(), false);
+    });
+
+    document.getElementById('btnNaturalEdges').addEventListener('click', e => {
+      state.naturalEdges = !state.naturalEdges;
+      e.currentTarget.textContent = state.naturalEdges ? 'Торцы: Натур. срез' : 'Торцы: В цвет эмали';
+      e.currentTarget.style.borderColor = state.naturalEdges ? 'var(--primary)' : 'var(--card-border)';
+    });
+
+    document.getElementById('hudBtnPaint').addEventListener('click', () => {
+      const sw = SWATCHES[state.activeSwatchIdx];
+      paintSingleEntity(state.selectedId, sw.rgb, sw.name, sw.wood);
+    });
+
+    // ================= ORDER MODAL TIED TO 89779662521 =================
+    function buildOrderText() {
+      const p = currentScene.params, st = currentScene.stats;
+      const custName = document.getElementById('inpOrderName').value.trim();
+      const custNote = document.getElementById('inpOrderNote').value.trim();
+      const wallsCol = colorNames['GROUP:castle_walls'] || 'Натуральная берёза';
+      const roofCol  = colorNames['GROUP:parapets']     || 'Натуральная берёза';
+      const doorsCol = colorNames['GROUP:doors']        || 'Натуральная берёза';
+      const lines = [
+        'Здравствуйте! Хочу заказать детский домик из 3D-конструктора:',
+        `• Модель: ${currentScene.variant.name}`,
+        `• Размеры (Ш×В×Г): ${p.W} × ${p.H} × ${p.D} мм`,
+        `• Фанера: ${p.T.toFixed(1)} мм (${st.sheetCount} л. ${p.sheetSide}×${p.sheetSide}), ${p.hasCab ? 'с нижней тумбой и дверцами' : 'без закрытой тумбы'}`,
+        `• Покраска: ${state.themeLabel} (Стены: ${wallsCol}, Крыша/Зубцы: ${roofCol}, Дверцы: ${doorsCol}, ${state.naturalEdges ? 'торцы натуральный срез' : 'торцы окрашены'})`
+      ];
+      if (custName) lines.push(`• Имя: ${custName}`);
+      if (custNote) lines.push(`• Пожелания: ${custNote}`);
+      return lines.join('\n');
+    }
+
+    function syncOrderModalLinks() {
+      const p = currentScene.params, st = currentScene.stats;
+      const wallsCol = colorNames['GROUP:castle_walls'] || 'Натуральная берёза';
+      const roofCol  = colorNames['GROUP:parapets']     || 'Натуральная берёза';
+      const doorsCol = colorNames['GROUP:doors']        || 'Натуральная берёза';
+      document.getElementById('orderSummaryCard').innerHTML =
+        `<div><strong>Модель:</strong> ${currentScene.variant.icon} ${currentScene.variant.name}</div>` +
+        `<div><strong>Габариты:</strong> ${p.W} × ${p.H} × ${p.D} мм (${p.hasCab ? 'с тумбой' : 'без тумбы'})</div>` +
+        `<div><strong>Материал:</strong> Фанера ${p.T.toFixed(1)} мм (${st.sheetCount} л., ${st.partCount} дет., вес ~${st.weightKg} кг)</div>` +
+        `<div><strong>Покраска:</strong> Стены — ${wallsCol} • Крыша — ${roofCol} • Дверцы — ${doorsCol}</div>`;
+
+      const enc = encodeURIComponent(buildOrderText());
+      document.getElementById('lnkOrderWa').href  = `https://wa.me/${ORDER_PHONE_INTL}?text=${enc}`;
+      document.getElementById('lnkOrderSms').href = `sms:+${ORDER_PHONE_INTL}?&body=${enc}`;
+      document.getElementById('lnkOrderTg').href  = `https://t.me/+${ORDER_PHONE_INTL}`;
+    }
+
+    function openOrderModal() {
+      syncOrderModalLinks();
+      document.getElementById('orderModal').classList.remove('hidden');
+    }
+    function closeOrderModal() {
+      document.getElementById('orderModal').classList.add('hidden');
+    }
+
+    ['btnOrderTop', 'btnOrderBottom', 'btnOrderFromSpec'].forEach(id => {
+      document.getElementById(id).addEventListener('click', openOrderModal);
+    });
+    document.getElementById('btnCloseOrder').addEventListener('click', closeOrderModal);
+    document.getElementById('orderModal').addEventListener('click', e => {
+      if (e.target.id === 'orderModal') closeOrderModal();
+    });
+    document.getElementById('inpOrderName').addEventListener('input', syncOrderModalLinks);
+    document.getElementById('inpOrderNote').addEventListener('input', syncOrderModalLinks);
+
+    function copyTextSafe(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+    }
+    document.getElementById('lnkOrderTg').addEventListener('click', () => copyTextSafe(buildOrderText()));
+    document.getElementById('btnCopyOrder').addEventListener('click', e => {
+      copyTextSafe(buildOrderText() + `\nТел. мастера: ${ORDER_PHONE_DISPLAY}`);
+      const btn = e.currentTarget;
+      btn.innerHTML = '<span>✓ Заказ скопирован!</span>';
+      setTimeout(() => { btn.innerHTML = '<span>📋 Скопировать заказ</span>'; }, 2200);
+    });
+
+    // ================= TABS, CAMERA (WITH SIDE SCREW VIEWS!), ASSEMBLY & SCENE =================
     function switchControlTab(tabName) {
       state.activeControlTab = tabName;
-      ['houses', 'size', 'build', 'scene', 'paint'].forEach(t => {
+      ['houses', 'paint', 'size', 'build', 'scene'].forEach(t => {
         document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tabName);
       });
       document.querySelectorAll('.ctab-btn').forEach(btn => {
@@ -3592,7 +4055,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
         : 'lg:col-span-8 flex flex-col gap-1.5 min-w-0 min-h-0';
       document.getElementById('canvasWrap').className = state.zenMode
         ? 'relative w-full h-[76vh] lg:h-auto lg:flex-1 min-h-[340px]'
-        : 'relative w-full h-[45vh] sm:h-[53vh] lg:h-auto lg:flex-1 min-h-[245px]';
+        : 'relative w-full h-[44vh] sm:h-[52vh] lg:h-auto lg:flex-1 min-h-[235px]';
       btnZen.style.borderColor = state.zenMode ? 'var(--primary)' : 'var(--card-border)';
     });
 
@@ -3600,13 +4063,13 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       const { W, H, D } = currentScene.params;
       const baseD = Math.max(2200, Math.max(W * 1.68, H * 1.32));
       const map = {
-        iso:     { yaw: 0.30, pitch: 0.18, dist: baseD,        target: [W*0.5, H*0.49, D*0.50] },
-        front:   { yaw: 0.0,  pitch: 0.06, dist: baseD * 0.91, target: [W*0.5, H*0.50, D*0.50] },
-        floor1:  { yaw: 0.0,  pitch: 0.13, dist: baseD * 0.56, target: [W*0.5, H*0.36, D*0.54] },
-        floor2:  { yaw: 0.0,  pitch: 0.13, dist: baseD * 0.56, target: [W*0.5, H*0.58, D*0.54] },
-        top:     { yaw: 0.16, pitch: 0.22, dist: baseD * 0.54, target: [W*0.5, H*0.77, D*0.52] },
-        back:    { yaw: Math.PI - 0.25, pitch: 0.18, dist: baseD, target: [W*0.5, H*0.48, D*0.25] },
-        cabinet: { yaw: 0.22, pitch: 0.16, dist: baseD * 0.62, target: [W*0.5, H*0.18, D*0.60] }
+        iso:     { yaw: 0.34,  pitch: 0.18, dist: baseD,        target: [W*0.5, H*0.49, D*0.50] },
+        front:   { yaw: 0.0,   pitch: 0.06, dist: baseD * 0.91, target: [W*0.5, H*0.50, D*0.50] },
+        sideL:   { yaw: -1.32, pitch: 0.12, dist: baseD * 0.86, target: [W*0.18, H*0.47, D*0.50] },
+        sideR:   { yaw: 1.32,  pitch: 0.12, dist: baseD * 0.86, target: [W*0.82, H*0.47, D*0.50] },
+        back:    { yaw: Math.PI - 0.18, pitch: 0.14, dist: baseD * 0.95, target: [W*0.5, H*0.49, D*0.25] },
+        floor1:  { yaw: 0.0,   pitch: 0.13, dist: baseD * 0.56, target: [W*0.5, H*0.46, D*0.54] },
+        cabinet: { yaw: 0.24,  pitch: 0.16, dist: baseD * 0.62, target: [W*0.5, H*0.18, D*0.60] }
       };
       const p = map[name];
       if (p) {
@@ -3616,17 +4079,24 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
     }
     document.querySelectorAll('.cam-btn').forEach(b => b.addEventListener('click', () => applyCameraPreset(b.dataset.cam)));
 
-    // Selection & Isolate
+    document.getElementById('btnScrewsToggle').addEventListener('click', e => {
+      state.groupVis.screws = !state.groupVis.screws;
+      e.currentTarget.style.borderColor = state.groupVis.screws ? 'var(--primary)' : 'var(--card-border)';
+      e.currentTarget.style.opacity = state.groupVis.screws ? '1' : '0.5';
+      renderGroupFilters();
+    });
+
     function updateSelStrip() {
       const strip = document.getElementById('selStrip');
       if (!state.selectedId || !entityById[state.selectedId]) { strip.classList.add('hidden'); return; }
       const ent = entityById[state.selectedId];
       strip.classList.remove('hidden');
-      document.getElementById('hudSwatch').style.backgroundColor = rgbToCss(getEntityColor(ent));
+      document.getElementById('hudSwatch').style.backgroundColor = rgbToCss(getEntityColorInfo(ent).rgb);
       document.getElementById('hudCode').textContent = ent.id === 'DOLL' ? 'ФИГУРКА' : ent.id;
       document.getElementById('hudName').textContent = ent.ru;
+      const scTxt = ent.screws && ent.screws.length ? ` • 🔩${ent.screws.length}` : '';
       document.getElementById('hudMeta').textContent = ent.sheet
-        ? `${ent.dims[0]}×${ent.dims[1]}×${ent.dims[2]} мм • Лист ${ent.sheet}`
+        ? `${ent.dims[0]}×${ent.dims[1]}×${ent.dims[2]} мм • Л${ent.sheet}${scTxt}`
         : `${dollState.heightCm} см`;
       document.getElementById('hudBtnSheet').classList.toggle('hidden', !ent.sheet);
       document.getElementById('hudBtnIso').textContent = state.isolatedId === ent.id ? 'Весь дом' : 'Крупно';
@@ -3667,7 +4137,6 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
     document.getElementById('hudBtnClose').addEventListener('click', () => selectItem(null, false));
     document.getElementById('hudBtnIso').addEventListener('click', () => toggleIsolate(state.selectedId));
     document.getElementById('btnIsolate').addEventListener('click', () => toggleIsolate(null));
-    document.getElementById('hudBtnPaint').addEventListener('click', () => applyActiveSwatchToId(state.selectedId));
     document.getElementById('hudBtnSheet').addEventListener('click', () => {
       if (state.selectedId && entityById[state.selectedId]?.sheet) {
         state.activeSheet = entityById[state.selectedId].sheet;
@@ -3730,7 +4199,6 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       document.getElementById('lblExplode').textContent = `${e.target.value}%`;
     });
 
-    // Group Filters & Parts Search
     function renderGroupFilters() {
       const el = document.getElementById('groupFilters');
       el.innerHTML = '';
@@ -3744,6 +4212,11 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
         b.addEventListener('click', () => {
           state.groupVis[g.key] = !state.groupVis[g.key];
           if (g.key === 'doll') syncDollBtn();
+          if (g.key === 'screws') {
+            const sb = document.getElementById('btnScrewsToggle');
+            sb.style.borderColor = state.groupVis.screws ? 'var(--primary)' : 'var(--card-border)';
+            sb.style.opacity = state.groupVis.screws ? '1' : '0.5';
+          }
           renderGroupFilters();
         });
         el.appendChild(b);
@@ -3759,14 +4232,15 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
         const row = document.createElement('button');
         row.className = 'w-full flex items-center justify-between gap-2 px-2 py-1 rounded-lg border text-left transition';
         row.style.borderColor = state.selectedId === ent.id ? 'var(--primary)' : 'var(--card-border)';
-        row.innerHTML = `<span class="min-w-0 truncate"><strong class="font-mono mr-1.5">${ent.id}</strong><span class="text-[var(--muted-foreground)]">${ent.ru}</span></span><span class="font-mono text-[var(--muted-foreground)] shrink-0">Л${ent.sheet}</span>`;
+        const sc = ent.screws.length ? `🔩${ent.screws.length} • ` : '';
+        row.innerHTML = `<span class="min-w-0 truncate"><strong class="font-mono mr-1.5">${ent.id}</strong><span class="text-[var(--muted-foreground)]">${ent.ru}</span></span><span class="font-mono text-[var(--muted-foreground)] shrink-0">${sc}Л${ent.sheet}</span>`;
         row.addEventListener('click', () => selectItem(ent.id, true));
         wrap.appendChild(row);
       });
     }
     document.getElementById('partSearch').addEventListener('input', renderPartsList);
 
-    // Scene Controls (Doll, Doors, Cutaway, Nightlight, LED, Wireframe)
+    // Scene Controls
     function syncRoomDropdown() {
       const sel = document.getElementById('selRoom');
       sel.innerHTML = '';
@@ -3794,10 +4268,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
         ? 'px-2 py-0.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
         : 'px-2 py-0.5 rounded-md border border-[var(--card-border)] text-[var(--muted-foreground)] font-medium';
     }
-    document.getElementById('btnToggleDoll').addEventListener('click', () => {
-      state.groupVis.doll = !state.groupVis.doll;
-      syncDollBtn(); renderGroupFilters();
-    });
+    document.getElementById('btnToggleDoll').addEventListener('click', () => { state.groupVis.doll = !state.groupVis.doll; syncDollBtn(); renderGroupFilters(); });
     function setDollH(cm) {
       dollState.heightCm = Math.max(10, Math.min(35, Math.round(cm)));
       document.getElementById('slDollH').value = dollState.heightCm;
@@ -3807,8 +4278,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
         b.style.borderColor = m ? 'var(--primary)' : 'var(--card-border)';
         b.style.fontWeight = m ? '700' : '400';
       });
-      rebuildDollMesh();
-      updateSelStrip();
+      rebuildDollMesh(); updateSelStrip();
     }
     document.getElementById('slDollH').addEventListener('input', e => setDollH(Number(e.target.value)));
     document.querySelectorAll('.dh-pill').forEach(b => b.addEventListener('click', () => {
@@ -3847,7 +4317,6 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       btnNight.style.background = state.nightMode ? 'var(--primary)' : '';
       btnNight.style.color = state.nightMode ? 'var(--primary-foreground)' : '';
       btnNightPanel.style.borderColor = state.nightMode ? 'var(--primary)' : 'var(--card-border)';
-      btnNightPanel.innerHTML = `<span>🌙</span><span class="truncate">Ночник: ${state.nightMode ? 'Вкл' : 'Выкл'}</span>`;
     }
     btnNight.addEventListener('click', toggleNight);
     btnNightPanel.addEventListener('click', toggleNight);
@@ -3864,71 +4333,6 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
     document.getElementById('btnWireHarness').addEventListener('click', e => {
       state.wireHarnessOn = !state.wireHarnessOn;
       e.currentTarget.style.borderColor = state.wireHarnessOn ? 'var(--primary)' : 'var(--card-border)';
-      e.currentTarget.innerHTML = `<span>⚡</span><span class="truncate">${state.wireHarnessOn ? 'Кабель: Вкл' : 'Кабель Ø16'}</span>`;
-    });
-
-    // Paint Studio
-    const swatchGridEl = document.getElementById('swatchGrid');
-    function renderSwatches() {
-      swatchGridEl.innerHTML = '';
-      SWATCHES.forEach((sw, idx) => {
-        const b = document.createElement('button');
-        const act = idx === state.activeSwatchIdx;
-        b.className = 'h-8 rounded-lg border-2 transition transform ' + (act ? 'scale-105 shadow-sm' : 'opacity-85 hover:opacity-100');
-        b.style.backgroundColor = sw.hex;
-        b.style.borderColor = act ? 'var(--foreground)' : 'var(--border)';
-        b.title = sw.name;
-        b.addEventListener('click', () => {
-          state.activeSwatchIdx = idx;
-          document.getElementById('lblActiveColor').textContent = sw.name;
-          renderSwatches();
-        });
-        swatchGridEl.appendChild(b);
-      });
-    }
-    renderSwatches();
-
-    const btnBrushMode = document.getElementById('btnBrushMode');
-    btnBrushMode.addEventListener('click', () => {
-      state.brushMode = !state.brushMode;
-      btnBrushMode.style.borderColor = state.brushMode ? 'var(--primary)' : 'var(--card-border)';
-      btnBrushMode.style.background = state.brushMode ? 'var(--primary)' : '';
-      btnBrushMode.style.color = state.brushMode ? 'var(--primary-foreground)' : '';
-      btnBrushMode.textContent = `🖌 Кисть по клику в 3D: ${state.brushMode ? 'Вкл' : 'Выкл'}`;
-      canvas.style.cursor = state.brushMode ? 'crosshair' : 'grab';
-    });
-    document.getElementById('btnPaintSelected').addEventListener('click', () => applyActiveSwatchToId(state.selectedId || 'BACK'));
-
-    const swById = Object.fromEntries(SWATCHES.map(s => [s.id, s.rgb]));
-    document.querySelectorAll('.theme-btn').forEach(btn => btn.addEventListener('click', () => {
-      const th = btn.dataset.theme;
-      customColors = {};
-      if (th === 'gleb') {
-        customColors['GROUP:stand'] = swById.oak;
-        customColors['GROUP:castle_walls'] = swById.ivory;
-        customColors['GROUP:floors'] = swById.birch;
-        customColors['GROUP:parapets'] = swById.royal;
-        customColors['GROUP:doors'] = swById.royal;
-        customColors['DOLL'] = swById.honey;
-      } else if (th === 'scandi') {
-        customColors['GROUP:stand'] = swById.ivory;
-        customColors['GROUP:castle_walls'] = swById.ivory;
-        customColors['GROUP:floors'] = swById.birch;
-        customColors['GROUP:parapets'] = swById.mint;
-        customColors['GROUP:doors'] = swById.mint;
-        customColors['DOLL'] = swById.terracotta;
-      } else if (th === 'fairy') {
-        customColors['GROUP:stand'] = swById.ivory;
-        customColors['GROUP:castle_walls'] = swById.ivory;
-        customColors['GROUP:floors'] = swById.birch;
-        customColors['GROUP:parapets'] = swById.rose;
-        customColors['GROUP:doors'] = swById.lavender;
-        customColors['DOLL'] = swById.rose;
-      }
-      saveColors(); updateSelStrip(); drawSheet2D();
-    }));
-    document.getElementById('btnResetColors').addEventListener('click', () => {
-      customColors = {}; saveColors(); updateSelStrip(); drawSheet2D();
     });
 
     // ================= 2D SHEET TABS & BOM SPECIFICATION VIEW =================
@@ -3957,11 +4361,11 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       const p = currentScene.params, st = currentScene.stats;
       document.getElementById('specHeaderTitle').textContent = `${currentScene.variant.icon} ${currentScene.variant.name} — Спецификация ЧПУ`;
       document.getElementById('specSubTitle').textContent =
-        `Габариты ${p.W}×${p.H}×${p.D} мм • Вся фанера ${p.T.toFixed(1)} мм • Фреза ${p.Df} мм`;
+        `Габариты ${p.W}×${p.H}×${p.D} мм • Вся фанера ${p.T.toFixed(1)} мм • Фреза ${p.Df} мм • Заказ: ${ORDER_PHONE_DISPLAY}`;
       document.getElementById('cncParamBox').innerHTML =
         `<div>• <strong>Материал:</strong> Фанера ${p.T.toFixed(1)} мм — <strong>${st.sheetCount} л.</strong> (${p.sheetSide}×${p.sheetSide} мм), площадь деталей ${st.areaM2} м², вес ~${st.weightKg} кг</div>` +
-        `<div>• <strong>Инструмент:</strong> Концевая фреза <strong>Ø${p.Df} мм</strong> в один установ: одиночные пазы <strong>${(p.T+p.clr).toFixed(2)} мм</strong>, угловые зарезы <strong>dogbone r=${p.rDog} мм</strong>, сквозная присадка под стяжку/саморез <strong>Ø${p.Df} мм</strong></div>` +
-        `<div>• <strong>Слои в .DXF:</strong> <span class="text-blue-500">CUT_OUTER</span> (снаружи контура), <span class="text-red-500">CUT_INNER</span> (внутри контура, окна и пазы), SVERLO_D3_SKVOZ (присадка Ø${p.Df}), SHEET (рамка листа), PODPISI • Длина реза: <strong>~${st.cutMeters} м</strong></div>`;
+        `<div>• <strong>Инструмент и крепёж:</strong> Фреза <strong>Ø${p.Df} мм</strong> в один установ: пазы <strong>${(p.T+p.clr).toFixed(2)} мм</strong> (dogbone r=${p.rDog} мм), сквозные отверстия под саморезы/конфирматы по бокам (S_SIDE, W1..W4, крыша) и сзади (BACK): <strong>${st.screwCount} шт. (Ø${p.Df} мм)</strong></div>` +
+        `<div>• <strong>Длина реза:</strong> ~${st.cutMeters} м • Телефон для заказа готового домика: <strong>${ORDER_PHONE_DISPLAY}</strong></div>`;
 
       const tbody = document.getElementById('bomTableBody');
       tbody.innerHTML = '';
@@ -3975,8 +4379,8 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
           <td class="py-1.5 px-2.5"><input type="checkbox" ${checked ? 'checked' : ''} class="accent-[var(--primary)] w-4 h-4 cursor-pointer" /></td>
           <td class="py-1.5 px-2.5 font-mono font-semibold text-[var(--primary)]">${pt.id}</td>
           <td class="py-1.5 px-2.5 ${checked ? 'line-through opacity-65' : ''}">${pt.ru}</td>
-          <td class="py-1.5 px-2.5 font-mono">${Math.round(sh.w)} × ${Math.round(sh.h)}</td>
-          <td class="py-1.5 px-2.5 font-mono">${p.T.toFixed(1)} мм</td>
+          <td class="py-1.5 px-2.5 font-mono">${Math.round(sh.w)} × ${Math.round(sh.h)} × ${p.T.toFixed(1)}</td>
+          <td class="py-1.5 px-2.5 font-mono">${pt.screws.length ? pt.screws.length + ' шт.' : '—'}</td>
           <td class="py-1.5 px-2.5 font-mono">Лист ${pt.sheet}</td>
         `;
         tr.querySelector('input').addEventListener('change', e => {
@@ -4001,8 +4405,8 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
         if (!btn) return;
         const prefix = k === 'split' ? 'hidden xl:inline-flex ' : '';
         btn.className = prefix + (k === mode
-          ? 'px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition'
-          : 'px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition');
+          ? 'px-2 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition'
+          : 'px-2 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition');
       });
       document.getElementById('card3d').classList.toggle('hidden', mode !== '3d' && mode !== 'split');
       const card2d = document.getElementById('card2d');
@@ -4010,7 +4414,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       card2d.classList.toggle('flex', mode === '2d' || mode === 'split');
       const cardSpec = document.getElementById('cardSpec');
       cardSpec.classList.toggle('hidden', mode !== 'spec');
-      cardSpec.classList.toggle('flex', mode === 'spec');
+      cardSpec.classList.toggle('flex', mode !== 'spec');
       if (mode === '2d' || mode === 'split') setTimeout(drawSheet2D, 20);
       if (mode === 'spec') renderSpecView();
     }
@@ -4022,6 +4426,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
     // Bootstrap!
     renderVariantCards();
     syncParamControlsUI();
+    syncPaintZoneUI();
     rebuildDollMesh();
     applySceneData(currentScene);
     syncAssemblyUI();
