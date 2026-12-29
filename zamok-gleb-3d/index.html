@@ -95,7 +95,7 @@
 
         <!-- 3D Card (ZERO floating banners inside canvasWrap!) -->
         <div id="card3d" class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col flex-1 min-h-0">
-          <div id="canvasWrap" class="relative w-full h-[44vh] sm:h-[52vh] lg:h-auto lg:flex-1 min-h-[235px]">
+          <div id="canvasWrap" class="relative w-full h-[360px] sm:h-[460px] lg:h-auto lg:flex-1 min-h-[235px]">
             <canvas id="glCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
             <button id="btnIsolate" class="hidden absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium shadow-md transition">
               ✕ Показать весь домик
@@ -130,8 +130,10 @@
                 <button data-cam="cabinet" class="cam-btn px-2 py-0.5 rounded-md border border-[var(--card-border)] hover:border-[var(--primary)] transition">Тумба</button>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button id="btnScrewsToggle" class="px-2 py-0.5 rounded-md border border-[var(--primary)] text-xs font-medium transition" title="Показать/скрыть отверстия под саморезы Ø4 по бокам и сзади">🔩 Саморезы</button>
-                <button id="btnWire" class="hidden sm:inline-block px-2 py-0.5 rounded-md border border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Контуры</button>
+                <button id="btnRoomToggle" class="px-2 py-0.5 rounded-md border border-[var(--primary)] text-xs font-medium transition" title="Показать/скрыть интерьер детской комнаты">🏠</button>
+                <button id="btnDecorToggle" class="px-2 py-0.5 rounded-md border border-[var(--primary)] text-xs font-medium transition" title="Показать/скрыть ночник-облачко и игрушки">🧸</button>
+                <button id="btnScrewsToggle" class="px-2 py-0.5 rounded-md border border-[var(--primary)] text-xs font-medium transition" title="Показать/скрыть отверстия под саморезы Ø4 по бокам и сзади">🔩</button>
+                <button id="btnWire" class="hidden sm:inline-block px-2 py-0.5 rounded-md border border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" style="opacity:0.5">Контуры</button>
               </div>
             </div>
           </div>
@@ -152,7 +154,7 @@
         </div>
 
         <!-- BOM Specification, CNC Summary & Step-by-Step Checklist -->
-        <div id="cardSpec" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 flex-col gap-3 overflow-y-auto flex-1 max-h-[82vh] text-xs">
+        <div id="cardSpec" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 flex-col gap-3 overflow-y-auto flex-1 max-h-[760px] text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2.5 no-print">
             <div>
               <h2 id="specHeaderTitle" class="text-sm font-semibold">Спецификация деталей и памятка ЧПУ</h2>
@@ -245,6 +247,7 @@
                 <button id="btnResetColors" class="text-[11px] underline text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Сбросить</button>
               </div>
               <div class="grid grid-cols-2 gap-1.5">
+                <button data-theme="photo"     class="theme-btn col-span-2 px-2 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)]/10 hover:border-[var(--primary)] text-left font-semibold truncate">🌸 Как на фото (Берёза + Розовый + Белые шпили)</button>
                 <button data-theme="birch"     class="theme-btn px-2 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] text-left font-medium truncate">🌳 Натур. берёза</button>
                 <button data-theme="gleb"      class="theme-btn px-2 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] text-left font-medium truncate">🛡 Замок Глеба</button>
                 <button data-theme="scandi"    class="theme-btn px-2 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] text-left font-medium truncate">🌿 Сканди Шалфей</button>
@@ -260,12 +263,13 @@
             <div class="pt-2 border-t border-[var(--card-border)] space-y-1.5">
               <span class="font-semibold block">1. Что красим сейчас:</span>
               <div id="paintZoneGrid" class="grid grid-cols-3 gap-1">
-                <button data-pzone="castle_walls" class="pzone-btn px-1.5 py-1 rounded-lg border border-[var(--primary)] bg-[var(--primary)]/15 font-medium truncate">Стены дома</button>
-                <button data-pzone="parapets"     class="pzone-btn px-1.5 py-1 rounded-lg border border-[var(--card-border)] truncate">Крыша / Зубцы</button>
+                <button data-pzone="parapets"     class="pzone-btn px-1.5 py-1 rounded-lg border border-[var(--primary)] bg-[var(--primary)]/15 font-medium truncate">Крыша / Зубцы</button>
+                <button data-pzone="gables"       class="pzone-btn px-1.5 py-1 rounded-lg border border-[var(--card-border)] truncate">Шпили / Фронтон</button>
+                <button data-pzone="castle_walls" class="pzone-btn px-1.5 py-1 rounded-lg border border-[var(--card-border)] truncate">Стены дома</button>
                 <button data-pzone="doors"        class="pzone-btn px-1.5 py-1 rounded-lg border border-[var(--card-border)] truncate">Все дверцы</button>
                 <button data-pzone="doors_alt"    class="pzone-btn px-1.5 py-1 rounded-lg border border-[var(--card-border)] truncate" title="Чередовать выбранный цвет со сливочно-белым">Дверцы 2 цв.</button>
                 <button data-pzone="floors"       class="pzone-btn px-1.5 py-1 rounded-lg border border-[var(--card-border)] truncate">Полы этажей</button>
-                <button data-pzone="stand"        class="pzone-btn px-1.5 py-1 rounded-lg border border-[var(--card-border)] truncate">Корпус тумбы</button>
+                <button data-pzone="stand"        class="pzone-btn px-1.5 py-1 rounded-lg border border-[var(--card-border)] truncate col-span-3">Корпус тумбы</button>
               </div>
               <button id="btnBrushMode" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] font-medium transition">
                 🖌 Или включите кисть: красить по 1 детали кликом в 3D
@@ -431,12 +435,26 @@
             </div>
           </div>
 
-          <!-- TAB 5: DOORS, CUTAWAY, NIGHTLIGHT & 3D SCALE FIGURE -->
+          <!-- TAB 5: INTERIOR, DECOR, DOORS, CUTAWAY, NIGHTLIGHT & 3D SCALE FIGURE -->
           <div id="panel-scene" class="hidden space-y-2.5">
+            <!-- Photorealistic Nursery Room Environment Presets -->
+            <div class="p-2 rounded-xl bg-[var(--background)]/70 border border-[var(--card-border)] space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold">Интерьер детской (фон и свет)</span>
+                <button id="btnDecorPanel" class="px-2 py-0.5 rounded border border-[var(--primary)] text-[11px] font-medium">🧸 Декор: Вкл</button>
+              </div>
+              <div class="grid grid-cols-2 gap-1">
+                <button data-room="photo"   class="room-btn px-2 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)]/15 text-left font-medium truncate">🛋 Уютная детская</button>
+                <button data-room="scandi"  class="room-btn px-2 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] text-left font-medium truncate">🌿 Светлая Сканди</button>
+                <button data-room="warmoak" class="room-btn px-2 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] text-left font-medium truncate">🪵 Тёплая спальня</button>
+                <button data-room="studio"  class="room-btn px-2 py-1.5 rounded-lg border border-[var(--card-border)] hover:border-[var(--primary)] text-left font-medium truncate">📸 Чистая студия</button>
+              </div>
+            </div>
+
             <div class="p-2 rounded-xl bg-[var(--background)]/70 border border-[var(--card-border)] space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5">
-                  <button id="btnToggleDoll" class="px-2 py-0.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">🧍 Фигурка: Вкл</button>
+                  <button id="btnToggleDoll" class="px-2 py-0.5 rounded-md border border-[var(--card-border)] text-[var(--muted-foreground)] font-medium">🧍 Скрыта</button>
                   <span id="lblDollH" class="font-mono font-semibold">20 см</span>
                 </div>
                 <div class="flex items-center gap-1">
@@ -2254,7 +2272,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
     ];
     const swById = Object.fromEntries(SWATCHES.map(s => [s.id, s]));
 
-    const COLOR_KEY = 'zamok_gleb_colors_v2';
+    const COLOR_KEY = 'zamok_gleb_colors_v3';
     const CHECK_KEY = 'zamok_gleb_check_v2';
     let customColors = {}, colorNames = {}, checklistState = {};
     try {
@@ -2269,6 +2287,23 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
     function hexToRgb01(hex) {
       const h = hex.replace('#', '');
       return [parseInt(h.slice(0,2),16)/255, parseInt(h.slice(2,4),16)/255, parseInt(h.slice(4,6),16)/255];
+    }
+
+    const ROOM_PRESETS = {
+      photo:   { name: 'Уютная детская', wall: [0.71, 0.65, 0.585], floor: [0.60, 0.54, 0.515], oak: false, bg: [0.71, 0.65, 0.585], furniture: true, garland: true, plant: true },
+      scandi:  { name: 'Светлая Сканди', wall: [0.90, 0.88, 0.845], floor: [0.79, 0.69, 0.56],  oak: true,  bg: [0.89, 0.87, 0.84],  furniture: true, garland: true, plant: true },
+      warmoak: { name: 'Тёплая спальня', wall: [0.73, 0.75, 0.71],  floor: [0.71, 0.56, 0.41],  oak: true,  bg: [0.73, 0.75, 0.71],  furniture: true, garland: false, plant: true },
+      studio:  { name: 'Чистая студия',  wall: [0.92, 0.915, 0.905],floor: [0.89, 0.88, 0.865], oak: false, bg: [0.92, 0.915, 0.905],furniture: false, garland: false, plant: false }
+    };
+
+    // First-load showroom default matching user's real finished photo!
+    if (!Object.keys(customColors).length) {
+      customColors['GROUP:parapets'] = [0.955, 0.63, 0.74]; // soft blush pink battlements
+      customColors['WOOD:GROUP:parapets'] = false;
+      colorNames['GROUP:parapets'] = 'Нежно-розовый (как на фото)';
+      customColors['GROUP:gables'] = [0.955, 0.935, 0.90]; // creamy milk-white gable spires
+      customColors['WOOD:GROUP:gables'] = false;
+      colorNames['GROUP:gables'] = 'Молочно-белый (как на фото)';
     }
 
     function getEntityColorInfo(ent) {
@@ -2296,26 +2331,29 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       playing: false,
       explode: 0.0,
       brushMode: false,
-      paintZone: 'castle_walls',
-      activeSwatchIdx: 6, // Северный фьорд
+      paintZone: 'parapets',
+      activeSwatchIdx: 4, // Пыльная роза
       naturalEdges: true,
-      themeLabel: 'Натуральная берёза',
+      themeLabel: 'Как на фото (Берёза + Розовый + Белые шпили)',
       nightMode: false,
       wireHarnessOn: false,
       zenMode: false,
+      roomOn: true,
+      roomPreset: 'photo',
+      decorOn: true,
       activeControlTab: 'houses',
       cutY: 2060.0,
       cutAtMax: true,
-      doorsAngle: 25,
+      doorsAngle: 0,
       ledOn: true,
-      wireOn: true,
-      groupVis: { stand: true, castle_walls: true, floors: true, parapets: true, doors: true, doll: true, screws: true },
+      wireOn: false,
+      groupVis: { stand: true, castle_walls: true, floors: true, parapets: true, doors: true, doll: false, screws: true },
       selectedId: null,
       hoveredId: null,
       isolatedId: null,
       activeSheet: 1,
       viewMode: '3d',
-      cam: { yaw: 0.34, pitch: 0.18, dist: 2700, target: [712, 990, 180] },
+      cam: { yaw: 0.14, pitch: 0.07, dist: 3450, target: [712, 1020, 140] },
       camGoal: null
     };
 
@@ -2653,26 +2691,59 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       };
     }
 
-    // ================= WEBGL SHADERS (SATIN ENAMEL + BIRCH VENEER EDGES + COUNTERSUNK SCREWS) =================
+    // ================= PHOTOREALISTIC WEBGL1 PBR + SOFT SHADOWS + NURSERY SHOWROOM =================
     const canvas = document.getElementById('glCanvas');
     const gl = canvas.getContext('webgl', { antialias: true, alpha: true, stencil: false });
+
+    const VS_SHADOW = `
+      attribute vec3 aPos;
+      uniform mat4 uLightVP;
+      uniform vec3 uOrigin;
+      uniform vec3 uAxisU;
+      uniform vec3 uAxisV;
+      uniform vec3 uAxisN;
+      void main() {
+        vec3 wp = uOrigin + aPos.x * uAxisU + aPos.y * uAxisV + aPos.z * uAxisN;
+        gl_Position = uLightVP * vec4(wp, 1.0);
+      }
+    `;
+
+    const FS_SHADOW = `
+      precision highp float;
+      vec4 packDepth(float d) {
+        vec4 enc = vec4(1.0, 255.0, 65025.0, 16581375.0) * d;
+        enc = fract(enc);
+        enc -= enc.yzww * vec4(1.0/255.0, 1.0/255.0, 1.0/255.0, 0.0);
+        return enc;
+      }
+      void main() {
+        gl_FragColor = packDepth(gl_FragCoord.z);
+      }
+    `;
 
     const VS_SOLID = `
       attribute vec3 aPos;
       attribute vec3 aNrm;
       attribute float aMat;
       uniform mat4 uVP;
+      uniform mat4 uLightVP;
       uniform vec3 uOrigin;
       uniform vec3 uAxisU;
       uniform vec3 uAxisV;
       uniform vec3 uAxisN;
       varying vec3 vWorldPos;
       varying vec3 vWorldNrm;
+      varying vec3 vLocalPos;
+      varying vec4 vLightPos;
       varying float vMat;
       void main() {
         vec3 wp = uOrigin + aPos.x * uAxisU + aPos.y * uAxisV + aPos.z * uAxisN;
         vec3 wn = normalize(aNrm.x * uAxisU + aNrm.y * uAxisV + aNrm.z * uAxisN);
-        vWorldPos = wp; vWorldNrm = wn; vMat = aMat;
+        vWorldPos = wp;
+        vWorldNrm = wn;
+        vLocalPos = aPos;
+        vLightPos = uLightVP * vec4(wp + wn * 4.5, 1.0);
+        vMat = aMat;
         gl_Position = uVP * vec4(wp, 1.0);
       }
     `;
@@ -2681,9 +2752,27 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       precision highp float;
       varying vec3 vWorldPos;
       varying vec3 vWorldNrm;
+      varying vec3 vLocalPos;
+      varying vec4 vLightPos;
       varying float vMat;
+
       uniform vec3 uBaseColor;
       uniform vec3 uCamPos;
+      uniform vec3 uGableColor;
+      uniform vec3 uRoomWallCol;
+      uniform vec3 uRoomFloorCol;
+      uniform vec3 uCloudPos;
+      uniform vec4 uHouseBox;       // W, H, D, T
+      uniform vec4 uGableBands[4];  // x0, x1, yCut, active
+      uniform float uWallXs[6];
+      uniform float uWallCount;
+      uniform float uFloorYs[8];
+      uniform float uFloorCount;
+      uniform float uPanelT;
+      uniform float uIsBackPanel;
+      uniform float uHasGablePaint;
+      uniform float uFloorIsOak;
+      uniform float uHasCloud;
       uniform float uCutY;
       uniform float uAlpha;
       uniform float uHighlight;
@@ -2691,72 +2780,260 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       uniform float uNight;
       uniform float uIsWood;
       uniform float uNaturalEdges;
+      uniform float uUseTex;
       uniform vec3 uLedPos[7];
-      void main() {
-        if (vWorldPos.y > uCutY) discard;
-        vec3 N = normalize(vWorldNrm);
-        if (!gl_FrontFacing) N = -N;
 
-        vec3 col = uBaseColor;
-        if (vMat < 0.15) {
-          float gAmp = mix(0.22, 1.0, uIsWood);
-          float grain = (sin(vWorldPos.x * 0.045 + sin(vWorldPos.y * 0.02) * 1.6) * 0.022
-                       + sin(vWorldPos.y * 0.055 + vWorldPos.z * 0.04) * 0.015) * gAmp;
-          col += vec3(grain, grain * 0.85, grain * 0.6);
-        } else if (vMat < 0.5) {
-          col = vec3(0.95, 0.82, 0.69);
-        } else if (vMat < 1.5) {
-          // CNC-cut plywood edge: either warm striped birch veneer or painted edge!
-          float stripe = sin((vWorldPos.x + vWorldPos.y + vWorldPos.z) * 1.6) * 0.035;
-          vec3 birchEdge = vec3(0.74 + stripe, 0.59 + stripe * 0.8, 0.42 + stripe * 0.6);
-          vec3 paintEdge = uBaseColor * vec3(0.80, 0.78, 0.76);
-          col = mix(paintEdge, birchEdge, uNaturalEdges);
-        } else if (vMat < 2.5) {
-          // Countersunk screw chamfer ring (steel / nickel)
-          col = vec3(0.56, 0.59, 0.65);
-        } else if (vMat < 3.5) {
-          // Golden crown
-          col = vec3(0.96, 0.78, 0.25);
-        } else {
-          // Dark inner Ø4 pilot bore center!
-          col = vec3(0.11, 0.13, 0.17);
+      uniform sampler2D uTexBirch;
+      uniform sampler2D uTexEdge;
+      uniform sampler2D uTexWall;
+      uniform sampler2D uTexFloor;
+      uniform sampler2D uShadowMap;
+
+      float unpackDepth(vec4 rgba) {
+        return dot(rgba, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0));
+      }
+
+      float sampleShadowPCF(vec4 lp, float ndotl) {
+        vec3 proj = lp.xyz / max(lp.w, 0.0001);
+        vec2 uv = proj.xy * 0.5 + 0.5;
+        float z = proj.z * 0.5 + 0.5;
+        if (uv.x < 0.002 || uv.x > 0.998 || uv.y < 0.002 || uv.y > 0.998 || z > 0.999) return 1.0;
+        float bias = max(0.0020, 0.0052 * (1.0 - ndotl));
+        float texel = 1.0 / 1024.0;
+        float sh = 0.0;
+        for (int ix = -1; ix <= 1; ix++) {
+          for (int iy = -1; iy <= 1; iy++) {
+            float d = unpackDepth(texture2D(uShadowMap, uv + vec2(float(ix), float(iy)) * texel * 1.45));
+            sh += (z - bias <= d) ? 1.0 : 0.0;
+          }
+        }
+        return sh / 9.0;
+      }
+
+      float calcCavityAO(vec3 wp, vec3 N) {
+        float W = uHouseBox.x, H = uHouseBox.y, D = uHouseBox.z, T = uHouseBox.w;
+        float ao = 1.0;
+
+        // Soft AO inside cubbies where walls, shelves, back panel and floor meet
+        float nearBack = exp(-max(0.0, wp.z - T) / 58.0);
+        if (wp.z > T - 2.0 && wp.x > 0.0 && wp.x < W && wp.y > 0.0 && wp.y < H) {
+          ao *= mix(1.0, 0.72, nearBack * (1.0 - 0.55 * max(N.z, 0.0)));
         }
 
-        vec3 L1 = normalize(vec3(0.50, 0.76, 0.68));
-        vec3 L2 = normalize(vec3(-0.62, 0.44, -0.58));
-        float d1 = max(dot(N, L1), 0.0);
-        float d2 = max(dot(N, L2), 0.0);
-        float hemi = 0.5 + 0.5 * N.y;
+        // Wall-shelf & wall-back creases
+        for (int i = 0; i < 6; i++) {
+          if (float(i) >= uWallCount) break;
+          float wx = uWallXs[i];
+          float dx = min(abs(wp.x - wx), abs(wp.x - (wx + T)));
+          if (abs(N.x) < 0.65 && wp.y > -5.0 && wp.y < H) {
+            ao *= 1.0 - 0.28 * exp(-dx / 46.0);
+          }
+        }
+        // Shelf-wall & shelf-back creases
+        for (int j = 0; j < 8; j++) {
+          if (float(j) >= uFloorCount) break;
+          float fy = uFloorYs[j];
+          float dy = min(abs(wp.y - fy), abs(wp.y - (fy + T)));
+          if (abs(N.y) < 0.65 && wp.x > -5.0 && wp.x < W) {
+            ao *= 1.0 - 0.26 * exp(-dy / 48.0);
+          }
+        }
 
-        vec3 dayAmb = mix(vec3(0.35, 0.32, 0.29), vec3(0.55, 0.54, 0.52), hemi);
-        vec3 nightAmb = mix(vec3(0.05, 0.06, 0.12), vec3(0.11, 0.14, 0.25), hemi);
-        vec3 ambient = mix(dayAmb, nightAmb, uNight);
-        vec3 dirScale = mix(vec3(1.0), vec3(0.16, 0.20, 0.34), uNight);
-        vec3 lit = col * (ambient + (d1 * vec3(0.64, 0.62, 0.59) + d2 * vec3(0.24, 0.26, 0.30)) * dirScale);
+        // Ground contact AO
+        ao *= 1.0 - 0.24 * exp(-max(0.0, wp.y) / 60.0);
 
+        // Cubby interior depth falloff (front is brighter, deep back corners are cozy shaded)
+        if (wp.x > 0.0 && wp.x < W && wp.y > 0.0 && wp.y < H && wp.z < D) {
+          float depthT = clamp((D - wp.z) / max(D, 1.0), 0.0, 1.0);
+          ao *= mix(1.0, 0.76, depthT * depthT);
+        }
+        return clamp(ao, 0.42, 1.0);
+      }
+
+      void main() {
+        if (vMat < 4.5 && vWorldPos.y > uCutY) discard;
+        vec3 N = normalize(vWorldNrm);
+        if (!gl_FrontFacing) N = -N;
         vec3 V = normalize(uCamPos - vWorldPos);
-        vec3 H = normalize(L1 + V);
-        float shininess = vMat > 1.5 ? 30.0 : mix(26.0, 16.0, uIsWood);
-        float specStr   = vMat > 3.5 ? 0.02 : (vMat > 1.5 ? 0.38 : mix(0.14, 0.07, uIsWood));
-        float spec = pow(max(dot(N, H), 0.0), shininess) * specStr * (1.0 - 0.65 * uNight);
-        lit += vec3(spec);
+        float NdotV = max(dot(N, V), 0.0);
 
-        if (uLedOn > 0.5 || uNight > 0.5) {
-          vec3 warm = mix(vec3(1.0, 0.76, 0.42), vec3(1.0, 0.68, 0.28), uNight);
+        vec3 baseCol = uBaseColor;
+        float rough = 0.56;
+        float metallic = 0.0;
+        float emissive = 0.0;
+        float ao = 1.0;
+
+        if (vMat < 0.15) {
+          // House panel face (authentic pale birch plywood OR silky matte nursery enamel)
+          bool inGable = false;
+          if (uIsBackPanel > 0.5 && uHasGablePaint > 0.5) {
+            for (int g = 0; g < 4; g++) {
+              vec4 gb = uGableBands[g];
+              if (gb.w > 0.5 && vWorldPos.x >= gb.x && vWorldPos.x <= gb.y && vWorldPos.y >= gb.z) {
+                inGable = true;
+              }
+            }
+          }
+          if (inGable) {
+            vec2 gUv = vLocalPos.xy / 380.0;
+            float mg = uUseTex > 0.5 ? (texture2D(uTexWall, gUv).r - 0.5) * 0.04 : 0.0;
+            baseCol = uGableColor + vec3(mg);
+            rough = 0.62;
+          } else if (uIsWood > 0.5) {
+            vec2 wUv = vec2(vLocalPos.x, vLocalPos.y) / 480.0;
+            if (uUseTex > 0.5) {
+              vec4 tex = texture2D(uTexBirch, wUv);
+              baseCol = mix(uBaseColor, tex.rgb * (uBaseColor / vec3(0.90, 0.78, 0.61)), 0.90);
+              rough = mix(0.46, 0.64, tex.a);
+            } else {
+              rough = 0.55;
+            }
+          } else {
+            vec2 eUv = vLocalPos.xy / 360.0;
+            float micro = uUseTex > 0.5 ? (texture2D(uTexWall, eUv).r - 0.5) * 0.035 : 0.0;
+            baseCol = uBaseColor + vec3(micro);
+            rough = 0.48;
+          }
+          ao = calcCavityAO(vWorldPos, N);
+        } else if (vMat < 0.5) {
+          // Figure skin
+          baseCol = vec3(0.94, 0.80, 0.68);
+          rough = 0.64;
+        } else if (vMat < 1.5) {
+          // Authentic 9-ply birch plywood edge OR painted edge
+          float eu = (abs(N.x) > abs(N.y)) ? vLocalPos.y : vLocalPos.x;
+          float ev = clamp(vLocalPos.z / max(uPanelT, 1.0), 0.02, 0.98);
+          vec3 birchEdge = uUseTex > 0.5
+            ? texture2D(uTexEdge, vec2(eu / 180.0, ev)).rgb
+            : vec3(0.75, 0.60, 0.43);
+          vec3 paintEdge = uBaseColor * vec3(0.84, 0.82, 0.80);
+          baseCol = mix(paintEdge, birchEdge, uNaturalEdges);
+          rough = mix(0.50, 0.70, uNaturalEdges);
+          ao = calcCavityAO(vWorldPos, N);
+        } else if (vMat < 2.5) {
+          // Brushed steel countersunk screw chamfer
+          baseCol = vec3(0.58, 0.60, 0.64);
+          rough = 0.30;
+          metallic = 0.75;
+        } else if (vMat < 3.5) {
+          // Brushed warm brass/gold
+          baseCol = vec3(0.88, 0.70, 0.28);
+          rough = 0.28;
+          metallic = 0.80;
+        } else if (vMat < 4.5) {
+          // Deep Ø4 pilot bore hole
+          baseCol = vec3(0.11, 0.12, 0.15);
+          rough = 0.95;
+        } else if (vMat < 5.5) {
+          // Nursery matte mineral wall
+          vec2 wuv = vWorldPos.xy / 620.0;
+          float n1 = uUseTex > 0.5 ? texture2D(uTexWall, wuv).r : 0.5;
+          baseCol = uRoomWallCol * (0.95 + n1 * 0.10);
+          rough = 0.93;
+          // Soft ambient contact shadow directly behind the castle silhouette
+          float W = uHouseBox.x, H = uHouseBox.y;
+          float dx = max(0.0, max(-vWorldPos.x, vWorldPos.x - W));
+          float dy = max(0.0, max(-vWorldPos.y, vWorldPos.y - H));
+          float distHouse = length(vec2(dx, dy));
+          float behindCastle = smoothstep(260.0, 0.0, distHouse);
+          ao *= 1.0 - 0.18 * behindCastle;
+          // Soft natural window daylight gradient across wall (brighter upper-left)
+          float grad = clamp(0.92 + 0.10 * (1.0 - vWorldPos.x / max(W, 1.0)) + 0.06 * (vWorldPos.y / max(H, 1.0)), 0.84, 1.10);
+          baseCol *= grad;
+        } else if (vMat < 6.5) {
+          // Nursery floor (heathered carpet OR Scandinavian oak parquet)
+          vec2 fuv = vWorldPos.xz / (uFloorIsOak > 0.5 ? 680.0 : 340.0);
+          vec3 ftex = uUseTex > 0.5 ? texture2D(uTexFloor, fuv).rgb : vec3(0.85);
+          baseCol = uFloorIsOak > 0.5 ? (ftex * (uRoomFloorCol / vec3(0.75, 0.64, 0.50))) : (uRoomFloorCol * (0.86 + ftex.r * 0.28));
+          rough = uFloorIsOak > 0.5 ? 0.58 : 0.92;
+          // Grounded contact shadow under castle footprint [0..W] x [0..D]
+          float W = uHouseBox.x, D = uHouseBox.z;
+          float dx = max(0.0, max(-vWorldPos.x, vWorldPos.x - W));
+          float dz = max(0.0, max(-vWorldPos.z, vWorldPos.z - D));
+          float distBase = length(vec2(dx, dz));
+          ao *= 1.0 - 0.44 * exp(-distBase / 95.0);
+        } else if (vMat < 7.5) {
+          // Plush velvet fabric (toys & pennant garland) with soft rim fuzz
+          baseCol = uBaseColor;
+          rough = 0.94;
+          float fuzz = pow(1.0 - NdotV, 2.4) * 0.18;
+          baseCol += vec3(fuzz) * mix(vec3(1.0), uBaseColor, 0.45);
+        } else if (vMat < 8.5) {
+          // Translucent glowing silicone Cloud Nightlight!
+          baseCol = uBaseColor;
+          rough = 0.42;
+          emissive = mix(0.68, 1.35, uNight) * (0.72 + 0.28 * NdotV);
+        } else {
+          // Scandinavian matte painted nursery furniture & baseboard
+          baseCol = uBaseColor;
+          rough = 0.46;
+          ao *= 1.0 - 0.16 * exp(-max(0.0, vWorldPos.y) / 48.0);
+        }
+
+        // Convert sRGB albedo -> linear lighting space
+        vec3 albedo = pow(clamp(baseCol, 0.0, 1.0), vec3(2.2));
+
+        // Soft upper-front-left nursery window key light + warm bounce fill
+        vec3 Lkey = normalize(vec3(-0.34, 0.68, 0.64));
+        vec3 Lfill = normalize(vec3(0.58, 0.26, 0.76));
+        float ndl1 = max(dot(N, Lkey), 0.0);
+        float ndl2 = max(dot(N, Lfill), 0.0);
+        float sh = sampleShadowPCF(vLightPos, ndl1);
+        float softSh = mix(0.42, 1.0, sh); // lifted nursery window bounce fill
+
+        float hemi = 0.5 + 0.5 * N.y;
+        vec3 dayHemi = mix(vec3(0.48, 0.43, 0.39), vec3(0.70, 0.69, 0.67), hemi);
+        vec3 nightHemi = mix(vec3(0.04, 0.05, 0.10), vec3(0.09, 0.11, 0.20), hemi);
+        vec3 amb = mix(dayHemi, nightHemi, uNight) * ao;
+
+        // Warm birch wood radiosity inside shadowed cubby corners
+        vec3 bounceTint = (vMat < 1.5 && uIsWood > 0.5) ? mix(vec3(1.06, 0.92, 0.76), vec3(1.0), ao) : vec3(1.0);
+
+        vec3 keyCol = mix(vec3(0.95, 0.92, 0.87), vec3(0.14, 0.18, 0.32), uNight);
+        vec3 fillCol = mix(vec3(0.32, 0.34, 0.38), vec3(0.06, 0.08, 0.16), uNight);
+
+        vec3 diff = albedo * (amb * bounceTint + keyCol * ndl1 * softSh * 0.86 + fillCol * ndl2 * ao);
+
+        // Specular (Fresnel + roughness-driven satin wood / enamel / brushed steel)
+        vec3 H1 = normalize(Lkey + V);
+        float shin = mix(68.0, 7.0, rough * rough);
+        float f0 = mix(0.035, 0.72, metallic);
+        float fres = f0 + (1.0 - f0) * pow(1.0 - NdotV, 5.0);
+        float spec = pow(max(dot(N, H1), 0.0), shin) * fres * mix(1.0, 0.25, uNight) * softSh;
+        vec3 specCol = mix(vec3(1.0), albedo, metallic) * spec * 1.15;
+
+        vec3 lin = diff + specCol + albedo * emissive;
+
+        // Glowing Cloud Nightlight warm local illumination inside center room!
+        if (uHasCloud > 0.5 && vMat < 7.6) {
+          vec3 cd = uCloudPos - vWorldPos;
+          float cDist = length(cd) + 1.0;
+          float cAtt = 1.0 / (1.0 + cDist * cDist * 0.000018);
+          float cNdl = max(dot(N, cd / cDist), 0.28);
+          lin += albedo * vec3(1.0, 0.80, 0.56) * cAtt * cNdl * mix(0.55, 1.85, uNight);
+        }
+
+        // Subtle warm LED interior glow (night mode or active LEDs)
+        if (uNight > 0.05 && vMat < 6.6) {
+          vec3 warm = vec3(1.0, 0.68, 0.32);
           float glow = 0.0;
           for (int i = 0; i < 7; i++) {
             vec3 d = uLedPos[i] - vWorldPos;
             float dist = length(d) + 0.001;
-            glow += max(dot(N, d / dist), 0.25) / (1.0 + dist * dist * 0.000015);
+            glow += max(dot(N, d / dist), 0.22) / (1.0 + dist * dist * 0.000016);
           }
-          lit += col * warm * (glow * mix(0.24, 0.78, uNight) * (uLedOn > 0.5 ? 1.0 : 0.65));
+          lin += albedo * warm * (glow * 0.65 * uNight * (uLedOn > 0.5 ? 1.0 : 0.35));
         }
 
-        if (uHighlight > 1.5) lit = mix(lit, vec3(0.96, 0.62, 0.14), 0.34);
-        else if (uHighlight > 0.5) lit = mix(lit, vec3(0.98, 0.74, 0.30), 0.20);
-        else if (uHighlight > 0.1) lit = mix(lit, vec3(1.0, 0.78, 0.25), 0.32);
+        // Soft hover / selection tint
+        if (uHighlight > 1.5) lin = mix(lin, vec3(0.90, 0.40, 0.06), 0.30);
+        else if (uHighlight > 0.5) lin = mix(lin, vec3(0.96, 0.58, 0.14), 0.16);
+        else if (uHighlight > 0.1) lin = mix(lin, vec3(0.98, 0.65, 0.18), 0.24);
 
-        gl_FragColor = vec4(lit, uAlpha);
+        // ACES Filmic Tone Mapping + Linear -> sRGB gamma
+        vec3 mapped = (lin * (2.51 * lin + 0.03)) / (lin * (2.43 * lin + 0.59) + 0.14);
+        vec3 srgb = pow(clamp(mapped, 0.0, 1.0), vec3(1.0 / 2.2));
+        gl_FragColor = vec4(srgb, uAlpha);
       }
     `;
 
@@ -2794,20 +3071,46 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       gl.linkProgram(p); return p;
     }
 
-    const progSolid = createProg(VS_SOLID, FS_SOLID);
-    const progLine  = createProg(VS_LINE, FS_LINE);
+    const progShadow = createProg(VS_SHADOW, FS_SHADOW);
+    const progSolid  = createProg(VS_SOLID, FS_SOLID);
+    const progLine   = createProg(VS_LINE, FS_LINE);
+
+    const locSh = {
+      aPos: gl.getAttribLocation(progShadow, 'aPos'),
+      uLightVP: gl.getUniformLocation(progShadow, 'uLightVP'),
+      uOrigin: gl.getUniformLocation(progShadow, 'uOrigin'),
+      uAxisU: gl.getUniformLocation(progShadow, 'uAxisU'),
+      uAxisV: gl.getUniformLocation(progShadow, 'uAxisV'),
+      uAxisN: gl.getUniformLocation(progShadow, 'uAxisN')
+    };
 
     const locS = {
       aPos: gl.getAttribLocation(progSolid, 'aPos'),
       aNrm: gl.getAttribLocation(progSolid, 'aNrm'),
       aMat: gl.getAttribLocation(progSolid, 'aMat'),
       uVP: gl.getUniformLocation(progSolid, 'uVP'),
+      uLightVP: gl.getUniformLocation(progSolid, 'uLightVP'),
       uOrigin: gl.getUniformLocation(progSolid, 'uOrigin'),
       uAxisU: gl.getUniformLocation(progSolid, 'uAxisU'),
       uAxisV: gl.getUniformLocation(progSolid, 'uAxisV'),
       uAxisN: gl.getUniformLocation(progSolid, 'uAxisN'),
       uBaseColor: gl.getUniformLocation(progSolid, 'uBaseColor'),
       uCamPos: gl.getUniformLocation(progSolid, 'uCamPos'),
+      uGableColor: gl.getUniformLocation(progSolid, 'uGableColor'),
+      uRoomWallCol: gl.getUniformLocation(progSolid, 'uRoomWallCol'),
+      uRoomFloorCol: gl.getUniformLocation(progSolid, 'uRoomFloorCol'),
+      uCloudPos: gl.getUniformLocation(progSolid, 'uCloudPos'),
+      uHouseBox: gl.getUniformLocation(progSolid, 'uHouseBox'),
+      uGableBands0: gl.getUniformLocation(progSolid, 'uGableBands[0]'),
+      uWallXs0: gl.getUniformLocation(progSolid, 'uWallXs[0]'),
+      uWallCount: gl.getUniformLocation(progSolid, 'uWallCount'),
+      uFloorYs0: gl.getUniformLocation(progSolid, 'uFloorYs[0]'),
+      uFloorCount: gl.getUniformLocation(progSolid, 'uFloorCount'),
+      uPanelT: gl.getUniformLocation(progSolid, 'uPanelT'),
+      uIsBackPanel: gl.getUniformLocation(progSolid, 'uIsBackPanel'),
+      uHasGablePaint: gl.getUniformLocation(progSolid, 'uHasGablePaint'),
+      uFloorIsOak: gl.getUniformLocation(progSolid, 'uFloorIsOak'),
+      uHasCloud: gl.getUniformLocation(progSolid, 'uHasCloud'),
       uCutY: gl.getUniformLocation(progSolid, 'uCutY'),
       uAlpha: gl.getUniformLocation(progSolid, 'uAlpha'),
       uHighlight: gl.getUniformLocation(progSolid, 'uHighlight'),
@@ -2815,7 +3118,13 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       uNight: gl.getUniformLocation(progSolid, 'uNight'),
       uIsWood: gl.getUniformLocation(progSolid, 'uIsWood'),
       uNaturalEdges: gl.getUniformLocation(progSolid, 'uNaturalEdges'),
-      uLedPos0: gl.getUniformLocation(progSolid, 'uLedPos[0]')
+      uUseTex: gl.getUniformLocation(progSolid, 'uUseTex'),
+      uLedPos0: gl.getUniformLocation(progSolid, 'uLedPos[0]'),
+      uTexBirch: gl.getUniformLocation(progSolid, 'uTexBirch'),
+      uTexEdge: gl.getUniformLocation(progSolid, 'uTexEdge'),
+      uTexWall: gl.getUniformLocation(progSolid, 'uTexWall'),
+      uTexFloor: gl.getUniformLocation(progSolid, 'uTexFloor'),
+      uShadowMap: gl.getUniformLocation(progSolid, 'uShadowMap')
     };
 
     const locL = {
@@ -2828,6 +3137,162 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       uLineColor: gl.getUniformLocation(progLine, 'uLineColor'),
       uCutY: gl.getUniformLocation(progLine, 'uCutY')
     };
+
+    // ---------- 1024x1024 RGBA Shadow Map FBO ----------
+    const SHADOW_SIZE = 1024;
+    const shadowTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SHADOW_SIZE, SHADOW_SIZE, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const shadowDepthRb = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, shadowDepthRb);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, SHADOW_SIZE, SHADOW_SIZE);
+    const shadowFbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, shadowTex, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, shadowDepthRb);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    // ---------- Procedural PBR Textures (Birch, 9-Ply Edge, Mineral Wall, Carpet, Oak) ----------
+    let texBirch = null, texEdge = null, texWall = null, texFloorCarpet = null, texFloorOak = null, useProceduralTex = 0.0;
+    const anisoExt = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+
+    function uploadTex2D(c, clampV = false) {
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, clampV ? gl.CLAMP_TO_EDGE : gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      if (anisoExt) gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+      return t;
+    }
+
+    function initProceduralTextures() {
+      const testC = document.createElement('canvas');
+      const testCtx = testC.getContext && testC.getContext('2d');
+      if (!testCtx || typeof testCtx.createImageData !== 'function') return;
+
+      const hash = (x, y) => {
+        const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+        return s - Math.floor(s);
+      };
+      const vnoise = (x, y) => {
+        const ix = Math.floor(x), iy = Math.floor(y);
+        const fx = x - ix, fy = y - iy;
+        const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+        const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+        return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+      };
+      const fbm = (x, y) => vnoise(x, y) * 0.55 + vnoise(x * 2.1, y * 2.1) * 0.28 + vnoise(x * 4.3, y * 4.3) * 0.17;
+
+      // 1. Pale Russian Birch Plywood (512x512)
+      const cB = document.createElement('canvas'); cB.width = 512; cB.height = 512;
+      const ctxB = cB.getContext('2d'), imgB = ctxB.createImageData(512, 512), dB = imgB.data;
+      for (let y = 0; y < 512; y++) {
+        for (let x = 0; x < 512; x++) {
+          const u = x / 512, v = y / 512;
+          const warp = fbm(u * 4.0, v * 2.5) * 0.42;
+          const rings = Math.sin((u * 11.0 + warp * 5.0) * Math.PI * 2) * 0.5 + 0.5;
+          const fine = vnoise(u * 95.0, v * 12.0) * 0.14;
+          const plankTint = fbm(u * 2.2 + 11.0, v * 1.4 + 3.0) * 0.08;
+          const grain = rings * 0.11 + fine * 0.065 + plankTint;
+          const r = 236 - grain * 36;
+          const g = 213 - grain * 42;
+          const b = 179 - grain * 46;
+          const idx = (y * 512 + x) * 4;
+          dB[idx] = Math.max(0, Math.min(255, r));
+          dB[idx+1] = Math.max(0, Math.min(255, g));
+          dB[idx+2] = Math.max(0, Math.min(255, b));
+          dB[idx+3] = Math.max(90, Math.min(240, Math.round(135 + fine * 420)));
+        }
+      }
+      ctxB.putImageData(imgB, 0, 0);
+      texBirch = uploadTex2D(cB, false);
+
+      // 2. Authentic 9-Ply Birch Plywood Edge (256x128)
+      const cE = document.createElement('canvas'); cE.width = 256; cE.height = 128;
+      const ctxE = cE.getContext('2d'), imgE = ctxE.createImageData(256, 128), dE = imgE.data;
+      for (let y = 0; y < 128; y++) {
+        const v = y / 127;
+        const ply = v * 9.0;
+        const pIdx = Math.floor(Math.min(8, ply));
+        const pf = ply - pIdx;
+        const glue = (pf < 0.12 || pf > 0.88) ? 1.0 : 0.0;
+        const isDarkPly = (pIdx % 2 === 1);
+        for (let x = 0; x < 256; x++) {
+          const fn = vnoise(x / 18.0, y / 3.0) * 18 - 9;
+          let r = isDarkPly ? 186 : 226;
+          let g = isDarkPly ? 148 : 196;
+          let b = isDarkPly ? 108 : 156;
+          if (glue > 0.5) { r = 132; g = 98; b = 68; }
+          const idx = (y * 256 + x) * 4;
+          dE[idx] = Math.max(0, Math.min(255, r + fn));
+          dE[idx+1] = Math.max(0, Math.min(255, g + fn * 0.9));
+          dE[idx+2] = Math.max(0, Math.min(255, b + fn * 0.8));
+          dE[idx+3] = 255;
+        }
+      }
+      ctxE.putImageData(imgE, 0, 0);
+      texEdge = uploadTex2D(cE, true);
+
+      // 3. Matte Mineral Wall Plaster (256x256)
+      const cW = document.createElement('canvas'); cW.width = 256; cW.height = 256;
+      const ctxW = cW.getContext('2d'), imgW = ctxW.createImageData(256, 256), dW = imgW.data;
+      for (let y = 0; y < 256; y++) {
+        for (let x = 0; x < 256; x++) {
+          const val = 112 + fbm(x / 32.0, y / 32.0) * 26 + (hash(x, y) - 0.5) * 14;
+          const idx = (y * 256 + x) * 4;
+          dW[idx] = dW[idx+1] = dW[idx+2] = Math.max(0, Math.min(255, val));
+          dW[idx+3] = 255;
+        }
+      }
+      ctxW.putImageData(imgW, 0, 0);
+      texWall = uploadTex2D(cW, false);
+
+      // 4. Heathered Woven Nursery Carpet (256x256)
+      const cC = document.createElement('canvas'); cC.width = 256; cC.height = 256;
+      const ctxC = cC.getContext('2d'), imgC = ctxC.createImageData(256, 256), dC = imgC.data;
+      for (let y = 0; y < 256; y++) {
+        for (let x = 0; x < 256; x++) {
+          const weave = ((x + y) % 3 === 0 ? 12 : -6) + (hash(x, y) - 0.5) * 42 + fbm(x / 20.0, y / 20.0) * 28;
+          const v = Math.max(40, Math.min(255, 118 + weave));
+          const idx = (y * 256 + x) * 4;
+          dC[idx] = v; dC[idx+1] = v; dC[idx+2] = v; dC[idx+3] = 255;
+        }
+      }
+      ctxC.putImageData(imgC, 0, 0);
+      texFloorCarpet = uploadTex2D(cC, false);
+
+      // 5. Scandinavian Matte Oak Parquet (256x256)
+      const cO = document.createElement('canvas'); cO.width = 256; cO.height = 256;
+      const ctxO = cO.getContext('2d'), imgO = ctxO.createImageData(256, 256), dO = imgO.data;
+      for (let y = 0; y < 256; y++) {
+        const plank = Math.floor(y / 32);
+        const seamY = (y % 32 === 0);
+        for (let x = 0; x < 256; x++) {
+          const off = (plank % 2) * 128;
+          const seamX = ((x + off) % 256 === 0);
+          const tone = hash(plank, 7) * 20 - 10;
+          const gr = Math.sin((y / 4.5 + fbm(x / 40.0, y / 18.0) * 4.0) * Math.PI) * 9;
+          const dk = (seamX || seamY) ? -42 : 0;
+          const idx = (y * 256 + x) * 4;
+          dO[idx] = Math.max(0, Math.min(255, 198 + tone + gr + dk));
+          dO[idx+1] = Math.max(0, Math.min(255, 168 + tone * 0.9 + gr * 0.9 + dk));
+          dO[idx+2] = Math.max(0, Math.min(255, 132 + tone * 0.8 + gr * 0.7 + dk));
+          dO[idx+3] = 255;
+        }
+      }
+      ctxO.putImageData(imgO, 0, 0);
+      texFloorOak = uploadTex2D(cO, false);
+      useProceduralTex = 1.0;
+    }
+    initProceduralTextures();
 
     let activeGpuBuffers = [];
     function uploadMesh(geom, track = true) {
@@ -2848,20 +3313,19 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
     let gridVertCount = 0, wireHarnessVertCount = 0;
     let ledPosFlat = new Float32Array(21);
 
-    // Crisp Two-Tone 3D Countersunk Screw + Dark Ø4 Pilot Bore on BOTH panel faces!
+    // Realistic Countersunk Screw + Dark Ø4 Pilot Bore on BOTH panel faces!
     let screwGpu = null, screwBufs = [];
     function rebuildScrewGpu(T, rDrill) {
       for (const b of screwBufs) gl.deleteBuffer(b);
       screwBufs = [];
       const pos = [], nrm = [], mat = [];
-      const rIn = Math.max(1.8, rDrill);       // 2.0 mm inner bore
-      const rOut = Math.max(3.6, rDrill * 1.95); // 3.9 mm countersink chamfer ring
+      const rIn = Math.max(1.75, rDrill * 0.95);
+      const rOut = Math.max(2.9, rDrill * 1.55);
       const segs = 12;
-      for (const [zRing, zBore, nz] of [[T + 0.28, T + 0.36, 1], [-0.28, -0.36, -1]]) {
+      for (const [zRing, zBore, nz] of [[T + 0.24, T + 0.30, 1], [-0.24, -0.30, -1]]) {
         for (let i = 0; i < segs; i++) {
           const a0 = (2*Math.PI*i)/segs, a1 = (2*Math.PI*(i+1))/segs;
           const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
-          // Outer metallic chamfer disc (mat = 2.0)
           if (nz > 0) {
             pos.push(0,0,zRing, rOut*c0,rOut*s0,zRing, rOut*c1,rOut*s1,zRing);
             pos.push(0,0,zBore, rIn*c0,rIn*s0,zBore, rIn*c1,rIn*s1,zBore);
@@ -2878,6 +3342,341 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       const bM = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bM); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mat), gl.STATIC_DRAW);
       screwBufs.push(bP, bN, bM);
       screwGpu = { bPos: bP, bNrm: bN, bMat: bM, vertCount: pos.length / 3 };
+    }
+
+    // ---------- Smooth Procedural Geometry Builders (Nursery Room & Cozy Shelf Decor) ----------
+    function makeMeshBuilder() {
+      const pos = [], nrm = [], mat = [];
+      function addTri(ax,ay,az, bx,by,bz, cx,cy,cz, nx,ny,nz, m) {
+        pos.push(ax,ay,az, bx,by,bz, cx,cy,cz);
+        nrm.push(nx,ny,nz, nx,ny,nz, nx,ny,nz);
+        mat.push(m, m, m);
+      }
+      function addTriAuto(ax,ay,az, bx,by,bz, cx,cy,cz, m) {
+        const e1x=bx-ax, e1y=by-ay, e1z=bz-az, e2x=cx-ax, e2y=cy-ay, e2z=cz-az;
+        let nx=e1y*e2z-e1z*e2y, ny=e1z*e2x-e1x*e2z, nz=e1x*e2y-e1y*e2x;
+        const l=Math.hypot(nx,ny,nz)||1;
+        addTri(ax,ay,az, bx,by,bz, cx,cy,cz, nx/l,ny/l,nz/l, m);
+      }
+      function addQuad(a, b, c, d, m) {
+        addTriAuto(a[0],a[1],a[2], b[0],b[1],b[2], c[0],c[1],c[2], m);
+        addTriAuto(a[0],a[1],a[2], c[0],c[1],c[2], d[0],d[1],d[2], m);
+      }
+      function addBox(x0,y0,z0, x1,y1,z1, m) {
+        const p000=[x0,y0,z0], p100=[x1,y0,z0], p110=[x1,y1,z0], p010=[x0,y1,z0];
+        const p001=[x0,y0,z1], p101=[x1,y0,z1], p111=[x1,y1,z1], p011=[x0,y1,z1];
+        addQuad(p001,p101,p111,p011,m); // front
+        addQuad(p100,p000,p010,p110,m); // back
+        addQuad(p011,p111,p110,p010,m); // top
+        addQuad(p000,p100,p101,p001,m); // bottom
+        addQuad(p101,p100,p110,p111,m); // right
+        addQuad(p000,p001,p011,p010,m); // left
+      }
+      function addEllipsoid(cx,cy,cz, rx,ry,rz, m, segU=14, segV=10) {
+        for (let iv = 0; iv < segV; iv++) {
+          const v0 = -Math.PI*0.5 + (Math.PI*iv)/segV;
+          const v1 = -Math.PI*0.5 + (Math.PI*(iv+1))/segV;
+          const cv0 = Math.cos(v0), sv0 = Math.sin(v0);
+          const cv1 = Math.cos(v1), sv1 = Math.sin(v1);
+          for (let iu = 0; iu < segU; iu++) {
+            const u0 = (Math.PI*2*iu)/segU, u1 = (Math.PI*2*(iu+1))/segU;
+            const c0 = Math.cos(u0), s0 = Math.sin(u0), c1 = Math.cos(u1), s1 = Math.sin(u1);
+            const pt = (cv, sv, c, s) => [cx + rx*cv*c, cy + ry*sv, cz + rz*cv*s];
+            const nm = (cv, sv, c, s) => {
+              const x=cv*c/rx, y=sv/ry, z=cv*s/rz, l=Math.hypot(x,y,z)||1;
+              return [x/l, y/l, z/l];
+            };
+            const a=pt(cv0,sv0,c0,s0), b=pt(cv0,sv0,c1,s1), c=pt(cv1,sv1,c1,s1), d=pt(cv1,sv1,c0,s0);
+            const na=nm(cv0,sv0,c0,s0), nb=nm(cv0,sv0,c1,s1), nc=nm(cv1,sv1,c1,s1), nd=nm(cv1,sv1,c0,s0);
+            pos.push(a[0],a[1],a[2], b[0],b[1],b[2], c[0],c[1],c[2]);
+            nrm.push(na[0],na[1],na[2], nb[0],nb[1],nb[2], nc[0],nc[1],nc[2]);
+            mat.push(m,m,m);
+            pos.push(a[0],a[1],a[2], c[0],c[1],c[2], d[0],d[1],d[2]);
+            nrm.push(na[0],na[1],na[2], nc[0],nc[1],nc[2], nd[0],nd[1],nd[2]);
+            mat.push(m,m,m);
+          }
+        }
+      }
+      function toGpu(color, castShadow, isBackWall, isFurniture, wood) {
+        const bP = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW);
+        const bN = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bN); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(nrm), gl.STATIC_DRAW);
+        const bM = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bM); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mat), gl.STATIC_DRAW);
+        return { bPos: bP, bNrm: bN, bMat: bM, vertCount: pos.length / 3, color, castShadow, isBackWall, isFurniture, wood: Boolean(wood) };
+      }
+      return { addTri, addTriAuto, addQuad, addBox, addEllipsoid, toGpu };
+    }
+
+    let roomItems = [], decorItems = [], envBuffers = [];
+    let cloudWorldPos = [712, 950, 175], hasCloudLight = 0.0;
+    let wallXsFlat = new Float32Array(6), wallCount = 0;
+    let floorYsFlat = new Float32Array(8), floorCount = 0;
+    let gableBandsFlat = new Float32Array(16);
+
+    function disposeEnvBuffers() {
+      for (const b of envBuffers) gl.deleteBuffer(b);
+      envBuffers = [];
+      roomItems = [];
+      decorItems = [];
+    }
+    function pushEnvItem(item) {
+      envBuffers.push(item.bPos, item.bNrm, item.bMat);
+      return item;
+    }
+
+    function rebuildRoomEnvironment(scene) {
+      const { W, H, D } = scene.params;
+      const bw = Math.max(1900, W * 1.45);
+      const bh = Math.max(2950, H + 920);
+      const zWall = -14;
+
+      // 1. Back Wall & Soft Side Walls (auto-hidden when orbiting behind!)
+      {
+        const mb = makeMeshBuilder();
+        mb.addQuad([-bw, -5, zWall], [W+bw, -5, zWall], [W+bw, bh, zWall], [-bw, bh, zWall], 5.0);
+        roomItems.push(pushEnvItem(mb.toGpu([0.71, 0.65, 0.585], false, true, false, false)));
+      }
+      // 2. Floor (carpet or oak parquet)
+      {
+        const mb = makeMeshBuilder();
+        mb.addQuad([-bw, -1.5, zWall], [-bw, -1.5, D+2400], [W+bw, -1.5, D+2400], [W+bw, -1.5, zWall], 6.0);
+        roomItems.push(pushEnvItem(mb.toGpu([0.60, 0.54, 0.515], false, false, false, false)));
+      }
+      // 3. White Scandinavian Baseboard Skirting
+      {
+        const mb = makeMeshBuilder();
+        mb.addBox(-bw, 0, zWall, W+bw, 88, zWall + 14, 9.0);
+        roomItems.push(pushEnvItem(mb.toGpu([0.94, 0.93, 0.91], false, true, false, false)));
+      }
+      // 4. Curved Fabric Pennant Flag Garland (11 matte Scandinavian flags)
+      const flagColors = [
+        [0.95,0.85,0.34],[0.42,0.74,0.56],[0.96,0.58,0.71],[0.64,0.82,0.44],
+        [0.96,0.84,0.86],[0.26,0.62,0.85],[0.86,0.31,0.32],[0.92,0.82,0.36],
+        [0.68,0.82,0.44],[0.95,0.59,0.71],[0.42,0.74,0.56]
+      ];
+      const gx0 = -160, gx1 = W * 0.92, gCount = flagColors.length;
+      const gTopY = H + 260, gSag = Math.min(200, H * 0.095);
+      const stringPts = [];
+      for (let i = 0; i <= gCount; i++) {
+        const t = i / gCount;
+        const x = gx0 + (gx1 - gx0) * t;
+        const y = gTopY - gSag * Math.sin(t * Math.PI);
+        stringPts.push([x, y, 24]);
+      }
+      {
+        const mb = makeMeshBuilder();
+        for (let i = 0; i < gCount; i++) {
+          const p0 = stringPts[i], p1 = stringPts[i+1];
+          mb.addQuad([p0[0],p0[1]+2,p0[2]], [p1[0],p1[1]+2,p1[2]], [p1[0],p1[1]-3,p1[2]], [p0[0],p0[1]-3,p0[2]], 7.0);
+        }
+        const it = pushEnvItem(mb.toGpu([0.92, 0.89, 0.84], true, true, false, false));
+        it.isGarland = true;
+        roomItems.push(it);
+      }
+      flagColors.forEach((col, i) => {
+        const mb = makeMeshBuilder();
+        const a = stringPts[i], b = stringPts[i+1];
+        const gap = 0.08;
+        const ax = a[0] + (b[0]-a[0])*gap, ay = a[1] + (b[1]-a[1])*gap;
+        const bx = b[0] - (b[0]-a[0])*gap, by = b[1] - (b[1]-a[1])*gap;
+        const tx = (ax+bx)*0.5 + (i % 2 === 0 ? -6 : 6);
+        const ty = Math.min(ay, by) - (135 + (i % 3) * 14);
+        mb.addTriAuto(ax, ay, 28, bx, by, 28, tx, ty, 38, 7.0);
+        mb.addTriAuto(bx, by, 26, ax, ay, 26, tx, ty, 36, 7.0);
+        const it = pushEnvItem(mb.toGpu(col, true, true, false, false));
+        it.isGarland = true;
+        roomItems.push(it);
+      });
+
+      // 5. Left Birch Kids Chair (foreground framing like photo)
+      {
+        const mb = makeMeshBuilder();
+        const ox = -180, oz = D + 430;
+        mb.addBox(ox, 270, oz, ox+290, 290, oz+280, 0.0); // seat
+        mb.addBox(ox+10, 0, oz+10, ox+32, 270, oz+32, 0.0);
+        mb.addBox(ox+258, 0, oz+10, ox+280, 270, oz+32, 0.0);
+        mb.addBox(ox+10, 0, oz+248, ox+32, 270, oz+270, 0.0);
+        mb.addBox(ox+258, 0, oz+248, ox+280, 270, oz+270, 0.0);
+        mb.addBox(ox, 270, oz-6, ox+24, 540, oz+274, 0.0); // solid birch backrest side
+        roomItems.push(pushEnvItem(mb.toGpu([0.89, 0.78, 0.62], true, false, true, true)));
+      }
+      // 6. Left White Starry Bed Edge
+      {
+        const mb = makeMeshBuilder();
+        mb.addBox(-840, 0, D+20, -290, 390, D+380, 9.0);
+        mb.addBox(-820, 390, D+30, -305, 510, D+370, 7.0);
+        roomItems.push(pushEnvItem(mb.toGpu([0.95, 0.94, 0.92], true, false, true, false)));
+      }
+      // 7. Right White Scandinavian Kids Table & Chair
+      {
+        const mb = makeMeshBuilder();
+        const tx = W - 60, tz = D + 460;
+        mb.addBox(tx, 520, tz, tx+580, 545, tz+460, 9.0); // table top
+        mb.addBox(tx+20, 0, tz+20, tx+56, 520, tz+56, 9.0);
+        mb.addBox(tx+524, 0, tz+20, tx+560, 520, tz+56, 9.0);
+        mb.addBox(tx+20, 0, tz+404, tx+56, 520, tz+440, 9.0);
+        mb.addBox(tx+524, 0, tz+404, tx+560, 520, tz+440, 9.0);
+        // Matching white chair
+        const cx = W - 260, cz = D + 520;
+        mb.addBox(cx, 265, cz, cx+260, 285, cz+260, 9.0);
+        mb.addBox(cx+8, 0, cz+8, cx+32, 265, cz+32, 9.0);
+        mb.addBox(cx+228, 0, cz+8, cx+252, 265, cz+32, 9.0);
+        mb.addBox(cx+8, 0, cz+228, cx+32, 265, cz+252, 9.0);
+        mb.addBox(cx+228, 0, cz+228, cx+252, 265, cz+252, 9.0);
+        mb.addBox(cx, 285, cz+22, cx+22, 535, cz+238, 9.0);
+        roomItems.push(pushEnvItem(mb.toGpu([0.96, 0.96, 0.95], true, false, true, false)));
+      }
+      // 8. Right Wall Botanical Vine Leaves (subtle organic touch)
+      {
+        const mb = makeMeshBuilder();
+        const leaves = [
+          [W+65, H*0.72, 18, 34, 15, 10],
+          [W+120, H*0.75, 22, 38, 17, 10],
+          [W+175, H*0.73, 18, 32, 14, 10],
+          [W+225, H*0.77, 22, 36, 16, 10],
+          [W+95, H*0.69, 20, 28, 12, 8]
+        ];
+        leaves.forEach(([x,y,z,rx,ry,rz]) => mb.addEllipsoid(x, y, z, rx, ry, rz, 7.0, 10, 6));
+        const it = pushEnvItem(mb.toGpu([0.36, 0.49, 0.25], true, true, false, false));
+        it.isPlant = true;
+        roomItems.push(it);
+      }
+    }
+
+    function addPlushBunny(cx, fy, cz, s) {
+      const fur = makeMeshBuilder(), pink = makeMeshBuilder(), dark = makeMeshBuilder();
+      // Body & head
+      fur.addEllipsoid(cx, fy + 58*s, cz, 40*s, 48*s, 36*s, 7.0, 14, 10);
+      fur.addEllipsoid(cx, fy + 126*s, cz + 6*s, 44*s, 40*s, 38*s, 7.0, 16, 12);
+      // Floppy ears
+      fur.addEllipsoid(cx - 46*s, fy + 100*s, cz + 2*s, 14*s, 54*s, 16*s, 7.0, 10, 8);
+      fur.addEllipsoid(cx + 46*s, fy + 100*s, cz + 2*s, 14*s, 54*s, 16*s, 7.0, 10, 8);
+      // Seated legs & arms
+      fur.addEllipsoid(cx - 28*s, fy + 18*s, cz + 30*s, 20*s, 16*s, 26*s, 7.0, 10, 8);
+      fur.addEllipsoid(cx + 28*s, fy + 18*s, cz + 30*s, 20*s, 16*s, 26*s, 7.0, 10, 8);
+      fur.addEllipsoid(cx - 38*s, fy + 74*s, cz + 14*s, 14*s, 26*s, 14*s, 7.0, 10, 8);
+      fur.addEllipsoid(cx + 38*s, fy + 74*s, cz + 14*s, 14*s, 26*s, 14*s, 7.0, 10, 8);
+      // Pink dress & bow
+      pink.addEllipsoid(cx, fy + 50*s, cz, 46*s, 34*s, 40*s, 7.0, 14, 10);
+      pink.addEllipsoid(cx - 24*s, fy + 158*s, cz + 18*s, 12*s, 8*s, 8*s, 7.0, 8, 6);
+      // Eyes & nose
+      dark.addEllipsoid(cx - 14*s, fy + 130*s, cz + 40*s, 4.2*s, 4.2*s, 3*s, 4.0, 8, 6);
+      dark.addEllipsoid(cx + 14*s, fy + 130*s, cz + 40*s, 4.2*s, 4.2*s, 3*s, 4.0, 8, 6);
+      pink.addEllipsoid(cx, fy + 120*s, cz + 43*s, 6*s, 4*s, 4*s, 7.0, 8, 6);
+      decorItems.push(pushEnvItem(fur.toGpu([0.89, 0.77, 0.67], true, false, false, false)));
+      decorItems.push(pushEnvItem(pink.toGpu([0.95, 0.68, 0.77], true, false, false, false)));
+      decorItems.push(pushEnvItem(dark.toGpu([0.14, 0.11, 0.10], false, false, false, false)));
+    }
+
+    function addPlushBear(cx, fy, cz, s) {
+      const fur = makeMeshBuilder(), bow = makeMeshBuilder(), dark = makeMeshBuilder();
+      fur.addEllipsoid(cx, fy + 46*s, cz, 38*s, 42*s, 34*s, 7.0, 14, 10);
+      fur.addEllipsoid(cx, fy + 104*s, cz + 4*s, 38*s, 34*s, 34*s, 7.0, 14, 12);
+      fur.addEllipsoid(cx - 28*s, fy + 132*s, cz + 2*s, 14*s, 14*s, 10*s, 7.0, 10, 8);
+      fur.addEllipsoid(cx + 28*s, fy + 132*s, cz + 2*s, 14*s, 14*s, 10*s, 7.0, 10, 8);
+      fur.addEllipsoid(cx - 26*s, fy + 16*s, cz + 28*s, 18*s, 16*s, 22*s, 7.0, 10, 8);
+      fur.addEllipsoid(cx + 26*s, fy + 16*s, cz + 28*s, 18*s, 16*s, 22*s, 7.0, 10, 8);
+      fur.addEllipsoid(cx - 38*s, fy + 60*s, cz + 8*s, 13*s, 24*s, 13*s, 7.0, 10, 8);
+      fur.addEllipsoid(cx + 38*s, fy + 60*s, cz + 8*s, 13*s, 24*s, 13*s, 7.0, 10, 8);
+      bow.addEllipsoid(cx - 10*s, fy + 76*s, cz + 30*s, 13*s, 7*s, 6*s, 7.0, 8, 6);
+      bow.addEllipsoid(cx + 10*s, fy + 76*s, cz + 30*s, 13*s, 7*s, 6*s, 7.0, 8, 6);
+      dark.addEllipsoid(cx - 12*s, fy + 108*s, cz + 35*s, 4*s, 4*s, 3*s, 4.0, 8, 6);
+      dark.addEllipsoid(cx + 12*s, fy + 108*s, cz + 35*s, 4*s, 4*s, 3*s, 4.0, 8, 6);
+      dark.addEllipsoid(cx, fy + 96*s, cz + 38*s, 6*s, 4*s, 4*s, 4.0, 8, 6);
+      decorItems.push(pushEnvItem(fur.toGpu([0.90, 0.80, 0.69], true, false, false, false)));
+      decorItems.push(pushEnvItem(bow.toGpu([0.62, 0.45, 0.34], false, false, false, false)));
+      decorItems.push(pushEnvItem(dark.toGpu([0.14, 0.11, 0.10], false, false, false, false)));
+    }
+
+    function addPlushKitty(cx, fy, cz, s) {
+      const fur = makeMeshBuilder(), pink = makeMeshBuilder(), dark = makeMeshBuilder();
+      fur.addEllipsoid(cx, fy + 38*s, cz, 30*s, 36*s, 28*s, 7.0, 14, 10);
+      fur.addEllipsoid(cx, fy + 88*s, cz + 4*s, 34*s, 30*s, 30*s, 7.0, 14, 10);
+      fur.addTriAuto(cx-26*s, fy+108*s, cz, cx-8*s, fy+116*s, cz, cx-24*s, fy+138*s, cz+4*s, 7.0);
+      fur.addTriAuto(cx+8*s, fy+116*s, cz, cx+26*s, fy+108*s, cz, cx+24*s, fy+138*s, cz+4*s, 7.0);
+      fur.addEllipsoid(cx - 18*s, fy + 13*s, cz + 22*s, 14*s, 13*s, 16*s, 7.0, 8, 6);
+      fur.addEllipsoid(cx + 18*s, fy + 13*s, cz + 22*s, 14*s, 13*s, 16*s, 7.0, 8, 6);
+      pink.addEllipsoid(cx - 8*s, fy + 64*s, cz + 26*s, 10*s, 6*s, 5*s, 7.0, 8, 6);
+      pink.addEllipsoid(cx + 8*s, fy + 64*s, cz + 26*s, 10*s, 6*s, 5*s, 7.0, 8, 6);
+      dark.addEllipsoid(cx - 11*s, fy + 92*s, cz + 32*s, 3.6*s, 3.6*s, 2.5*s, 4.0, 8, 6);
+      dark.addEllipsoid(cx + 11*s, fy + 92*s, cz + 32*s, 3.6*s, 3.6*s, 2.5*s, 4.0, 8, 6);
+      pink.addEllipsoid(cx, fy + 82*s, cz + 34*s, 4.5*s, 3*s, 3*s, 7.0, 8, 6);
+      decorItems.push(pushEnvItem(fur.toGpu([0.97, 0.94, 0.92], true, false, false, false)));
+      decorItems.push(pushEnvItem(pink.toGpu([0.95, 0.65, 0.74], false, false, false, false)));
+      decorItems.push(pushEnvItem(dark.toGpu([0.14, 0.11, 0.10], false, false, false, false)));
+    }
+
+    function addPlushElephant(cx, fy, cz, s) {
+      const grey = makeMeshBuilder(), pink = makeMeshBuilder(), dark = makeMeshBuilder();
+      grey.addEllipsoid(cx, fy + 38*s, cz, 32*s, 34*s, 28*s, 7.0, 14, 10);
+      grey.addEllipsoid(cx, fy + 86*s, cz + 4*s, 32*s, 30*s, 30*s, 7.0, 14, 10);
+      grey.addEllipsoid(cx, fy + 74*s, cz + 34*s, 9*s, 14*s, 16*s, 7.0, 10, 8);
+      grey.addEllipsoid(cx - 34*s, fy + 90*s, cz - 2*s, 20*s, 26*s, 9*s, 7.0, 10, 8);
+      grey.addEllipsoid(cx + 34*s, fy + 90*s, cz - 2*s, 20*s, 26*s, 9*s, 7.0, 10, 8);
+      pink.addEllipsoid(cx - 34*s, fy + 90*s, cz + 4*s, 13*s, 18*s, 6*s, 7.0, 8, 6);
+      pink.addEllipsoid(cx + 34*s, fy + 90*s, cz + 4*s, 13*s, 18*s, 6*s, 7.0, 8, 6);
+      grey.addEllipsoid(cx - 18*s, fy + 14*s, cz + 22*s, 13*s, 13*s, 16*s, 7.0, 8, 6);
+      grey.addEllipsoid(cx + 18*s, fy + 14*s, cz + 22*s, 13*s, 13*s, 16*s, 7.0, 8, 6);
+      dark.addEllipsoid(cx - 11*s, fy + 90*s, cz + 32*s, 3.6*s, 3.6*s, 2.5*s, 4.0, 8, 6);
+      dark.addEllipsoid(cx + 11*s, fy + 90*s, cz + 32*s, 3.6*s, 3.6*s, 2.5*s, 4.0, 8, 6);
+      decorItems.push(pushEnvItem(grey.toGpu([0.62, 0.63, 0.66], true, false, false, false)));
+      decorItems.push(pushEnvItem(pink.toGpu([0.92, 0.66, 0.74], false, false, false, false)));
+      decorItems.push(pushEnvItem(dark.toGpu([0.14, 0.11, 0.10], false, false, false, false)));
+    }
+
+    function addCloudNightlight(cx, fy, cz, s) {
+      const cloud = makeMeshBuilder(), cheeks = makeMeshBuilder(), eyes = makeMeshBuilder();
+      cloud.addEllipsoid(cx, fy + 38*s, cz, 86*s, 38*s, 42*s, 8.0, 18, 12);
+      cloud.addEllipsoid(cx - 56*s, fy + 40*s, cz, 38*s, 36*s, 40*s, 8.0, 14, 10);
+      cloud.addEllipsoid(cx + 56*s, fy + 40*s, cz, 38*s, 36*s, 40*s, 8.0, 14, 10);
+      cloud.addEllipsoid(cx - 28*s, fy + 66*s, cz, 40*s, 38*s, 38*s, 8.0, 14, 10);
+      cloud.addEllipsoid(cx + 26*s, fy + 62*s, cz, 36*s, 36*s, 36*s, 8.0, 14, 10);
+      cloud.addEllipsoid(cx, fy + 76*s, cz, 36*s, 34*s, 36*s, 8.0, 14, 10);
+      cheeks.addEllipsoid(cx - 32*s, fy + 42*s, cz + 38*s, 11*s, 7*s, 4*s, 7.0, 10, 6);
+      cheeks.addEllipsoid(cx + 32*s, fy + 42*s, cz + 38*s, 11*s, 7*s, 4*s, 7.0, 10, 6);
+      eyes.addEllipsoid(cx - 18*s, fy + 50*s, cz + 41*s, 10*s, 2.8*s, 2.5*s, 4.0, 8, 6);
+      eyes.addEllipsoid(cx + 18*s, fy + 50*s, cz + 41*s, 10*s, 2.8*s, 2.5*s, 4.0, 8, 6);
+      eyes.addEllipsoid(cx, fy + 40*s, cz + 41*s, 7*s, 2.6*s, 2.5*s, 4.0, 8, 6);
+      decorItems.push(pushEnvItem(cloud.toGpu([1.0, 0.96, 0.90], true, false, false, false)));
+      decorItems.push(pushEnvItem(cheeks.toGpu([0.96, 0.72, 0.76], false, false, false, false)));
+      decorItems.push(pushEnvItem(eyes.toGpu([0.22, 0.18, 0.16], false, false, false, false)));
+      cloudWorldPos = [cx, fy + 56*s, cz + 25*s];
+      hasCloudLight = 1.0;
+    }
+
+    function rebuildShelfDecor(scene) {
+      hasCloudLight = 0.0;
+      const playRooms = scene.rooms.filter(r => !r.id.startsWith('cab_') && !r.id.startsWith('roof_') && r.h >= 210);
+      if (!playRooms.length) return;
+      const midX = scene.params.W * 0.5;
+      const sorted = playRooms.slice().sort((a, b) => a.y - b.y);
+
+      // Center high room -> Bunny; Center mid room -> Cloud Nightlight; Side rooms -> Bear, Kitty, Elephant!
+      const centerRooms = sorted.filter(r => r.x[0] < midX && r.x[1] > midX);
+      const leftRooms   = sorted.filter(r => r.x[1] <= midX + 20);
+      const rightRooms  = sorted.filter(r => r.x[0] >= midX - 20);
+
+      if (centerRooms.length >= 2) {
+        const crTop = centerRooms[centerRooms.length - 1];
+        addPlushBunny((crTop.x[0]+crTop.x[1])*0.5, crTop.y, (crTop.z[0]+crTop.z[1])*0.46, Math.min(1.18, crTop.h / 315));
+        const crMid = centerRooms[centerRooms.length - 2];
+        addCloudNightlight((crMid.x[0]+crMid.x[1])*0.5, crMid.y, (crMid.z[0]+crMid.z[1])*0.52, Math.min(1.15, (crMid.x[1]-crMid.x[0]) / 410));
+      } else if (sorted.length >= 1) {
+        const r0 = sorted[sorted.length - 1];
+        addCloudNightlight((r0.x[0]+r0.x[1])*0.5, r0.y, (r0.z[0]+r0.z[1])*0.50, Math.min(1.05, (r0.x[1]-r0.x[0]) / 400));
+      }
+
+      if (leftRooms.length) {
+        const lr = leftRooms[Math.min(1, leftRooms.length - 1)];
+        addPlushBear((lr.x[0]+lr.x[1])*0.48, lr.y, (lr.z[0]+lr.z[1])*0.48, Math.min(1.10, lr.h / 310));
+      }
+      if (rightRooms.length) {
+        const rrHi = rightRooms[rightRooms.length - 1];
+        addPlushKitty((rrHi.x[0]+rrHi.x[1])*0.52, rrHi.y, (rrHi.z[0]+rrHi.z[1])*0.48, Math.min(1.08, rrHi.h / 290));
+        if (rightRooms.length >= 2) {
+          const rrLo = rightRooms[0];
+          addPlushElephant((rrLo.x[0]+rrLo.x[1])*0.55, rrLo.y, (rrLo.z[0]+rrLo.z[1])*0.48, Math.min(1.02, rrLo.h / 300));
+        }
+      }
     }
 
     let dollGpu = null, dollBufs = [];
@@ -2934,6 +3733,39 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       const { W, H, D, T, Df, rDog, rDrill } = scene.params;
       rebuildScrewGpu(T, rDrill);
       if (!dollGpu) rebuildDollMesh();
+
+      // Extract structural wall Xs, floor Ys, and gable spire bands for pixel-exact AO & gable painting!
+      const wallXsSet = new Set();
+      const floorYsSet = new Set();
+      const gBands = [];
+      for (const p of scene.parts) {
+        if (p.group === 'castle_walls') wallXsSet.add(Math.round(p.o[0] * 10) / 10);
+        if (p.group === 'floors' || p.id === 'S_TOP' || p.id === 'S_BOT') floorYsSet.add(Math.round(p.o[1] * 10) / 10);
+        if (p.group === 'parapets') {
+          const sh = scene.shapes[p.shape];
+          gBands.push([p.o[0] - 8, p.o[0] + sh.w + 8, p.o[1] + sh.h - 10]);
+        }
+      }
+      const wArr = Array.from(wallXsSet).sort((a,b) => a-b).slice(0, 6);
+      wallXsFlat.fill(0); wArr.forEach((v, i) => wallXsFlat[i] = v); wallCount = wArr.length;
+      const fArr = Array.from(floorYsSet).sort((a,b) => a-b).slice(0, 8);
+      floorYsFlat.fill(0); fArr.forEach((v, i) => floorYsFlat[i] = v); floorCount = fArr.length;
+      gableBandsFlat.fill(0);
+      if (gBands.length) {
+        gBands.slice(0, 4).forEach((gb, i) => {
+          gableBandsFlat[i*4+0] = gb[0];
+          gableBandsFlat[i*4+1] = gb[1];
+          gableBandsFlat[i*4+2] = gb[2];
+          gableBandsFlat[i*4+3] = 1.0;
+        });
+      } else {
+        // Sloped roof house fallback: upper triangular gable region above eave
+        gableBandsFlat[0] = -10; gableBandsFlat[1] = W + 10; gableBandsFlat[2] = H * 0.72; gableBandsFlat[3] = 1.0;
+      }
+
+      disposeEnvBuffers();
+      rebuildRoomEnvironment(scene);
+      rebuildShelfDecor(scene);
 
       const gridLines = [];
       for (let x = -200; x <= W + 240; x += 200) gridLines.push(x, -1, -200, x, -1, D + 260);
@@ -3096,6 +3928,14 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
     }
 
     // ================= CAMERA & RAYCASTING =================
+    function ortho(l, r, b, t, n, f) {
+      return new Float32Array([
+        2/(r-l), 0, 0, 0,
+        0, 2/(t-b), 0, 0,
+        0, 0, -2/(f-n), 0,
+        -(r+l)/(r-l), -(t+b)/(t-b), -(f+n)/(f-n), 1
+      ]);
+    }
     function perspective(fovRad, aspect, near, far) {
       const f = 1.0 / Math.tan(fovRad / 2), nf = 1.0 / (near - far);
       return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,(2*far*near)*nf,0]);
@@ -3277,21 +4117,91 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
         const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
         const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
         if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-        gl.viewport(0, 0, w, h);
 
+        const rp = ROOM_PRESETS[state.roomPreset] || ROOM_PRESETS.photo;
+        const showRoom = state.roomOn && !state.isolatedId && state.explode < 0.02;
+        const showDecor = state.decorOn && !state.isolatedId && state.assembly >= 7.75 && state.explode < 0.02;
+        const aspect = w / h;
+        const eye = getCameraEye(aspect);
+        const backWallVisible = showRoom && eye[2] > -12;
+        const furnitureVisible = showRoom && rp.furniture && Math.abs(state.cam.yaw) < 0.92 && eye[2] > 180;
+
+        const { W, H, D, T } = currentScene.params;
+        const vp = mulMat4(perspective(32 * Math.PI / 180, aspect, 30, 22000), lookAt(eye, state.cam.target, [0, 1, 0]));
+        lastVP = vp;
+
+        // Gather visible house panels once
+        const visiblePoses = [];
+        for (const ent of allEntities) {
+          const pose = computeEntityPose(ent);
+          if (pose.visible) visiblePoses.push([ent, pose]);
+        }
+
+        // ---- PASS 1: 1024x1024 RGBA-Packed Soft Shadow Map ----
+        const cxS = W * 0.5, cyS = H * 0.5, czS = D * 0.5;
+        const spanS = Math.max(W, H) * 0.95 + 320;
+        const lDir = [-0.34, 0.68, 0.64];
+        const lLen = Math.hypot(lDir[0], lDir[1], lDir[2]);
+        const lEye = [cxS + (lDir[0]/lLen)*3400, cyS + (lDir[1]/lLen)*3400, czS + (lDir[2]/lLen)*3400];
+        const lightVP = mulMat4(ortho(-spanS, spanS, -spanS*0.92, spanS*0.98, 600, 7200), lookAt(lEye, [cxS, cyS, czS], [0, 1, 0]));
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo);
+        gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE);
+        gl.clearColor(1.0, 1.0, 1.0, 1.0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST);
+        gl.disable(gl.BLEND);
+        gl.useProgram(progShadow);
+        gl.uniformMatrix4fv(locSh.uLightVP, false, lightVP);
+        gl.enableVertexAttribArray(locSh.aPos);
+
+        for (const [ent, pose] of visiblePoses) {
+          if (pose.alpha < 0.5) continue;
+          if (!state.isolatedId && ent.o && ent.o[1] > state.cutY) continue;
+          gl.uniform3fv(locSh.uOrigin, pose.o);
+          gl.uniform3fv(locSh.uAxisU, pose.u);
+          gl.uniform3fv(locSh.uAxisV, pose.v);
+          gl.uniform3fv(locSh.uAxisN, pose.n);
+          gl.bindBuffer(gl.ARRAY_BUFFER, ent.mesh.bPos);
+          gl.vertexAttribPointer(locSh.aPos, 3, gl.FLOAT, false, 0, 0);
+          gl.drawArrays(gl.TRIANGLES, 0, ent.mesh.vertCount);
+        }
+        gl.uniform3f(locSh.uOrigin, 0, 0, 0);
+        gl.uniform3f(locSh.uAxisU, 1, 0, 0);
+        gl.uniform3f(locSh.uAxisV, 0, 1, 0);
+        gl.uniform3f(locSh.uAxisN, 0, 0, 1);
+        if (showDecor) {
+          for (const it of decorItems) {
+            if (!it.castShadow) continue;
+            gl.bindBuffer(gl.ARRAY_BUFFER, it.bPos);
+            gl.vertexAttribPointer(locSh.aPos, 3, gl.FLOAT, false, 0, 0);
+            gl.drawArrays(gl.TRIANGLES, 0, it.vertCount);
+          }
+        }
+        if (showRoom) {
+          for (const it of roomItems) {
+            if (!it.castShadow) continue;
+            if (it.isGarland && (!rp.garland || !backWallVisible)) continue;
+            if (it.isPlant && (!rp.plant || !backWallVisible)) continue;
+            if (it.isFurniture && !furnitureVisible) continue;
+            gl.bindBuffer(gl.ARRAY_BUFFER, it.bPos);
+            gl.vertexAttribPointer(locSh.aPos, 3, gl.FLOAT, false, 0, 0);
+            gl.drawArrays(gl.TRIANGLES, 0, it.vertCount);
+          }
+        }
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+        // ---- PASS 2: Main Photorealistic Linear PBR Render ----
+        gl.viewport(0, 0, w, h);
         const light = isLightTheme();
-        if (state.nightMode) gl.clearColor(0.032, 0.042, 0.088, 1.0);
+        if (state.nightMode) gl.clearColor(0.032, 0.042, 0.085, 1.0);
+        else if (showRoom)   gl.clearColor(rp.bg[0], rp.bg[1], rp.bg[2], 1.0);
         else if (light)      gl.clearColor(0.955, 0.96, 0.97, 1.0);
         else                 gl.clearColor(0.075, 0.085, 0.11, 1.0);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         gl.enable(gl.DEPTH_TEST);
 
-        const aspect = w / h;
-        const eye = getCameraEye(aspect);
-        const vp = mulMat4(perspective(38 * Math.PI / 180, aspect, 25, 19000), lookAt(eye, state.cam.target, [0, 1, 0]));
-        lastVP = vp;
-
-        if (!state.isolatedId) {
+        if (!showRoom && !state.isolatedId) {
           gl.useProgram(progLine);
           gl.uniformMatrix4fv(locL.uVP, false, vp);
           gl.uniform3f(locL.uOrigin, 0, 0, 0);
@@ -3309,19 +4219,67 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
 
         gl.useProgram(progSolid);
         gl.uniformMatrix4fv(locS.uVP, false, vp);
+        gl.uniformMatrix4fv(locS.uLightVP, false, lightVP);
         gl.uniform3fv(locS.uCamPos, eye);
+        gl.uniform3fv(locS.uRoomWallCol, rp.wall);
+        gl.uniform3fv(locS.uRoomFloorCol, rp.floor);
+        gl.uniform1f(locS.uFloorIsOak, rp.oak ? 1.0 : 0.0);
+        gl.uniform4f(locS.uHouseBox, W, H, D, T);
+        gl.uniform4fv(locS.uGableBands0, gableBandsFlat);
+        gl.uniform1fv(locS.uWallXs0, wallXsFlat);
+        gl.uniform1f(locS.uWallCount, wallCount);
+        gl.uniform1fv(locS.uFloorYs0, floorYsFlat);
+        gl.uniform1f(locS.uFloorCount, floorCount);
+        const gCol = customColors['GROUP:gables'];
+        gl.uniform1f(locS.uHasGablePaint, gCol ? 1.0 : 0.0);
+        gl.uniform3fv(locS.uGableColor, gCol || [0.955, 0.935, 0.90]);
+        gl.uniform3fv(locS.uCloudPos, cloudWorldPos);
+        gl.uniform1f(locS.uHasCloud, (showDecor && hasCloudLight > 0.5) ? 1.0 : 0.0);
         gl.uniform1f(locS.uCutY, state.isolatedId ? 99999.0 : state.cutY);
         gl.uniform1f(locS.uLedOn, state.ledOn ? 1.0 : 0.0);
         gl.uniform1f(locS.uNight, state.nightMode ? 1.0 : 0.0);
         gl.uniform1f(locS.uNaturalEdges, state.naturalEdges ? 1.0 : 0.0);
+        gl.uniform1f(locS.uUseTex, useProceduralTex);
         gl.uniform3fv(locS.uLedPos0, ledPosFlat);
 
-        const visiblePoses = [];
-        for (const ent of allEntities) {
-          const pose = computeEntityPose(ent);
-          if (!pose.visible) continue;
-          visiblePoses.push([ent, pose]);
+        // Bind PBR texture units (0..4)
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texBirch || shadowTex); gl.uniform1i(locS.uTexBirch, 0);
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texEdge || shadowTex); gl.uniform1i(locS.uTexEdge, 1);
+        gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, texWall || shadowTex); gl.uniform1i(locS.uTexWall, 2);
+        gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, (rp.oak ? texFloorOak : texFloorCarpet) || shadowTex); gl.uniform1i(locS.uTexFloor, 3);
+        gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, shadowTex); gl.uniform1i(locS.uShadowMap, 4);
 
+        gl.enableVertexAttribArray(locS.aPos);
+        gl.enableVertexAttribArray(locS.aNrm);
+        gl.enableVertexAttribArray(locS.aMat);
+
+        // Draw Nursery Room Environment first
+        if (showRoom) {
+          gl.disable(gl.BLEND);
+          gl.uniform3f(locS.uOrigin, 0, 0, 0);
+          gl.uniform3f(locS.uAxisU, 1, 0, 0);
+          gl.uniform3f(locS.uAxisV, 0, 1, 0);
+          gl.uniform3f(locS.uAxisN, 0, 0, 1);
+          gl.uniform1f(locS.uAlpha, 1.0);
+          gl.uniform1f(locS.uHighlight, 0.0);
+          gl.uniform1f(locS.uIsBackPanel, 0.0);
+          gl.uniform1f(locS.uPanelT, 20.0);
+          for (const it of roomItems) {
+            if (it.isBackWall && !backWallVisible) continue;
+            if (it.isGarland && !rp.garland) continue;
+            if (it.isPlant && !rp.plant) continue;
+            if (it.isFurniture && !furnitureVisible) continue;
+            gl.uniform3fv(locS.uBaseColor, it.color);
+            gl.uniform1f(locS.uIsWood, it.wood ? 1.0 : 0.0);
+            gl.bindBuffer(gl.ARRAY_BUFFER, it.bPos); gl.vertexAttribPointer(locS.aPos, 3, gl.FLOAT, false, 0, 0);
+            gl.bindBuffer(gl.ARRAY_BUFFER, it.bNrm); gl.vertexAttribPointer(locS.aNrm, 3, gl.FLOAT, false, 0, 0);
+            gl.bindBuffer(gl.ARRAY_BUFFER, it.bMat); gl.vertexAttribPointer(locS.aMat, 1, gl.FLOAT, false, 0, 0);
+            gl.drawArrays(gl.TRIANGLES, 0, it.vertCount);
+          }
+        }
+
+        // Draw Parametric House Panels + Realistic Countersunk Screws
+        for (const [ent, pose] of visiblePoses) {
           if (pose.alpha < 0.99) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }
           else gl.disable(gl.BLEND);
 
@@ -3336,18 +4294,20 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
           gl.uniform3fv(locS.uAxisN, pose.n);
           gl.uniform3fv(locS.uBaseColor, cInfo.rgb);
           gl.uniform1f(locS.uIsWood, cInfo.wood ? 1.0 : 0.0);
+          gl.uniform1f(locS.uPanelT, ent.dims[2] || T);
+          gl.uniform1f(locS.uIsBackPanel, ent.id === 'BACK' ? 1.0 : 0.0);
           gl.uniform1f(locS.uAlpha, pose.alpha);
           gl.uniform1f(locS.uHighlight, hl);
 
           const m = ent.mesh;
-          gl.bindBuffer(gl.ARRAY_BUFFER, m.bPos); gl.enableVertexAttribArray(locS.aPos); gl.vertexAttribPointer(locS.aPos, 3, gl.FLOAT, false, 0, 0);
-          gl.bindBuffer(gl.ARRAY_BUFFER, m.bNrm); gl.enableVertexAttribArray(locS.aNrm); gl.vertexAttribPointer(locS.aNrm, 3, gl.FLOAT, false, 0, 0);
-          gl.bindBuffer(gl.ARRAY_BUFFER, m.bMat); gl.enableVertexAttribArray(locS.aMat); gl.vertexAttribPointer(locS.aMat, 1, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, m.bPos); gl.vertexAttribPointer(locS.aPos, 3, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, m.bNrm); gl.vertexAttribPointer(locS.aNrm, 3, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, m.bMat); gl.vertexAttribPointer(locS.aMat, 1, gl.FLOAT, false, 0, 0);
           gl.drawArrays(gl.TRIANGLES, 0, m.vertCount);
 
-          // Render side & back Ø4 screw holes on BOTH faces of every panel!
           if (state.groupVis.screws && ent.screws.length && screwGpu) {
             gl.uniform1f(locS.uHighlight, 0.0);
+            gl.uniform1f(locS.uIsBackPanel, 0.0);
             gl.bindBuffer(gl.ARRAY_BUFFER, screwGpu.bPos); gl.vertexAttribPointer(locS.aPos, 3, gl.FLOAT, false, 0, 0);
             gl.bindBuffer(gl.ARRAY_BUFFER, screwGpu.bNrm); gl.vertexAttribPointer(locS.aNrm, 3, gl.FLOAT, false, 0, 0);
             gl.bindBuffer(gl.ARRAY_BUFFER, screwGpu.bMat); gl.vertexAttribPointer(locS.aMat, 1, gl.FLOAT, false, 0, 0);
@@ -3358,6 +4318,26 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
                 pose.o[2] + su*pose.u[2] + sv*pose.v[2]);
               gl.drawArrays(gl.TRIANGLES, 0, screwGpu.vertCount);
             }
+          }
+        }
+
+        // Draw Cozy Shelf Decor (Cloud Nightlight + Plush Toys)
+        if (showDecor) {
+          gl.disable(gl.BLEND);
+          gl.uniform3f(locS.uOrigin, 0, 0, 0);
+          gl.uniform3f(locS.uAxisU, 1, 0, 0);
+          gl.uniform3f(locS.uAxisV, 0, 1, 0);
+          gl.uniform3f(locS.uAxisN, 0, 0, 1);
+          gl.uniform1f(locS.uAlpha, 1.0);
+          gl.uniform1f(locS.uHighlight, 0.0);
+          gl.uniform1f(locS.uIsWood, 0.0);
+          gl.uniform1f(locS.uIsBackPanel, 0.0);
+          for (const it of decorItems) {
+            gl.uniform3fv(locS.uBaseColor, it.color);
+            gl.bindBuffer(gl.ARRAY_BUFFER, it.bPos); gl.vertexAttribPointer(locS.aPos, 3, gl.FLOAT, false, 0, 0);
+            gl.bindBuffer(gl.ARRAY_BUFFER, it.bNrm); gl.vertexAttribPointer(locS.aNrm, 3, gl.FLOAT, false, 0, 0);
+            gl.bindBuffer(gl.ARRAY_BUFFER, it.bMat); gl.vertexAttribPointer(locS.aMat, 1, gl.FLOAT, false, 0, 0);
+            gl.drawArrays(gl.TRIANGLES, 0, it.vertCount);
           }
         }
 
@@ -3530,7 +4510,11 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
         paintSingleEntity(state.selectedId, rgb, colorName, isWood);
         return;
       }
-      if (z === 'doors_alt') {
+      if (z === 'gables') {
+        customColors['GROUP:gables'] = rgb.slice();
+        customColors['WOOD:GROUP:gables'] = Boolean(isWood);
+        colorNames['GROUP:gables'] = colorName;
+      } else if (z === 'doors_alt') {
         const doorEnts = allEntities.filter(e => e.group === 'doors');
         doorEnts.forEach((d, idx) => {
           const useAlt = idx % 2 === 1;
@@ -3812,7 +4796,15 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
     function applyThemePreset(th) {
       customColors = {};
       colorNames = {};
-      if (th === 'birch') {
+      if (th === 'photo') {
+        state.themeLabel = 'Как на фото (Берёза + Розовый + Белые шпили)';
+        customColors['GROUP:parapets'] = [0.955, 0.63, 0.74];
+        customColors['WOOD:GROUP:parapets'] = false;
+        colorNames['GROUP:parapets'] = 'Нежно-розовый (как на фото)';
+        customColors['GROUP:gables'] = [0.955, 0.935, 0.90];
+        customColors['WOOD:GROUP:gables'] = false;
+        colorNames['GROUP:gables'] = 'Молочно-белый (как на фото)';
+      } else if (th === 'birch') {
         state.themeLabel = 'Натуральная берёза (Масло-воск)';
       } else if (th === 'gleb') {
         state.themeLabel = 'Рыцарский Замок Глеба';
@@ -3895,7 +4887,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
     }
 
     document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => applyThemePreset(b.dataset.theme)));
-    document.getElementById('btnResetColors').addEventListener('click', () => applyThemePreset('birch'));
+    document.getElementById('btnResetColors').addEventListener('click', () => applyThemePreset('photo'));
 
     function syncPaintZoneUI() {
       document.querySelectorAll('.pzone-btn').forEach(b => {
@@ -3988,12 +4980,13 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       const p = currentScene.params, st = currentScene.stats;
       const wallsCol = colorNames['GROUP:castle_walls'] || 'Натуральная берёза';
       const roofCol  = colorNames['GROUP:parapets']     || 'Натуральная берёза';
+      const gableCol = colorNames['GROUP:gables']       || 'Как стены';
       const doorsCol = colorNames['GROUP:doors']        || 'Натуральная берёза';
       document.getElementById('orderSummaryCard').innerHTML =
         `<div><strong>Модель:</strong> ${currentScene.variant.icon} ${currentScene.variant.name}</div>` +
         `<div><strong>Габариты:</strong> ${p.W} × ${p.H} × ${p.D} мм (${p.hasCab ? 'с тумбой' : 'без тумбы'})</div>` +
         `<div><strong>Материал:</strong> Фанера ${p.T.toFixed(1)} мм (${st.sheetCount} л., ${st.partCount} дет., вес ~${st.weightKg} кг)</div>` +
-        `<div><strong>Покраска:</strong> Стены — ${wallsCol} • Крыша — ${roofCol} • Дверцы — ${doorsCol}</div>`;
+        `<div><strong>Покраска:</strong> Стены — ${wallsCol} • Зубцы — ${roofCol} • Шпили — ${gableCol} • Дверцы — ${doorsCol}</div>`;
 
       const enc = encodeURIComponent(buildOrderText());
       document.getElementById('lnkOrderWa').href  = `https://wa.me/${ORDER_PHONE_INTL}?text=${enc}`;
@@ -4054,22 +5047,22 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
         ? 'lg:col-span-12 flex flex-col gap-1.5 min-w-0 min-h-0 flex-1'
         : 'lg:col-span-8 flex flex-col gap-1.5 min-w-0 min-h-0';
       document.getElementById('canvasWrap').className = state.zenMode
-        ? 'relative w-full h-[76vh] lg:h-auto lg:flex-1 min-h-[340px]'
-        : 'relative w-full h-[44vh] sm:h-[52vh] lg:h-auto lg:flex-1 min-h-[235px]';
+        ? 'relative w-full h-[640px] lg:h-auto lg:flex-1 min-h-[340px]'
+        : 'relative w-full h-[360px] sm:h-[460px] lg:h-auto lg:flex-1 min-h-[235px]';
       btnZen.style.borderColor = state.zenMode ? 'var(--primary)' : 'var(--card-border)';
     });
 
     function applyCameraPreset(name) {
       const { W, H, D } = currentScene.params;
-      const baseD = Math.max(2200, Math.max(W * 1.68, H * 1.32));
+      const baseD = Math.max(2950, Math.max(W * 2.12, H * 1.66));
       const map = {
-        iso:     { yaw: 0.34,  pitch: 0.18, dist: baseD,        target: [W*0.5, H*0.49, D*0.50] },
-        front:   { yaw: 0.0,   pitch: 0.06, dist: baseD * 0.91, target: [W*0.5, H*0.50, D*0.50] },
+        iso:     { yaw: 0.14,  pitch: 0.07, dist: baseD,        target: [W*0.5, H*0.50, D*0.42] },
+        front:   { yaw: 0.0,   pitch: 0.03, dist: baseD * 0.96, target: [W*0.5, H*0.50, D*0.42] },
         sideL:   { yaw: -1.32, pitch: 0.12, dist: baseD * 0.86, target: [W*0.18, H*0.47, D*0.50] },
         sideR:   { yaw: 1.32,  pitch: 0.12, dist: baseD * 0.86, target: [W*0.82, H*0.47, D*0.50] },
-        back:    { yaw: Math.PI - 0.18, pitch: 0.14, dist: baseD * 0.95, target: [W*0.5, H*0.49, D*0.25] },
-        floor1:  { yaw: 0.0,   pitch: 0.13, dist: baseD * 0.56, target: [W*0.5, H*0.46, D*0.54] },
-        cabinet: { yaw: 0.24,  pitch: 0.16, dist: baseD * 0.62, target: [W*0.5, H*0.18, D*0.60] }
+        back:    { yaw: Math.PI - 0.16, pitch: 0.10, dist: baseD * 0.92, target: [W*0.5, H*0.49, D*0.20] },
+        floor1:  { yaw: 0.0,   pitch: 0.08, dist: baseD * 0.56, target: [W*0.5, H*0.48, D*0.52] },
+        cabinet: { yaw: 0.18,  pitch: 0.12, dist: baseD * 0.62, target: [W*0.5, H*0.18, D*0.56] }
       };
       const p = map[name];
       if (p) {
@@ -4085,6 +5078,31 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       e.currentTarget.style.opacity = state.groupVis.screws ? '1' : '0.5';
       renderGroupFilters();
     });
+
+    function syncEnvButtons() {
+      const br = document.getElementById('btnRoomToggle');
+      br.style.borderColor = state.roomOn ? 'var(--primary)' : 'var(--card-border)';
+      br.style.opacity = state.roomOn ? '1' : '0.5';
+      const bd = document.getElementById('btnDecorToggle');
+      bd.style.borderColor = state.decorOn ? 'var(--primary)' : 'var(--card-border)';
+      bd.style.opacity = state.decorOn ? '1' : '0.5';
+      const bdp = document.getElementById('btnDecorPanel');
+      bdp.textContent = state.decorOn ? '🧸 Декор: Вкл' : '🧸 Декор: Выкл';
+      bdp.style.borderColor = state.decorOn ? 'var(--primary)' : 'var(--card-border)';
+      document.querySelectorAll('.room-btn').forEach(b => {
+        const act = state.roomOn && b.dataset.room === state.roomPreset;
+        b.className = 'room-btn px-2 py-1.5 rounded-lg border text-left font-medium truncate transition ' +
+          (act ? 'border-[var(--primary)] bg-[var(--primary)]/15' : 'border-[var(--card-border)] hover:border-[var(--primary)]');
+      });
+    }
+    document.getElementById('btnRoomToggle').addEventListener('click', () => { state.roomOn = !state.roomOn; syncEnvButtons(); });
+    document.getElementById('btnDecorToggle').addEventListener('click', () => { state.decorOn = !state.decorOn; syncEnvButtons(); });
+    document.getElementById('btnDecorPanel').addEventListener('click', () => { state.decorOn = !state.decorOn; syncEnvButtons(); });
+    document.querySelectorAll('.room-btn').forEach(b => b.addEventListener('click', () => {
+      state.roomOn = true;
+      state.roomPreset = b.dataset.room;
+      syncEnvButtons();
+    }));
 
     function updateSelStrip() {
       const strip = document.getElementById('selStrip');
@@ -4427,6 +5445,9 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
     renderVariantCards();
     syncParamControlsUI();
     syncPaintZoneUI();
+    syncEnvButtons();
+    setDoorsAngle(state.doorsAngle);
+    syncDollBtn();
     rebuildDollMesh();
     applySceneData(currentScene);
     syncAssemblyUI();
