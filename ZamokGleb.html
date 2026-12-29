@@ -2290,7 +2290,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
     }
 
     const ROOM_PRESETS = {
-      photo:   { name: 'Уютная детская', wall: [0.71, 0.65, 0.585], floor: [0.60, 0.54, 0.515], oak: false, bg: [0.71, 0.65, 0.585], furniture: true, garland: true, plant: true },
+      photo:   { name: 'Уютная детская', wall: [0.63, 0.565, 0.495], floor: [0.54, 0.475, 0.455], oak: false, bg: [0.63, 0.565, 0.495], furniture: true, garland: true, plant: true },
       scandi:  { name: 'Светлая Сканди', wall: [0.90, 0.88, 0.845], floor: [0.79, 0.69, 0.56],  oak: true,  bg: [0.89, 0.87, 0.84],  furniture: true, garland: true, plant: true },
       warmoak: { name: 'Тёплая спальня', wall: [0.73, 0.75, 0.71],  floor: [0.71, 0.56, 0.41],  oak: true,  bg: [0.73, 0.75, 0.71],  furniture: true, garland: false, plant: true },
       studio:  { name: 'Чистая студия',  wall: [0.92, 0.915, 0.905],floor: [0.89, 0.88, 0.865], oak: false, bg: [0.92, 0.915, 0.905],furniture: false, garland: false, plant: false }
@@ -2353,7 +2353,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       isolatedId: null,
       activeSheet: 1,
       viewMode: '3d',
-      cam: { yaw: 0.14, pitch: 0.07, dist: 3450, target: [712, 1020, 140] },
+      cam: { yaw: 0.12, pitch: 0.06, dist: 4450, target: [712, 1060, 140] },
       camGoal: null
     };
 
@@ -2840,14 +2840,14 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
         }
 
         // Ground contact AO
-        ao *= 1.0 - 0.24 * exp(-max(0.0, wp.y) / 60.0);
+        ao *= 1.0 - 0.32 * exp(-max(0.0, wp.y) / 70.0);
 
         // Cubby interior depth falloff (front is brighter, deep back corners are cozy shaded)
         if (wp.x > 0.0 && wp.x < W && wp.y > 0.0 && wp.y < H && wp.z < D) {
           float depthT = clamp((D - wp.z) / max(D, 1.0), 0.0, 1.0);
-          ao *= mix(1.0, 0.76, depthT * depthT);
+          ao *= mix(1.0, 0.64, depthT * depthT);
         }
-        return clamp(ao, 0.42, 1.0);
+        return clamp(ao, 0.36, 1.0);
       }
 
       void main() {
@@ -2982,17 +2982,17 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
         float softSh = mix(0.42, 1.0, sh); // lifted nursery window bounce fill
 
         float hemi = 0.5 + 0.5 * N.y;
-        vec3 dayHemi = mix(vec3(0.48, 0.43, 0.39), vec3(0.70, 0.69, 0.67), hemi);
+        vec3 dayHemi = mix(vec3(0.34, 0.30, 0.26), vec3(0.56, 0.54, 0.52), hemi);
         vec3 nightHemi = mix(vec3(0.04, 0.05, 0.10), vec3(0.09, 0.11, 0.20), hemi);
         vec3 amb = mix(dayHemi, nightHemi, uNight) * ao;
 
         // Warm birch wood radiosity inside shadowed cubby corners
-        vec3 bounceTint = (vMat < 1.5 && uIsWood > 0.5) ? mix(vec3(1.06, 0.92, 0.76), vec3(1.0), ao) : vec3(1.0);
+        vec3 bounceTint = (vMat < 1.5 && uIsWood > 0.5) ? mix(vec3(1.08, 0.90, 0.72), vec3(1.0), ao) : vec3(1.0);
 
-        vec3 keyCol = mix(vec3(0.95, 0.92, 0.87), vec3(0.14, 0.18, 0.32), uNight);
-        vec3 fillCol = mix(vec3(0.32, 0.34, 0.38), vec3(0.06, 0.08, 0.16), uNight);
+        vec3 keyCol = mix(vec3(0.96, 0.92, 0.86), vec3(0.14, 0.18, 0.32), uNight);
+        vec3 fillCol = mix(vec3(0.26, 0.28, 0.32), vec3(0.06, 0.08, 0.16), uNight);
 
-        vec3 diff = albedo * (amb * bounceTint + keyCol * ndl1 * softSh * 0.86 + fillCol * ndl2 * ao);
+        vec3 diff = albedo * (amb * bounceTint + keyCol * ndl1 * softSh * 0.90 + fillCol * ndl2 * ao);
 
         // Specular (Fresnel + roughness-driven satin wood / enamel / brushed steel)
         vec3 H1 = normalize(Lkey + V);
@@ -3453,8 +3453,8 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
         [0.96,0.84,0.86],[0.26,0.62,0.85],[0.86,0.31,0.32],[0.92,0.82,0.36],
         [0.68,0.82,0.44],[0.95,0.59,0.71],[0.42,0.74,0.56]
       ];
-      const gx0 = -160, gx1 = W * 0.92, gCount = flagColors.length;
-      const gTopY = H + 260, gSag = Math.min(200, H * 0.095);
+      const gx0 = -160, gx1 = W * 0.96, gCount = flagColors.length;
+      const gTopY = H + 370, gSag = Math.min(185, H * 0.088);
       const stringPts = [];
       for (let i = 0; i <= gCount; i++) {
         const t = i / gCount;
@@ -3506,37 +3506,47 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
         mb.addBox(-820, 390, D+30, -305, 510, D+370, 7.0);
         roomItems.push(pushEnvItem(mb.toGpu([0.95, 0.94, 0.92], true, false, true, false)));
       }
-      // 7. Right White Scandinavian Kids Table & Chair
+      // 7. Right White Scandinavian Kids Table & Chair (clear of castle doors!)
       {
         const mb = makeMeshBuilder();
-        const tx = W - 60, tz = D + 460;
+        const tx = W + 140, tz = D + 430;
         mb.addBox(tx, 520, tz, tx+580, 545, tz+460, 9.0); // table top
         mb.addBox(tx+20, 0, tz+20, tx+56, 520, tz+56, 9.0);
         mb.addBox(tx+524, 0, tz+20, tx+560, 520, tz+56, 9.0);
         mb.addBox(tx+20, 0, tz+404, tx+56, 520, tz+440, 9.0);
         mb.addBox(tx+524, 0, tz+404, tx+560, 520, tz+440, 9.0);
         // Matching white chair
-        const cx = W - 260, cz = D + 520;
+        const cx = W + 25, cz = D + 510;
         mb.addBox(cx, 265, cz, cx+260, 285, cz+260, 9.0);
         mb.addBox(cx+8, 0, cz+8, cx+32, 265, cz+32, 9.0);
         mb.addBox(cx+228, 0, cz+8, cx+252, 265, cz+32, 9.0);
         mb.addBox(cx+8, 0, cz+228, cx+32, 265, cz+252, 9.0);
         mb.addBox(cx+228, 0, cz+228, cx+252, 265, cz+252, 9.0);
         mb.addBox(cx, 285, cz+22, cx+22, 535, cz+238, 9.0);
-        roomItems.push(pushEnvItem(mb.toGpu([0.96, 0.96, 0.95], true, false, true, false)));
+        roomItems.push(pushEnvItem(mb.toGpu([0.90, 0.895, 0.885], true, false, true, false)));
       }
-      // 8. Right Wall Botanical Vine Leaves (subtle organic touch)
+      // 8. Right Wall Botanical Vine Leaves with thin curved stem
       {
+        const mbStem = makeMeshBuilder();
+        const stemPts = [[W+50, H*0.70, 14], [W+115, H*0.73, 18], [W+185, H*0.72, 16], [W+275, H*0.77, 18], [W+420, H*0.80, 16]];
+        for (let i = 0; i < stemPts.length - 1; i++) {
+          const a = stemPts[i], b = stemPts[i+1];
+          mbStem.addQuad([a[0],a[1]+3,a[2]], [b[0],b[1]+3,b[2]], [b[0],b[1]-3,b[2]], [a[0],a[1]-3,a[2]], 7.0);
+        }
+        const stIt = pushEnvItem(mbStem.toGpu([0.30, 0.36, 0.20], false, true, false, false));
+        stIt.isPlant = true;
+        roomItems.push(stIt);
+
         const mb = makeMeshBuilder();
         const leaves = [
-          [W+65, H*0.72, 18, 34, 15, 10],
+          [W+65, H*0.71, 18, 34, 15, 10],
           [W+120, H*0.75, 22, 38, 17, 10],
-          [W+175, H*0.73, 18, 32, 14, 10],
-          [W+225, H*0.77, 22, 36, 16, 10],
-          [W+95, H*0.69, 20, 28, 12, 8]
+          [W+175, H*0.71, 18, 32, 14, 10],
+          [W+225, H*0.76, 22, 36, 16, 10],
+          [W+95, H*0.685, 20, 28, 12, 8]
         ];
         leaves.forEach(([x,y,z,rx,ry,rz]) => mb.addEllipsoid(x, y, z, rx, ry, rz, 7.0, 10, 6));
-        const it = pushEnvItem(mb.toGpu([0.36, 0.49, 0.25], true, true, false, false));
+        const it = pushEnvItem(mb.toGpu([0.32, 0.45, 0.22], true, true, false, false));
         it.isPlant = true;
         roomItems.push(it);
       }
@@ -5054,10 +5064,10 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
 
     function applyCameraPreset(name) {
       const { W, H, D } = currentScene.params;
-      const baseD = Math.max(2950, Math.max(W * 2.12, H * 1.66));
+      const baseD = Math.max(3650, Math.max(W * 2.65, H * 2.18));
       const map = {
-        iso:     { yaw: 0.14,  pitch: 0.07, dist: baseD,        target: [W*0.5, H*0.50, D*0.42] },
-        front:   { yaw: 0.0,   pitch: 0.03, dist: baseD * 0.96, target: [W*0.5, H*0.50, D*0.42] },
+        iso:     { yaw: 0.12,  pitch: 0.06, dist: baseD,        target: [W*0.5, H*0.52, D*0.40] },
+        front:   { yaw: 0.0,   pitch: 0.03, dist: baseD * 0.96, target: [W*0.5, H*0.52, D*0.40] },
         sideL:   { yaw: -1.32, pitch: 0.12, dist: baseD * 0.86, target: [W*0.18, H*0.47, D*0.50] },
         sideR:   { yaw: 1.32,  pitch: 0.12, dist: baseD * 0.86, target: [W*0.82, H*0.47, D*0.50] },
         back:    { yaw: Math.PI - 0.16, pitch: 0.10, dist: baseD * 0.92, target: [W*0.5, H*0.49, D*0.20] },
