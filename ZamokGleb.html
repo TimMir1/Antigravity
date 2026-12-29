@@ -160,15 +160,15 @@
     </button>
 
     <!-- COMPACT BOTTOM EDGE DOCK (Order CTA + Quick Scale / Furniture / Doors / Snapshot / Share) -->
-    <div id="bottomDock" class="absolute bottom-2.5 inset-x-2 z-30 flex items-center justify-center pointer-events-none">
-      <div class="glass-pill pointer-events-auto rounded-2xl p-1.5 flex items-center gap-1 sm:gap-1.5 max-w-full overflow-x-auto no-scrollbar">
-        <button id="btnOrderBottom" style="background:#16a34a;color:#ffffff;" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95 active:scale-95 transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+    <div id="bottomDock" class="absolute bottom-2.5 inset-x-1.5 sm:inset-x-2 z-30 flex items-center justify-center pointer-events-none transition-all duration-300">
+      <div class="glass-pill pointer-events-auto rounded-2xl p-1 sm:p-1.5 flex items-center gap-0.5 sm:gap-1.5 max-w-full overflow-x-auto no-scrollbar">
+        <button id="btnOrderBottom" style="background:#16a34a;color:#ffffff;" class="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-semibold shadow-sm hover:opacity-95 active:scale-95 transition flex items-center gap-1 whitespace-nowrap shrink-0">
           <span>📞</span><span>Заказать</span>
-          <span id="lblOrderBtnPrice" class="font-mono text-[11px] sm:text-xs opacity-95">~31 800 ₽</span>
+          <span id="lblOrderBtnPrice" class="hidden sm:inline font-mono text-xs opacity-95">~31 800 ₽</span>
         </button>
 
-        <button id="btnQuickChildScale" class="px-2.5 py-2 rounded-xl border border-[var(--card-border)] hover:border-[var(--primary)] text-xs font-medium whitespace-nowrap shrink-0 transition" title="Показать 3D-ребёнка рядом для масштаба">
-          👧 <span class="hidden sm:inline">Масштаб</span>
+        <button id="btnQuickChildScale" class="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl border border-[var(--card-border)] hover:border-[var(--primary)] text-xs font-medium whitespace-nowrap shrink-0 transition" title="Показать 3D-ребёнка рядом для масштаба">
+          👧 <span class="hidden md:inline">Масштаб</span>
         </button>
         <div id="quickAgeBar" class="hidden items-center gap-0.5 bg-[var(--background)]/70 p-0.5 rounded-lg border border-[var(--card-border)] shrink-0">
           <button data-age="2" class="qage-pill px-1.5 py-1 rounded text-[11px] font-medium">2г</button>
@@ -176,22 +176,22 @@
           <button data-age="6" class="qage-pill px-1.5 py-1 rounded text-[11px] font-medium">6л</button>
         </div>
 
-        <button id="btnQuickFurnish" class="px-2.5 py-2 rounded-xl border border-[var(--card-border)] hover:border-[var(--primary)] text-xs font-medium whitespace-nowrap shrink-0 transition" title="Переключить: Мебель и игрушки / Только игрушки / Пустой домик">
-          🪑 <span class="hidden sm:inline">Мебель</span>
+        <button id="btnQuickFurnish" class="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl border border-[var(--card-border)] hover:border-[var(--primary)] text-xs font-medium whitespace-nowrap shrink-0 transition" title="Переключить: Мебель и игрушки / Только игрушки / Пустой домик">
+          🪑 <span class="hidden md:inline">Мебель</span>
         </button>
-        <button id="btnQuickDoors" class="px-2.5 py-2 rounded-xl border border-[var(--card-border)] hover:border-[var(--primary)] text-xs font-medium whitespace-nowrap shrink-0 transition" title="Открыть/закрыть дверцы и ящики (или кликните по любой дверце в 3D!)">
+        <button id="btnQuickDoors" class="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl border border-[var(--card-border)] hover:border-[var(--primary)] text-xs font-medium whitespace-nowrap shrink-0 transition" title="Открыть/закрыть дверцы и ящики (или кликните по любой дверце в 3D!)">
           🚪
         </button>
-        <button id="btnQuickLight" class="px-2.5 py-2 rounded-xl border border-[var(--card-border)] hover:border-[var(--primary)] text-xs font-medium whitespace-nowrap shrink-0 transition" title="Вечерний свет и подсветка (или нажмите выключатель на боку домика!)">
+        <button id="btnQuickLight" class="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl border border-[var(--card-border)] hover:border-[var(--primary)] text-xs font-medium whitespace-nowrap shrink-0 transition" title="Вечерний свет и подсветка (или нажмите выключатель на боку домика!)">
           💡
         </button>
-        <button id="btnPhotoCard" class="px-2.5 py-2 rounded-xl border border-[var(--card-border)] hover:border-[var(--primary)] text-xs font-medium shrink-0 transition" title="Скачать красивую фото-карточку (PNG)">
+        <button id="btnPhotoCard" class="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl border border-[var(--card-border)] hover:border-[var(--primary)] text-xs font-medium shrink-0 transition" title="Скачать красивую фото-карточку (PNG)">
           📸
         </button>
-        <button id="btnCopyLink" class="px-2.5 py-2 rounded-xl border border-[var(--card-border)] hover:border-[var(--primary)] text-xs font-medium shrink-0 transition" title="Скопировать ссылку на эту сборку">
+        <button id="btnCopyLink" class="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl border border-[var(--card-border)] hover:border-[var(--primary)] text-xs font-medium shrink-0 transition" title="Скопировать ссылку на эту сборку">
           🔗
         </button>
-        <button id="btnExportDxfQuick" class="pro-only px-2.5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shrink-0 transition" title="Скачать .DXF (1:1)">
+        <button id="btnExportDxfQuick" class="pro-only px-2.5 py-1.5 sm:py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shrink-0 transition" title="Скачать .DXF (1:1)">
           📥 .DXF
         </button>
       </div>
@@ -4918,10 +4918,11 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       addMesh(new RoundedBoxGeometry(156, 78, 112, 4, 30), pantsMat, 0, 415, 0);
       // Warm cream knit sweater torso
       addMesh(new RoundedBoxGeometry(176, 305, 118, 4, 42), shirtMat, 0, 585, 0);
-      // Arms gently relaxed slightly forward
-      for (const sx of [-114, 114]) {
-        addMesh(new THREE.CapsuleGeometry(25, 220, 8, 12), shirtMat, sx, 575, 8, -0.08, 0, sx < 0 ? 0.14 : -0.14);
-        addMesh(new THREE.SphereGeometry(24, 12, 10), skinMat, sx * 1.12, 442, 24);
+      // Arms tucked smoothly into rounded shoulders
+      for (const sx of [-98, 98]) {
+        addMesh(new THREE.SphereGeometry(28, 12, 10), shirtMat, sx * 0.94, 688, 2);
+        addMesh(new THREE.CapsuleGeometry(24, 215, 8, 12), shirtMat, sx, 568, 8, -0.06, 0, sx < 0 ? 0.10 : -0.10);
+        addMesh(new THREE.SphereGeometry(22, 12, 10), skinMat, sx * 1.12, 442, 22);
       }
       // Neck & sculpted head
       addMesh(new THREE.CylinderGeometry(28, 30, 55, 14), skinMat, 0, 760, 4);
@@ -4989,8 +4990,9 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       };
       add(new THREE.SphereGeometry(40*s,16,12), fur, 0,56,0, 0.98,1.18,0.88);
       add(new THREE.SphereGeometry(42*s,18,14), fur, 0,124,6, 1.04,0.95,0.92);
-      add(new THREE.CapsuleGeometry(13*s,54*s,6,10), fur, -44,98,2).rotation.z = 0.22;
-      add(new THREE.CapsuleGeometry(13*s,54*s,6,10), fur,  44,98,2).rotation.z = -0.22;
+      // Sweet floppy bunny ears hanging downward
+      add(new THREE.CapsuleGeometry(12*s,52*s,6,10), fur, -46,84,2).rotation.z = -0.32;
+      add(new THREE.CapsuleGeometry(12*s,52*s,6,10), fur,  46,84,2).rotation.z =  0.32;
       add(new THREE.SphereGeometry(19*s,12,10), fur, -26,18,26, 1,0.85,1.25);
       add(new THREE.SphereGeometry(19*s,12,10), fur,  26,18,26, 1,0.85,1.25);
       add(new THREE.SphereGeometry(13*s,10,8), fur, -38,74,14, 1,1.7,1);
@@ -5093,11 +5095,11 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       add(new THREE.SphereGeometry(38*s,14,12), cloudBodyMat, -24,62,0);
       add(new THREE.SphereGeometry(34*s,14,12), cloudBodyMat,  24,58,0);
       add(new THREE.SphereGeometry(32*s,14,12), cloudBodyMat,  0,70,0);
-      add(new THREE.SphereGeometry(9*s,8,6), pink, -28,40,34, 1.2,0.7,0.4);
-      add(new THREE.SphereGeometry(9*s,8,6), pink,  28,40,34, 1.2,0.7,0.4);
-      add(new THREE.BoxGeometry(16*s,3.5*s,3*s), dark, -16,48,36);
-      add(new THREE.BoxGeometry(16*s,3.5*s,3*s), dark,  16,48,36);
-      add(new THREE.BoxGeometry(10*s,3*s,3*s), dark,   0,38,36);
+      add(new THREE.SphereGeometry(9*s,8,6), pink, -28,40,36, 1.2,0.7,0.4);
+      add(new THREE.SphereGeometry(9*s,8,6), pink,  28,40,36, 1.2,0.7,0.4);
+      add(new THREE.BoxGeometry(16*s,3.5*s,3*s), dark, -16,49,39);
+      add(new THREE.BoxGeometry(16*s,3.5*s,3*s), dark,  16,49,39);
+      add(new THREE.BoxGeometry(10*s,3*s,3*s), dark,   0,38,39);
       tagToySubmeshes(g);
       return g;
     }
@@ -5693,7 +5695,7 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       // Draggable Plush Toys & Glowing Silicone Cloud Nightlight!
       const toySpecs = [
         { make: () => createPlushBunny(1.06),    roomPref: 6, rx: 0.50, rz: 0.52 },
-        { make: () => createCloudNightlight(1.05), roomPref: 4, rx: 0.62, rz: 0.56 },
+        { make: () => createCloudNightlight(1.02), roomPref: 4, rx: 0.77, rz: 0.54 },
         { make: () => createPlushBear(1.02),     roomPref: 3, rx: 0.36, rz: 0.54 },
         { make: () => createPlushKitty(1.02),    roomPref: 5, rx: 0.72, rz: 0.62 },
         { make: () => createPlushElephant(0.96), roomPref: 2, rx: 0.68, rz: 0.60 }
@@ -5771,9 +5773,9 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
       const { W, H, D } = currentScene.params;
       const aspect = Math.max(0.42, canvas.clientWidth / Math.max(1, canvas.clientHeight));
       const pBoost = aspect < 0.9 ? Math.min(2.1, 1.05 / Math.pow(aspect, 0.72)) : 1.0;
-      const baseD = Math.max(3650, Math.max(W * 2.7, H * 2.15)) * pBoost;
+      const baseD = Math.max(4150, Math.max(W * 2.95, H * 2.48)) * pBoost;
       const map = {
-        iso:     { pos: [W*0.5 + baseD*0.16, H*0.54 + baseD*0.07, D*0.4 + baseD], tgt: [W*0.5, H*0.49, D*0.35] },
+        iso:     { pos: [W*0.5 + baseD*0.14, H*0.50 + baseD*0.05, D*0.4 + baseD], tgt: [W*0.5, H*0.48, D*0.35] },
         front:   { pos: [W*0.5,              H*0.50,              D*0.4 + baseD*0.95], tgt: [W*0.5, H*0.49, D*0.35] },
         sideL:   { pos: [W*0.15 - baseD*0.85,H*0.48 + 180,        D*0.5], tgt: [W*0.18, H*0.46, D*0.5] },
         sideR:   { pos: [W*0.85 + baseD*0.85,H*0.48 + 180,        D*0.5], tgt: [W*0.82, H*0.46, D*0.5] },
@@ -6088,6 +6090,9 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
     function setDrawerOpen(open) {
       state.drawerOpen = open;
       document.getElementById('configDrawer').classList.toggle('drawer-closed', !open);
+      const dock = document.getElementById('bottomDock');
+      dock.className = 'absolute bottom-2.5 inset-x-1.5 sm:inset-x-2 z-30 flex items-center justify-center pointer-events-none transition-all duration-300' +
+        (open ? ' md:right-[406px]' : '');
       const b = document.getElementById('btnOpenDrawer');
       b.innerHTML = open ? '<span>✕</span><span>Скрыть</span>' : '<span>⚙️</span><span>Настроить</span>';
     }
@@ -6354,9 +6359,9 @@ function exportBinaryGLB(visibleEntitiesWithPoses, houseWidthMm = 1424) {
     }
     document.getElementById('slDoorsAll').addEventListener('input', e => setAllDoors(Number(e.target.value)));
     document.getElementById('btnQuickDoors').addEventListener('click', () => {
-      const open = state.doorsAngle < 40;
-      setAllDoors(open ? 90 : 0);
-      showToast(open ? '🚪 Все дверцы открыты (90°)' : '🚪 Все дверцы закрыты');
+      const open = state.doorsAngle < 35;
+      setAllDoors(open ? 60 : 0);
+      showToast(open ? '🚪 Все дверцы приоткрыты (60°)' : '🚪 Все дверцы закрыты');
     });
 
     document.querySelectorAll('.cam-btn').forEach(b => b.addEventListener('click', () => applyCameraPreset(b.dataset.cam)));
