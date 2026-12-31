@@ -114,6 +114,12 @@
         <button id="btnLeftRail" class="on">👁️ Левый поручень: ВКЛ</button>
         <button id="btnHuman" class="on">🧑 Человек 180 см: ВКЛ</button>
       </div>
+      <div class="move-pad" id="themeBar">
+        <button data-theme="pink_castle" class="on">🌸 Розовый замок</button>
+        <button data-theme="all_pink">🎀 Весь розовый</button>
+        <button data-theme="birch">🪵 Тёплая берёза</button>
+        <button data-theme="mint">🌿 Мятный</button>
+      </div>
       <div class="move-pad">
         <button data-dx="-0.10">⬅️ 10 см</button>
         <button data-dx="0.10">➡️ 10 см</button>
@@ -155,19 +161,23 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 0.90;
     renderer.xr.enabled = true;
     renderer.xr.setReferenceSpaceType('local-floor');
     wrap.appendChild(renderer.domElement);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.55;
 
-    const hemi = new THREE.HemisphereLight(0xfff6ea, 0x6b5c4d, 1.1);
+    const hemi = new THREE.HemisphereLight(0xfff1e0, 0x5c4738, 0.72);
     scene.add(hemi);
-    const dir = new THREE.DirectionalLight(0xfff3e0, 1.4);
+    const dir = new THREE.DirectionalLight(0xffe9cf, 1.35);
     dir.position.set(2.5, 4.5, 3.2);
     scene.add(dir);
+    const fill = new THREE.DirectionalLight(0xffd6e5, 0.35);
+    fill.position.set(-3.0, 2.2, 2.0);
+    scene.add(fill);
 
     // Subtle studio floor grid (hidden automatically in AR passthrough!)
     const studioGroup = new THREE.Group();
@@ -239,16 +249,90 @@
     btnLeftRail.addEventListener('click', () => { state.leftRail = !state.leftRail; syncToggles(); });
     btnHuman.addEventListener('click', () => { state.human = !state.human; syncToggles(); });
 
+    // Procedural warm birch plywood texture + silky satin painted enamel materials
+    function makeBirchTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const g = c.getContext('2d');
+      g.fillStyle = '#cfa06e';
+      g.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 180; i++) {
+        const y = Math.random() * 512;
+        const h = 1 + Math.random() * 4;
+        g.fillStyle = Math.random() > 0.5 ? 'rgba(155, 102, 54, 0.14)' : 'rgba(242, 212, 174, 0.16)';
+        g.fillRect(0, y, 512, h);
+      }
+      for (let i = 0; i < 45; i++) {
+        g.strokeStyle = 'rgba(130, 82, 40, 0.12)';
+        g.lineWidth = 1 + Math.random() * 2;
+        g.beginPath();
+        const y0 = Math.random() * 512;
+        g.moveTo(0, y0);
+        g.bezierCurveTo(170, y0 + (Math.random() - 0.5) * 18, 340, y0 + (Math.random() - 0.5) * 18, 512, y0);
+        g.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 2);
+      return tex;
+    }
+
+    const birchTex = makeBirchTexture();
+    const matBirch = new THREE.MeshStandardMaterial({ map: birchTex, color: 0xe6be93, roughness: 0.62, metalness: 0.02 });
+    const matPinkMain = new THREE.MeshStandardMaterial({ color: 0xe388a6, roughness: 0.46, metalness: 0.04 });
+    const matPinkSoft = new THREE.MeshStandardMaterial({ color: 0xf0afc4, roughness: 0.50, metalness: 0.03 });
+    const matMintMain = new THREE.MeshStandardMaterial({ color: 0x7db39d, roughness: 0.48, metalness: 0.04 });
+    const matCream    = new THREE.MeshStandardMaterial({ color: 0xf4eadf, roughness: 0.52, metalness: 0.02 });
+
+    let loadedModel = null;
+    const THEMES = {
+      pink_castle: { body: matBirch,    accent: matPinkMain, drawer: matPinkSoft },
+      all_pink:    { body: matPinkSoft, accent: matPinkMain, drawer: matCream },
+      birch:       { body: matBirch,    accent: matBirch,    drawer: matBirch },
+      mint:        { body: matBirch,    accent: matMintMain, drawer: matMintMain },
+    };
+
+    function applyTheme(key) {
+      if (!loadedModel) return;
+      const th = THEMES[key] || THEMES.pink_castle;
+      loadedModel.traverse((obj) => {
+        if (!obj.isMesh) return;
+        const n = obj.name || '';
+        const mName = obj.material?.name || '';
+        // Keep human, mattress, pillow, rails, bronze hardware untouched!
+        if (n.includes('Человек') || n.includes('Матрас') || n.includes('Подушка') || n.includes('Направляющая') ||
+            mName.includes('Человек') || mName.includes('Лён') || mName.includes('Пудра') || mName.includes('Бронза')) {
+          return;
+        }
+        if (n.includes('Фасад_замка') || n.includes('Фасад замка') || n.includes('Задник_верхний') || n.includes('Задник верхний') ||
+            n.includes('Правый_Щит_Надстройка') || n.includes('Правый_Борт')) {
+          obj.material = th.accent;
+        } else if (n.includes('Фасад_ящика') || n.includes('Фасад ящика')) {
+          obj.material = th.drawer;
+        } else {
+          obj.material = th.body;
+        }
+      });
+      document.querySelectorAll('#themeBar button').forEach((b) => b.classList.toggle('on', b.dataset.theme === key));
+    }
+
+    document.querySelectorAll('#themeBar button').forEach((b) => {
+      b.addEventListener('click', () => applyTheme(b.dataset.theme));
+    });
+
     // Load 1:1 GLB exported from Blender
     const loader = new GLTFLoader();
     loader.load('./Castle_V7_AR_1910.glb', (gltf) => {
       const model = gltf.scene;
+      loadedModel = model;
       castleRoot.add(model);
       model.traverse((obj) => {
         if (obj.name === 'GRP_RightHandrail_Window') grpRightRail = obj;
         if (obj.name === 'GRP_LeftHandrail_Short') grpLeftRail = obj;
         if (obj.name === 'GRP_Human_180cm') grpHuman = obj;
       });
+      applyTheme('pink_castle');
       syncToggles();
       loadingEl.classList.add('hidden');
     }, undefined, (err) => {
