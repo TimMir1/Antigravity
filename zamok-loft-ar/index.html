@@ -190,6 +190,38 @@
 
     const state = { rightRail: true, leftRail: true, human: true };
 
+    // Floating 3D status HUD visible directly inside Meta Quest 2 Passthrough AR!
+    const hudCanvas = document.createElement('canvas');
+    hudCanvas.width = 768; hudCanvas.height = 176;
+    const hudCtx = hudCanvas.getContext('2d');
+    const hudTex = new THREE.CanvasTexture(hudCanvas);
+    const hudSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: hudTex, transparent: true, depthTest: false }));
+    hudSprite.scale.set(1.35, 0.31, 1);
+    hudSprite.position.set(0, 2.38, -0.4);
+    hudSprite.visible = false;
+    castleRoot.add(hudSprite);
+
+    function drawHud3D() {
+      const ctx = hudCtx;
+      ctx.clearRect(0, 0, 768, 176);
+      ctx.fillStyle = 'rgba(18, 16, 14, 0.84)';
+      ctx.strokeStyle = 'rgba(231, 164, 85, 0.85)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(6, 6, 756, 164, 22);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffdca8';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText('ЗАМОК 1:1 · Проём 191 см · Ширина 251 см', 28, 46);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '24px sans-serif';
+      ctx.fillText(`[A/X] Правый поручень (окно): ${state.rightRail ? 'ВКЛ' : 'СКРЫТ'}   [B/Y] Человек: ${state.human ? 'ВКЛ' : 'СКРЫТ'}`, 28, 92);
+      ctx.fillStyle = '#c8bfb3';
+      ctx.font = '21px sans-serif';
+      ctx.fillText('[Левый стик] Двигать  ·  [Правый стик] Поворот/Пол  ·  [R-курок] Передо мной  ·  [L-курок] Лев.поручень', 28, 138);
+      hudTex.needsUpdate = true;
+    }
+
     function syncToggles() {
       if (grpRightRail) grpRightRail.visible = state.rightRail;
       if (grpLeftRail) grpLeftRail.visible = state.leftRail;
@@ -200,6 +232,7 @@
       btnLeftRail.textContent = `👁️ Левый поручень: ${state.leftRail ? 'ВКЛ' : 'СКРЫТ'}`;
       btnHuman.classList.toggle('on', state.human);
       btnHuman.textContent = `🧑 Человек 180 см: ${state.human ? 'ВКЛ' : 'СКРЫТ'}`;
+      drawHud3D();
     }
 
     btnRightRail.addEventListener('click', () => { state.rightRail = !state.rightRail; syncToggles(); });
@@ -237,25 +270,38 @@
     }
     document.getElementById('btnReset').addEventListener('click', () => resetPose(renderer.xr.isPresenting));
 
-    // WebXR Passthrough AR session (Meta Quest 3 / 3S / Pro, Pico 4 Ultra, Android Chrome AR)
+    // WebXR Passthrough AR session (Meta Quest 2 / Quest 3 / Pro / Pico)
     let xrSession = null;
-    let prevA = false, prevB = false;
+    const prevBtn = { a: false, b: false, lt: false, rt: false };
+
+    function placeInFrontOfUser() {
+      const xrCam = renderer.xr.getCamera();
+      const camPos = new THREE.Vector3();
+      const camDir = new THREE.Vector3();
+      xrCam.getWorldPosition(camPos);
+      xrCam.getWorldDirection(camDir);
+      camDir.y = 0;
+      if (camDir.lengthSq() < 1e-4) camDir.set(0, 0, -1);
+      camDir.normalize();
+      castleRoot.position.set(camPos.x + camDir.x * 2.1, 0, camPos.z + camDir.z * 2.1);
+      castleRoot.rotation.set(0, Math.atan2(-camDir.x, -camDir.z), 0);
+    }
 
     async function checkXR() {
       if (!navigator.xr) {
-        btnAR.textContent = '🥽 AR (откройте в браузере очков)';
+        btnAR.textContent = '🥽 AR (откройте в Meta Quest Browser)';
         return;
       }
       const arOK = await navigator.xr.isSessionSupported('immersive-ar').catch(() => false);
       const vrOK = await navigator.xr.isSessionSupported('immersive-vr').catch(() => false);
       if (arOK) {
-        btnAR.textContent = '🥽 Запустить AR в комнате (1:1)';
+        btnAR.textContent = '🥽 Запустить AR в комнате (Quest 2 / 3)';
         btnAR.dataset.mode = 'immersive-ar';
       } else if (vrOK) {
         btnAR.textContent = '🥽 Запустить VR (1:1)';
         btnAR.dataset.mode = 'immersive-vr';
       } else {
-        btnAR.textContent = '🥽 Откройте ссылку в очках VR/AR';
+        btnAR.textContent = '🥽 Откройте ссылку в очках Quest';
       }
     }
     checkXR();
@@ -266,20 +312,26 @@
         return;
       }
       if (!navigator.xr) {
-        alert('Откройте эту ссылку в браузере ваших VR/AR-очков (Meta Quest Browser, Pico Browser) или нажмите «AR Vision Pro / iPhone» для Apple.');
+        alert('Откройте эту ссылку в браузере Meta Quest Browser на ваших очках Quest 2.');
         return;
       }
       const mode = btnAR.dataset.mode || 'immersive-ar';
       try {
-        const opts = {
-          requiredFeatures: ['local-floor'],
-          optionalFeatures: ['dom-overlay', 'hand-tracking', 'bounded-floor'],
-          domOverlay: { root: overlay },
-        };
-        xrSession = await navigator.xr.requestSession(mode, opts);
+        // Quest 2 safe session init: try with local-floor (no dom-overlay requirement that can fail on Quest 2)
+        try {
+          xrSession = await navigator.xr.requestSession(mode, {
+            requiredFeatures: ['local-floor'],
+            optionalFeatures: ['hand-tracking', 'bounded-floor'],
+          });
+        } catch (_) {
+          xrSession = await navigator.xr.requestSession(mode, {
+            optionalFeatures: ['local-floor'],
+          });
+        }
         renderer.xr.setSession(xrSession);
         scene.background = mode === 'immersive-ar' ? null : new THREE.Color(0x1f1c19);
         studioGroup.visible = (mode !== 'immersive-ar');
+        hudSprite.visible = true;
         resetPose(true);
         btnAR.classList.remove('primary');
         btnAR.classList.add('ar-live');
@@ -288,6 +340,7 @@
           xrSession = null;
           scene.background = new THREE.Color(0x1f1c19);
           studioGroup.visible = true;
+          hudSprite.visible = false;
           resetPose(false);
           btnAR.classList.remove('ar-live');
           btnAR.classList.add('primary');
@@ -298,7 +351,7 @@
       }
     });
 
-    // XR Controller thumbsticks (smooth room positioning + button toggles!)
+    // Quest 2 Touch Controller input
     const clock = new THREE.Clock();
     const fwd = new THREE.Vector3();
     const right = new THREE.Vector3();
@@ -306,6 +359,7 @@
     function handleXRInput(dt) {
       const session = renderer.xr.getSession();
       if (!session) return;
+      let aNow = false, bNow = false, ltNow = false, rtNow = false;
       for (const src of session.inputSources) {
         const gp = src.gamepad;
         if (!gp) continue;
@@ -315,24 +369,29 @@
         const dead = 0.14;
         if (src.handedness === 'left') {
           if (Math.abs(sx) > dead || Math.abs(sy) > dead) {
-            camera.getWorldDirection(fwd);
+            renderer.xr.getCamera().getWorldDirection(fwd);
             fwd.y = 0; fwd.normalize();
             right.crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
             const speed = 1.1 * dt;
             castleRoot.position.addScaledVector(right, sx * speed);
             castleRoot.position.addScaledVector(fwd, -sy * speed);
           }
+          if (gp.buttons[0]?.pressed) ltNow = true;
+          if (gp.buttons[4]?.pressed) aNow = true;
+          if (gp.buttons[5]?.pressed) bNow = true;
         } else if (src.handedness === 'right') {
           if (Math.abs(sx) > dead) castleRoot.rotation.y -= sx * 1.4 * dt;
           if (Math.abs(sy) > dead) castleRoot.position.y = Math.max(-0.4, Math.min(0.6, castleRoot.position.y - sy * 0.45 * dt));
+          if (gp.buttons[0]?.pressed) rtNow = true;
+          if (gp.buttons[4]?.pressed) aNow = true;
+          if (gp.buttons[5]?.pressed) bNow = true;
         }
-        // Buttons A/X (index 4) -> toggle right handrail; B/Y (index 5) -> toggle human
-        const bA = gp.buttons[4]?.pressed || false;
-        const bB = gp.buttons[5]?.pressed || false;
-        if (bA && !prevA) { state.rightRail = !state.rightRail; syncToggles(); }
-        if (bB && !prevB) { state.human = !state.human; syncToggles(); }
-        prevA = bA; prevB = bB;
       }
+      if (aNow && !prevBtn.a) { state.rightRail = !state.rightRail; syncToggles(); }
+      if (bNow && !prevBtn.b) { state.human = !state.human; syncToggles(); }
+      if (ltNow && !prevBtn.lt) { state.leftRail = !state.leftRail; syncToggles(); }
+      if (rtNow && !prevBtn.rt) { placeInFrontOfUser(); }
+      prevBtn.a = aNow; prevBtn.b = bNow; prevBtn.lt = ltNow; prevBtn.rt = rtNow;
     }
 
     window.addEventListener('resize', () => {
