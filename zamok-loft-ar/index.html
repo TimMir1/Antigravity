@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Замок-чердак 1:1 — AR / VR примерка в комнате</title>
+  <style>
+    :root {
+      --bg: #171513;
+      --panel: rgba(24, 21, 19, 0.84);
+      --border: rgba(255, 255, 255, 0.14);
+      --accent: #e7a455;
+      --accent-2: #4aa96c;
+      --text: #f7f3ed;
+      --muted: #b7afa4;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #canvasWrap { position: fixed; inset: 0; }
+    #overlay {
+      position: fixed; inset: 0; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 14px; z-index: 10;
+    }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .card {
+      pointer-events: auto;
+      background: var(--panel); border: 1px solid var(--border);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-radius: 14px; padding: 10px 14px;
+    }
+    .title { font-size: 15px; font-weight: 700; letter-spacing: 0.01em; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; pointer-events: auto; }
+    button, a.btn {
+      pointer-events: auto;
+      appearance: none; border: 1px solid var(--border);
+      background: rgba(34, 30, 27, 0.9); color: var(--text);
+      border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    }
+    button:active, a.btn:active { transform: scale(0.96); }
+    button.on { background: rgba(231, 164, 85, 0.22); border-color: var(--accent); color: #ffdca8; }
+    button.primary {
+      background: linear-gradient(135deg, #e7a455, #cf7e2e);
+      border-color: #f3c180; color: #19120b; font-weight: 700;
+      box-shadow: 0 6px 20px rgba(231, 164, 85, 0.35);
+    }
+    button.ar-live {
+      background: linear-gradient(135deg, #4aa96c, #2d7d4b);
+      border-color: #7ee0a0; color: #fff;
+    }
+    .dock {
+      display: flex; flex-direction: column; gap: 8px; align-items: center;
+      pointer-events: none;
+    }
+    .move-pad {
+      pointer-events: auto;
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center;
+      background: var(--panel); border: 1px solid var(--border);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-radius: 14px; padding: 8px 10px;
+    }
+    .move-pad button { padding: 8px 11px; font-size: 13px; }
+    .hint {
+      pointer-events: auto; font-size: 11.5px; color: var(--muted);
+      background: rgba(20, 18, 16, 0.72); border-radius: 10px; padding: 5px 10px;
+      text-align: center; max-width: 680px;
+    }
+    #loading {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(20, 18, 16, 0.85); z-index: 20; font-size: 15px; font-weight: 600;
+    }
+    #loading.hidden { display: none; }
+    @media (max-width: 600px) {
+      button, a.btn { padding: 8px 10px; font-size: 12px; }
+      .title { font-size: 14px; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvasWrap"></div>
+  <div id="loading">Загрузка 3D-модели 1:1 (2.4 МБ)...</div>
+
+  <div id="overlay">
+    <div class="bar">
+      <div class="card">
+        <div class="title">Замок-чердак 1:1 (AR / VR примерка)</div>
+        <div class="sub">Проём снизу: 191 см · Ширина: 251 см · Глубина: 160 см · Высота: 217 см</div>
+      </div>
+      <div class="btn-row">
+        <button id="btnAR" class="primary">🥽 Открыть в AR (Очки VR)</button>
+        <a id="btnUSDZ" class="btn" rel="ar" href="./Castle_V7_AR_1910.usdz">🍎 AR Vision Pro / iPhone</a>
+        <a class="btn" href="./Castle_V7_AR_1910.glb" download="Castle_V7_AR_1910.glb">📦 Скачать GLB</a>
+      </div>
+    </div>
+
+    <div class="dock">
+      <div class="move-pad">
+        <button id="btnRightRail" class="on">👁️ Правый поручень (окно): ВКЛ</button>
+        <button id="btnLeftRail" class="on">👁️ Левый поручень: ВКЛ</button>
+        <button id="btnHuman" class="on">🧑 Человек 180 см: ВКЛ</button>
+      </div>
+      <div class="move-pad">
+        <button data-dx="-0.10">⬅️ 10 см</button>
+        <button data-dx="0.10">➡️ 10 см</button>
+        <button data-dz="-0.10">⬆️ Назад 10 см</button>
+        <button data-dz="0.10">⬇️ Вперёд 10 см</button>
+        <button data-ry="-15">↺ -15°</button>
+        <button data-ry="15">↻ +15°</button>
+        <button data-ry="90">🔄 +90°</button>
+        <button id="btnReset">🎯 Сброс</button>
+      </div>
+      <div id="xrHint" class="hint">
+        В очках VR (Quest 3 / Pro / Pico): нажмите «Открыть в AR» · Левый стик — двигать домик по комнате · Правый стик — поворот и высота · Кнопка A/X — скрыть правый поручень · Кнопка B/Y — скрыть человека
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const wrap = document.getElementById('canvasWrap');
+    const overlay = document.getElementById('overlay');
+    const loadingEl = document.getElementById('loading');
+    const btnAR = document.getElementById('btnAR');
+    const btnRightRail = document.getElementById('btnRightRail');
+    const btnLeftRail = document.getElementById('btnLeftRail');
+    const btnHuman = document.getElementById('btnHuman');
+    const xrHint = document.getElementById('xrHint');
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x1f1c19);
+
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.05, 50);
+    camera.position.set(-1.3, 1.85, 3.6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.xr.enabled = true;
+    renderer.xr.setReferenceSpaceType('local-floor');
+    wrap.appendChild(renderer.domElement);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const hemi = new THREE.HemisphereLight(0xfff6ea, 0x6b5c4d, 1.1);
+    scene.add(hemi);
+    const dir = new THREE.DirectionalLight(0xfff3e0, 1.4);
+    dir.position.set(2.5, 4.5, 3.2);
+    scene.add(dir);
+
+    // Subtle studio floor grid (hidden automatically in AR passthrough!)
+    const studioGroup = new THREE.Group();
+    const grid = new THREE.GridHelper(8, 16, 0x5c5247, 0x36302a);
+    studioGroup.add(grid);
+    scene.add(studioGroup);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 1.05, -0.5);
+    controls.enableDamping = true;
+    controls.update();
+
+    // Root anchor for 1:1 castle (moves & rotates cleanly in room!)
+    const castleRoot = new THREE.Group();
+    scene.add(castleRoot);
+
+    let grpRightRail = null;
+    let grpLeftRail = null;
+    let grpHuman = null;
+
+    const state = { rightRail: true, leftRail: true, human: true };
+
+    function syncToggles() {
+      if (grpRightRail) grpRightRail.visible = state.rightRail;
+      if (grpLeftRail) grpLeftRail.visible = state.leftRail;
+      if (grpHuman) grpHuman.visible = state.human;
+      btnRightRail.classList.toggle('on', state.rightRail);
+      btnRightRail.textContent = `👁️ Правый поручень (окно): ${state.rightRail ? 'ВКЛ' : 'СКРЫТ'}`;
+      btnLeftRail.classList.toggle('on', state.leftRail);
+      btnLeftRail.textContent = `👁️ Левый поручень: ${state.leftRail ? 'ВКЛ' : 'СКРЫТ'}`;
+      btnHuman.classList.toggle('on', state.human);
+      btnHuman.textContent = `🧑 Человек 180 см: ${state.human ? 'ВКЛ' : 'СКРЫТ'}`;
+    }
+
+    btnRightRail.addEventListener('click', () => { state.rightRail = !state.rightRail; syncToggles(); });
+    btnLeftRail.addEventListener('click', () => { state.leftRail = !state.leftRail; syncToggles(); });
+    btnHuman.addEventListener('click', () => { state.human = !state.human; syncToggles(); });
+
+    // Load 1:1 GLB exported from Blender
+    const loader = new GLTFLoader();
+    loader.load('./Castle_V7_AR_1910.glb', (gltf) => {
+      const model = gltf.scene;
+      castleRoot.add(model);
+      model.traverse((obj) => {
+        if (obj.name === 'GRP_RightHandrail_Window') grpRightRail = obj;
+        if (obj.name === 'GRP_LeftHandrail_Short') grpLeftRail = obj;
+        if (obj.name === 'GRP_Human_180cm') grpHuman = obj;
+      });
+      syncToggles();
+      loadingEl.classList.add('hidden');
+    }, undefined, (err) => {
+      loadingEl.textContent = 'Ошибка загрузки 3D-модели: ' + err.message;
+    });
+
+    // Position / rotation controls (works both in desktop & AR DOM-overlay!)
+    document.querySelectorAll('.move-pad button[data-dx], .move-pad button[data-dz], .move-pad button[data-ry]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (b.dataset.dx) castleRoot.position.x += parseFloat(b.dataset.dx);
+        if (b.dataset.dz) castleRoot.position.z += parseFloat(b.dataset.dz);
+        if (b.dataset.ry) castleRoot.rotation.y += THREE.MathUtils.degToRad(parseFloat(b.dataset.ry));
+      });
+    });
+
+    function resetPose(inAR) {
+      castleRoot.rotation.set(0, 0, 0);
+      castleRoot.position.set(0, 0, inAR ? -2.1 : 0);
+    }
+    document.getElementById('btnReset').addEventListener('click', () => resetPose(renderer.xr.isPresenting));
+
+    // WebXR Passthrough AR session (Meta Quest 3 / 3S / Pro, Pico 4 Ultra, Android Chrome AR)
+    let xrSession = null;
+    let prevA = false, prevB = false;
+
+    async function checkXR() {
+      if (!navigator.xr) {
+        btnAR.textContent = '🥽 AR (откройте в браузере очков)';
+        return;
+      }
+      const arOK = await navigator.xr.isSessionSupported('immersive-ar').catch(() => false);
+      const vrOK = await navigator.xr.isSessionSupported('immersive-vr').catch(() => false);
+      if (arOK) {
+        btnAR.textContent = '🥽 Запустить AR в комнате (1:1)';
+        btnAR.dataset.mode = 'immersive-ar';
+      } else if (vrOK) {
+        btnAR.textContent = '🥽 Запустить VR (1:1)';
+        btnAR.dataset.mode = 'immersive-vr';
+      } else {
+        btnAR.textContent = '🥽 Откройте ссылку в очках VR/AR';
+      }
+    }
+    checkXR();
+
+    btnAR.addEventListener('click', async () => {
+      if (xrSession) {
+        await xrSession.end();
+        return;
+      }
+      if (!navigator.xr) {
+        alert('Откройте эту ссылку в браузере ваших VR/AR-очков (Meta Quest Browser, Pico Browser) или нажмите «AR Vision Pro / iPhone» для Apple.');
+        return;
+      }
+      const mode = btnAR.dataset.mode || 'immersive-ar';
+      try {
+        const opts = {
+          requiredFeatures: ['local-floor'],
+          optionalFeatures: ['dom-overlay', 'hand-tracking', 'bounded-floor'],
+          domOverlay: { root: overlay },
+        };
+        xrSession = await navigator.xr.requestSession(mode, opts);
+        renderer.xr.setSession(xrSession);
+        scene.background = mode === 'immersive-ar' ? null : new THREE.Color(0x1f1c19);
+        studioGroup.visible = (mode !== 'immersive-ar');
+        resetPose(true);
+        btnAR.classList.remove('primary');
+        btnAR.classList.add('ar-live');
+        btnAR.textContent = '❌ Выйти из AR/VR';
+        xrSession.addEventListener('end', () => {
+          xrSession = null;
+          scene.background = new THREE.Color(0x1f1c19);
+          studioGroup.visible = true;
+          resetPose(false);
+          btnAR.classList.remove('ar-live');
+          btnAR.classList.add('primary');
+          checkXR();
+        });
+      } catch (e) {
+        alert('Не удалось запустить AR-сессию: ' + e.message);
+      }
+    });
+
+    // XR Controller thumbsticks (smooth room positioning + button toggles!)
+    const clock = new THREE.Clock();
+    const fwd = new THREE.Vector3();
+    const right = new THREE.Vector3();
+
+    function handleXRInput(dt) {
+      const session = renderer.xr.getSession();
+      if (!session) return;
+      for (const src of session.inputSources) {
+        const gp = src.gamepad;
+        if (!gp) continue;
+        const ax = gp.axes;
+        const sx = ax.length >= 4 ? ax[2] : (ax[0] || 0);
+        const sy = ax.length >= 4 ? ax[3] : (ax[1] || 0);
+        const dead = 0.14;
+        if (src.handedness === 'left') {
+          if (Math.abs(sx) > dead || Math.abs(sy) > dead) {
+            camera.getWorldDirection(fwd);
+            fwd.y = 0; fwd.normalize();
+            right.crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+            const speed = 1.1 * dt;
+            castleRoot.position.addScaledVector(right, sx * speed);
+            castleRoot.position.addScaledVector(fwd, -sy * speed);
+          }
+        } else if (src.handedness === 'right') {
+          if (Math.abs(sx) > dead) castleRoot.rotation.y -= sx * 1.4 * dt;
+          if (Math.abs(sy) > dead) castleRoot.position.y = Math.max(-0.4, Math.min(0.6, castleRoot.position.y - sy * 0.45 * dt));
+        }
+        // Buttons A/X (index 4) -> toggle right handrail; B/Y (index 5) -> toggle human
+        const bA = gp.buttons[4]?.pressed || false;
+        const bB = gp.buttons[5]?.pressed || false;
+        if (bA && !prevA) { state.rightRail = !state.rightRail; syncToggles(); }
+        if (bB && !prevB) { state.human = !state.human; syncToggles(); }
+        prevA = bA; prevB = bB;
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    renderer.setAnimationLoop(() => {
+      const dt = Math.min(clock.getDelta(), 0.05);
+      if (renderer.xr.isPresenting) {
+        handleXRInput(dt);
+      } else {
+        controls.update();
+      }
+      renderer.render(scene, camera);
+    });
+  </script>
+</body>
+</html>
