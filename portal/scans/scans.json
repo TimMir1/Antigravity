@@ -1,0 +1,35 @@
+[
+  {
+    "id": "fireplace",
+    "title": "Уютный камин",
+    "file": "fireplace.spz",
+    "flip": true,
+    "position": [0, 1.35, -2.4],
+    "rotationY": 0,
+    "scale": 1,
+    "portalHeight": 1.45,
+    "brightness": 1
+  },
+  {
+    "id": "snow-street",
+    "title": "Зимняя улица",
+    "file": "snow-street.spz",
+    "flip": true,
+    "position": [0, 1.4, -2.6],
+    "rotationY": 0,
+    "scale": 1,
+    "portalHeight": 1.45,
+    "brightness": 1
+  },
+  {
+    "id": "valley",
+    "title": "Горная долина",
+    "file": "valley.spz",
+    "flip": true,
+    "position": [0, 1.4, -2.6],
+    "rotationY": 0,
+    "scale": 1,
+    "portalHeight": 1.45,
+    "brightness": 1
+  }
+]
