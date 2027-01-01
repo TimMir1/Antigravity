@@ -1,5 +1,16 @@
 [
   {
+    "id": "my-scan",
+    "title": "Мой скан",
+    "file": "my-scan.spz",
+    "flip": false,
+    "position": [-3.25, 0.9, -2.5],
+    "rotationY": 0,
+    "scale": 1,
+    "portalHeight": 1.45,
+    "brightness": 1
+  },
+  {
     "id": "fireplace",
     "title": "Уютный камин",
     "file": "fireplace.spz",
